@@ -44,7 +44,8 @@ public final class FirstLabGeneration {
         if (overworld == null) return;
 
         LabData data = overworld.getDataStorage().computeIfAbsent(LabData::load, LabData::new, DATA_ID);
-        if (!data.generated) {
+        boolean firstWorldStart = !data.generated;
+        if (firstWorldStart) {
             BlockPos spawn = overworld.getSharedSpawnPos();
             int x = spawn.getX() + 14;
             int z = spawn.getZ();
@@ -52,9 +53,8 @@ public final class FirstLabGeneration {
             buildLaboratory(overworld, x, y, z);
             data.generated = true;
             data.setDirty();
-        }
 
-        if (!player.getPersistentData().getBoolean("nexor_intro_seen")) {
+            // The incident intro is a one-time world event, not a per-player login scene.
             player.getPersistentData().putBoolean("nexor_intro_seen", true);
             player.getPersistentData().putInt("nexor_intro_timer", 1);
             player.displayClientMessage(Component.literal("NEXOR RESEARCH FACILITY  |  INCIDENT 872"), true);
