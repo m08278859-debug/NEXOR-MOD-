@@ -79,7 +79,7 @@ public final class GameplayEvents {
             if (introTimer == 35) p.displayClientMessage(net.minecraft.network.chat.Component.literal("RESEARCHER: Объект 872 снова активен. Не приближайтесь к стеклу."), true);
             if (introTimer == 85) {
                 p.displayClientMessage(net.minecraft.network.chat.Component.literal("!!! ТРЕВОГА !!! НАРУШЕНИЕ КОНТЕЙНМЕНТА !!!"), true);
-                p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.RAID_HORN,
+                p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
                     net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.8F);
             }
             if (introTimer == 145) p.displayClientMessage(net.minecraft.network.chat.Component.literal("СИСТЕМА: СВЯЗЬ С ПЕРСОНАЛОМ ПОТЕРЯНА."), true);
