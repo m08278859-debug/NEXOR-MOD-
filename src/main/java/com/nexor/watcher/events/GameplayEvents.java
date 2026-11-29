@@ -3,6 +3,7 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.network.ModNetwork;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -43,7 +44,10 @@ public final class GameplayEvents {
                     .when(LootItemRandomChanceCondition.randomChance(0.008F))).build());
         }
     }
-    @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) { getLives(e.getEntity()); }
+    @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        int lives = getLives(e.getEntity());
+        if (e.getEntity() instanceof ServerPlayer p) ModNetwork.syncLives(p, lives);
+    }
     @SubscribeEvent public static void onClone(PlayerEvent.Clone e) {
         e.getOriginal().reviveCaps();
         e.getEntity().getPersistentData().putInt(LIVES_KEY, getLives(e.getOriginal()));
@@ -53,6 +57,7 @@ public final class GameplayEvents {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         int lives = Math.max(0, getLives(p) - 1);
         p.getPersistentData().putInt(LIVES_KEY, lives);
+        ModNetwork.syncLives(p, lives);
         e.setCanceled(true);
         if (lives > 0) {
             p.setHealth(p.getMaxHealth());
