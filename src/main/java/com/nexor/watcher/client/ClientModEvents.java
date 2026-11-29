@@ -1,20 +1,22 @@
 package com.nexor.watcher.client;
+
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
-import net.minecraft.client.model.ZombieModel;
-import net.minecraft.client.model.geom.ModelLayers;
+import com.nexor.watcher.entity.WatcherEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID, bus=Mod.EventBusSubscriber.Bus.MOD, value=Dist.CLIENT)
 public final class ClientModEvents {
     private ClientModEvents() {}
+
     @SubscribeEvent public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("nexor_lives", (gui, graphics, partialTick, width, height) -> {
             var player = Minecraft.getInstance().player;
@@ -28,11 +30,17 @@ public final class ClientModEvents {
                 Component.literal("SPECTATOR MODE"), 10, 22, 0xFFE0E0E0, true);
         });
     }
+
+    @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(WatcherModel.LAYER, WatcherModel::createBodyLayer);
+    }
+
     @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.WATCHER.get(), context ->
-            new MobRenderer<>(context, new ZombieModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.65F) {
-                @Override public ResourceLocation getTextureLocation(com.nexor.watcher.entity.WatcherEntity entity) {
-                    return new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
+            new MobRenderer<WatcherEntity, WatcherModel>(context,
+                new WatcherModel(context.bakeLayer(WatcherModel.LAYER)), 0.72F) {
+                @Override public ResourceLocation getTextureLocation(WatcherEntity entity) {
+                    return new ResourceLocation(NexorWatcher.MODID, "textures/entity/watcher.png");
                 }
             });
     }
