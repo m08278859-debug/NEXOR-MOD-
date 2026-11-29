@@ -1,0 +1,23 @@
+package com.nexor.watcher.network;
+import com.nexor.watcher.NexorWatcher;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.NetworkDirection;
+import java.util.Optional;
+public final class ModNetwork {
+    private static final String PROTOCOL = "1";
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+        new ResourceLocation(NexorWatcher.MODID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+    private static int id = 0;
+    private ModNetwork() {}
+    public static void register() {
+        CHANNEL.registerMessage(id++, LivesSyncPacket.class, LivesSyncPacket::encode, LivesSyncPacket::decode,
+            LivesSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+    public static void syncLives(ServerPlayer player, int lives) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LivesSyncPacket(lives));
+    }
+}
