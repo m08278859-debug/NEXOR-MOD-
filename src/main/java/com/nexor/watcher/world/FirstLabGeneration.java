@@ -1,0 +1,135 @@
+package com.nexor.watcher.world;
+
+import com.nexor.watcher.NexorWatcher;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
+public final class FirstLabGeneration {
+    private static final String DATA_ID = "nexorwatcher_first_spawn_lab";
+    private FirstLabGeneration() {}
+
+    private static final class LabData extends SavedData {
+        private boolean generated;
+        private LabData() {}
+        private LabData(CompoundTag tag) { generated = tag.getBoolean("generated"); }
+        public static LabData load(CompoundTag tag) { return new LabData(tag); }
+        @Override public CompoundTag save(CompoundTag tag) {
+            tag.putBoolean("generated", generated);
+            return tag;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFirstJoin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
+        if (overworld == null) return;
+
+        LabData data = overworld.getDataStorage().computeIfAbsent(LabData::load, LabData::new, DATA_ID);
+        if (!data.generated) {
+            BlockPos spawn = overworld.getSharedSpawnPos();
+            int x = spawn.getX() + 14;
+            int z = spawn.getZ();
+            int y = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            buildLaboratory(overworld, x, y, z);
+            data.generated = true;
+            data.setDirty();
+        }
+
+        if (!player.getPersistentData().getBoolean("nexor_intro_seen")) {
+            player.getPersistentData().putBoolean("nexor_intro_seen", true);
+            player.getPersistentData().putInt("nexor_intro_timer", 1);
+            player.displayClientMessage(Component.literal("NEXOR RESEARCH FACILITY  |  INCIDENT 872"), true);
+        }
+    }
+
+    private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
+        // A compact 19x15 laboratory, positioned beside the world's original spawn.
+        for (int dx = -9; dx <= 9; dx++) {
+            for (int dz = -7; dz <= 7; dz++) {
+                for (int dy = 0; dy <= 7; dy++) {
+                    boolean edge = Math.abs(dx) == 9 || Math.abs(dz) == 7;
+                    BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
+                    if (dy == 0) {
+                        level.setBlock(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+                    } else if (dy == 7) {
+                        level.setBlock(pos, Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+                    } else if (edge) {
+                        if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
+                            level.setBlock(pos, Blocks.TINTED_GLASS.defaultBlockState(), 3);
+                        } else if (dx == -9 && dz == 0 && dy <= 3) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                        } else {
+                            level.setBlock(pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                        }
+                    } else {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+
+        // Entrance frame, warning lights and ceiling lamps.
+        for (int dy = 1; dy <= 4; dy++) {
+            level.setBlock(new BlockPos(x - 9, y + dy, z - 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x - 9, y + dy, z + 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        }
+        for (int dx : new int[]{-6, 0, 6}) {
+            level.setBlock(new BlockPos(x + dx, y + 6, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        }
+
+        // Console banks: lecterns act as readable terminals with incident reports.
+        placeTerminal(level, new BlockPos(x - 4, y + 1, z - 4),
+            "SUBJECT 872", "SUBJECT 872 / INTERNAL REPORT\n\nThe organism reacts to observation.\nIts eyes emit a blue glow in darkness.\nDo not approach the glass after the alarm.");
+        placeTerminal(level, new BlockPos(x, y + 1, z - 4),
+            "CONTAINMENT LOG", "CONTAINMENT LOG / 03:17\n\nContainment field unstable.\nPersonnel report movement in sealed corridors.\nAll doors must remain locked.");
+        placeTerminal(level, new BlockPos(x + 4, y + 1, z - 4),
+            "INCIDENT 872", "INCIDENT 872 / CLASSIFIED\n\nThe subject has learned the facility layout.\nCameras lose signal when it is nearby.\nIf the alarm sounds, evacuate immediately.");
+
+        // Observation glass and a sealed experiment chamber.
+        for (int dy = 2; dy <= 5; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                level.setBlock(new BlockPos(x + dx, y + dy, z + 2),
+                    Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            }
+        }
+        level.setBlock(new BlockPos(x, y + 1, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 7, y + 1, z + 5), Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 7, y + 1, z + 5), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x, y + 1, z + 6), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+    }
+
+    private static void placeTerminal(ServerLevel level, BlockPos pos, String title, String text) {
+        level.setBlock(pos, Blocks.LECTERN.defaultBlockState()
+            .setValue(LecternBlock.FACING, Direction.SOUTH), 3);
+        if (!(level.getBlockEntity(pos) instanceof LecternBlockEntity lectern)) return;
+
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        CompoundTag tag = book.getOrCreateTag();
+        tag.putString("title", title);
+        tag.putString("author", "NEXOR RESEARCH SYSTEM");
+        ListTag pages = new ListTag();
+        pages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(text))));
+        tag.put("pages", pages);
+        lectern.setBook(book);
+        lectern.setChanged();
+    }
+}
