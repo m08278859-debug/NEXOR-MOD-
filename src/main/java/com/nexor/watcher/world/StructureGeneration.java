@@ -12,19 +12,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.saveddata.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class StructureGeneration {
@@ -37,9 +35,6 @@ public final class StructureGeneration {
         public TowerWorldData() {}
         private TowerWorldData(CompoundTag tag) { generated = tag.getBoolean("generated"); }
         public static TowerWorldData load(CompoundTag tag) { return new TowerWorldData(tag); }
-        public static SavedData.Factory<TowerWorldData> factory() {
-            return new SavedData.Factory<>(TowerWorldData::new, TowerWorldData::load, DataFixTypes.LEVEL);
-        }
         @Override public CompoundTag save(CompoundTag tag) {
             tag.putBoolean("generated", generated);
             return tag;
@@ -59,7 +54,7 @@ public final class StructureGeneration {
 
         // A very rare, world-wide one-time structure. The flag is saved in the Overworld data.
         TowerWorldData data = level.getServer().overworld().getDataStorage()
-            .computeIfAbsent(TowerWorldData.factory(), DATA_ID);
+            .computeIfAbsent(TowerWorldData::load, TowerWorldData::new, DATA_ID);
         if (!data.generated && random.nextInt(12000) == 0 && surface > level.getMinBuildHeight() + 45) {
             buildSuperTower(level, x, surface + 1, z);
             data.generated = true;
@@ -154,8 +149,8 @@ public final class StructureGeneration {
         BlockPos chestPos = new BlockPos(x, y + 1, z - 3);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-            chest.setItem(0, new ItemStack(Blocks.IRON_INGOT, 8));
-            chest.setItem(1, new ItemStack(Blocks.REDSTONE, 12));
+            chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+            chest.setItem(1, new ItemStack(Items.REDSTONE, 12));
             chest.setChanged();
         }
     }
@@ -179,8 +174,8 @@ public final class StructureGeneration {
         BlockPos chestPos = new BlockPos(x, y + 1, z);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-            chest.setItem(0, new ItemStack(Blocks.GOLD_INGOT, 4));
-            chest.setItem(1, new ItemStack(Blocks.IRON_INGOT, 10));
+            chest.setItem(0, new ItemStack(Items.GOLD_INGOT, 4));
+            chest.setItem(1, new ItemStack(Items.IRON_INGOT, 10));
             chest.setChanged();
         }
         level.setBlock(new BlockPos(x, y + 3, z), Blocks.SOUL_LANTERN.defaultBlockState(), 3);
