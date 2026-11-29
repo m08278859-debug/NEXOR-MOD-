@@ -1,0 +1,78 @@
+package com.nexor.watcher.events;
+import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.WatcherEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+@Mod.EventBusSubscriber(modid=NexorWatcher.MODID)
+public final class GameplayEvents {
+    private static final String LIVES_KEY = "nexor_watcher_lives";
+    private GameplayEvents() {}
+    private static int getLives(Player p) {
+        if (!p.getPersistentData().contains(LIVES_KEY)) p.getPersistentData().putInt(LIVES_KEY, 3);
+        return p.getPersistentData().getInt(LIVES_KEY);
+    }
+    @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) { getLives(e.getEntity()); }
+    @SubscribeEvent public static void onClone(PlayerEvent.Clone e) {
+        e.getOriginal().reviveCaps();
+        e.getEntity().getPersistentData().putInt(LIVES_KEY, getLives(e.getOriginal()));
+        e.getOriginal().invalidateCaps();
+    }
+    @SubscribeEvent public static void onPlayerDeath(LivingDeathEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        int lives = Math.max(0, getLives(p) - 1);
+        p.getPersistentData().putInt(LIVES_KEY, lives);
+        e.setCanceled(true);
+        if (lives > 0) {
+            p.setHealth(p.getMaxHealth());
+            p.removeAllEffects();
+            var spawn = p.serverLevel().getSharedSpawnPos();
+            p.teleportTo(p.serverLevel(), spawn.getX()+0.5D, spawn.getY()+1.0D, spawn.getZ()+0.5D, p.getYRot(), p.getXRot());
+        } else {
+            p.setHealth(1.0F);
+            p.setGameMode(GameType.SPECTATOR);
+        }
+    }
+    @SubscribeEvent public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
+        Player p = e.player;
+        if (p.tickCount % 40 == 0 && p.getRandom().nextInt(900) == 0) {
+            p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
+            p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_STARE,
+                net.minecraft.sounds.SoundSource.HOSTILE, 0.9F, 0.75F);
+        }
+    }
+    @SubscribeEvent public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
+        if (!(e.getEntity() instanceof Mob mob) || mob instanceof WatcherEntity || mob.level().isClientSide) return;
+        long t = mob.level().getDayTime() % 24000L;
+        mob.setNoAi(t >= 13000L && t < 23000L);
+    }
+    @SubscribeEvent public static void onLevelTick(TickEvent.LevelTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel level) || level.getGameTime() % 1200L != 0L) return;
+        if (level.random.nextInt(4) == 0) {
+            long t = level.getDayTime() % 24000L;
+            level.setDayTime(level.getDayTime() + (t < 12000L ? 13000L : 9000L));
+        }
+        if (level.random.nextInt(5) == 0 && !level.players().isEmpty() && level.random.nextInt(3) == 0) {
+            Player target = level.players().get(level.random.nextInt(level.players().size()));
+            WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
+            if (watcher != null) {
+                double a = Math.toRadians(target.getYRot());
+                watcher.moveTo(target.getX()-Math.sin(a)*12.0D, target.getY(), target.getZ()+Math.cos(a)*12.0D, target.getYRot()+180.0F, 0.0F);
+                level.addFreshEntity(watcher);
+            }
+        }
+    }
+}
