@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 public class WatcherEntity extends Monster {
     public WatcherEntity(EntityType<? extends Monster> type, Level level) { super(type, level); this.xpReward = 80; }
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 180.0D)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 420.0D)
             .add(Attributes.MOVEMENT_SPEED, 0.34D).add(Attributes.ATTACK_DAMAGE, 15.0D)
             .add(Attributes.FOLLOW_RANGE, 48.0D).add(Attributes.KNOCKBACK_RESISTANCE, 0.8D);
     }
