@@ -2,6 +2,13 @@ package com.nexor.watcher.events;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
+import com.nexor.watcher.item.ModItems;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.minecraftforge.event.LootTableLoadEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -22,6 +29,19 @@ public final class GameplayEvents {
     private static int getLives(Player p) {
         if (!p.getPersistentData().contains(LIVES_KEY)) p.getPersistentData().putInt(LIVES_KEY, 3);
         return p.getPersistentData().getInt(LIVES_KEY);
+    }
+    @SubscribeEvent public static void onWatcherHurt(LivingHurtEvent e) {
+        if (!(e.getEntity() instanceof WatcherEntity) || !(e.getSource().getEntity() instanceof Player attacker)) return;
+        if (attacker.getMainHandItem().is(ModItems.GOD_SWORD.get())) e.setAmount(e.getAmount() * 2.5F);
+        else e.setAmount(0.0F);
+    }
+    @SubscribeEvent public static void addRareGodSwordLoot(LootTableLoadEvent e) {
+        String path = e.getName().getPath();
+        if (path.equals("chests/stronghold_corridor") || path.equals("chests/abandoned_mineshaft") || path.equals("chests/simple_dungeon")) {
+            e.getTable().addPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .add(LootItem.lootTableItem(ModItems.GOD_SWORD.get())
+                    .when(LootItemRandomChanceCondition.randomChance(0.008F))).build());
+        }
     }
     @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) { getLives(e.getEntity()); }
     @SubscribeEvent public static void onClone(PlayerEvent.Clone e) {
