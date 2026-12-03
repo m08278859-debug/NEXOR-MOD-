@@ -3,31 +3,28 @@ package com.nexor.watcher.events;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import java.util.Map;
+import java.util.WeakHashMap;
 
-/**
- * Controls the Watcher's short visual appearances and the longer pursuit event.
- * All timers use server game ticks (20 ticks = approximately one real second).
- */
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class WatcherCycleEvents {
     private static final String NEXT_SIGHTING = "nexor_next_sighting";
-    private static final String NEXT_HUNT = "nexor_next_hunt";
-    private static final String HUNT_UNTIL = "nexor_hunt_until";
     private static final String ENTITY_REMOVE_AT = "nexor_remove_at";
-
+    private static final String NIGHT_FORM = "nexor_super_night_form";
     private static final long ONE_MINUTE = 20L * 60L;
-    private static final long HUNT_MIN = 20L * 60L * 6L;
-    private static final long HUNT_MAX = 20L * 60L * 7L;
-    private static final long HUNT_DURATION = 20L * 60L * 10L;
     private static final long SIGHTING_DURATION = 20L * 12L;
+    private static final Map<ServerLevel, Boolean> NIGHT_STATES = new WeakHashMap<>();
 
     private WatcherCycleEvents() {}
 
@@ -37,35 +34,25 @@ public final class WatcherCycleEvents {
         ServerLevel level = player.serverLevel();
         if (level.dimension() != Level.OVERWORLD) return;
 
+        long timeOfDay = level.getDayTime() % 24000L;
+        boolean nightNow = timeOfDay >= 13000L && timeOfDay < 23000L;
+        Boolean wasNight = NIGHT_STATES.put(level, nightNow);
+        if (wasNight == null) {
+            if (nightNow) beginNightForAllPlayers(level);
+        } else if (!wasNight && nightNow) {
+            beginNightForAllPlayers(level);
+        } else if (wasNight && !nightNow) {
+            endNightForAllPlayers(level);
+        }
+
         long now = level.getGameTime();
         var data = player.getPersistentData();
-
-        if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
-        if (!data.contains(NEXT_HUNT)) {
-            data.putLong(NEXT_HUNT, now + HUNT_MIN + level.random.nextInt((int) (HUNT_MAX - HUNT_MIN + 1)));
-        }
-
-        long huntUntil = data.getLong(HUNT_UNTIL);
-        if (huntUntil > 0L && now >= huntUntil) {
-            data.remove(HUNT_UNTIL);
-            // The sudden darkness ends as abruptly as it began.
-            level.setDayTime(0L);
-            removeTaggedWatchers(level);
-            data.putLong(NEXT_HUNT, now + HUNT_MIN + level.random.nextInt((int) (HUNT_MAX - HUNT_MIN + 1)));
-        }
-
-        if (data.getLong(HUNT_UNTIL) == 0L && now >= data.getLong(NEXT_HUNT)) {
-            startHunt(level, player, now);
-            data.putLong(HUNT_UNTIL, now + HUNT_DURATION);
-            data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
-            return;
-        }
-
-        // Brief, non-attacking sightings: always placed ahead and slightly to one side
-        // of the player's current view, then removed after a short glimpse.
-        if (data.getLong(HUNT_UNTIL) == 0L && now >= data.getLong(NEXT_SIGHTING)) {
-            spawnSighting(level, player, now);
-            data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
+        if (!nightNow) {
+            if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
+            if (now >= data.getLong(NEXT_SIGHTING)) {
+                spawnSighting(level, player, now);
+                data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
+            }
         }
     }
 
@@ -74,17 +61,56 @@ public final class WatcherCycleEvents {
         spawnSighting(level, player, level.getGameTime());
     }
 
+    private static void beginNightForAllPlayers(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
+            if (watcher == null) continue;
+            double yaw = Math.toRadians(player.getYRot());
+            double x = player.getX() + Math.sin(yaw) * 12.0D;
+            double z = player.getZ() - Math.cos(yaw) * 12.0D;
+            watcher.moveTo(x, player.getY(), z, player.getYRot(), 0.0F);
+            watcher.setNoAi(false);
+            watcher.setTarget(player);
+            watcher.getPersistentData().putBoolean(NIGHT_FORM, true);
+            watcher.setCustomName(Component.literal("THE WATCHER — NIGHT FORM"));
+            watcher.setCustomNameVisible(false);
+            if (watcher.getAttribute(Attributes.MAX_HEALTH) != null) {
+                watcher.getAttribute(Attributes.MAX_HEALTH).setBaseValue(600.0D);
+                watcher.setHealth(600.0F);
+            }
+            if (watcher.getAttribute(Attributes.MOVEMENT_SPEED) != null)
+                watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.62D);
+            if (watcher.getAttribute(Attributes.ATTACK_DAMAGE) != null)
+                watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(22.0D);
+            if (watcher.getAttribute(Attributes.FOLLOW_RANGE) != null)
+                watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(96.0D);
+            if (watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
+                watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0D);
+            level.addFreshEntity(watcher);
+            player.displayClientMessage(Component.literal(
+                "§4§lHELP ME... §cНАСТУПИЛА НОЧЬ. СМОТРИТЕЛЬ ПЕРЕШЁЛ В СУПЕРФОРМУ!"), true);
+        }
+    }
+
+    private static void endNightForAllPlayers(ServerLevel level) {
+        for (WatcherEntity watcher : level.getEntitiesOfClass(WatcherEntity.class,
+                new net.minecraft.world.phys.AABB(-3.0E7D, level.getMinBuildHeight(),
+                    -3.0E7D, 3.0E7D, level.getMaxBuildHeight(), 3.0E7D))) {
+            if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) watcher.discard();
+        }
+        for (ServerPlayer player : level.players())
+            player.displayClientMessage(Component.literal("§eРАССВЕТ... ПОГОНЯ ОКОНЧЕНА. НО ЭТО НЕНАДОЛГО."), true);
+    }
+
     private static void spawnSighting(ServerLevel level, Player player, long now) {
         WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
         if (watcher == null) return;
-
         double yaw = Math.toRadians(player.getYRot());
         double forwardX = -Math.sin(yaw);
         double forwardZ = Math.cos(yaw);
         double side = level.random.nextBoolean() ? 1.4D : -1.4D;
         double x = player.getX() + forwardX * 5.0D + Math.cos(yaw) * side;
         double z = player.getZ() + forwardZ * 5.0D + Math.sin(yaw) * side;
-
         watcher.moveTo(x, player.getY(), z, player.getYRot() + 180.0F, 0.0F);
         watcher.setNoAi(true);
         watcher.getPersistentData().putBoolean("nexor_sighting", true);
@@ -92,40 +118,23 @@ public final class WatcherCycleEvents {
         level.addFreshEntity(watcher);
     }
 
-    private static void startHunt(ServerLevel level, ServerPlayer player, long now) {
-        level.setDayTime(13000L); // sudden night
-        WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
-        if (watcher == null) return;
-
-        double yaw = Math.toRadians(player.getYRot());
-        double x = player.getX() + Math.sin(yaw) * 12.0D;
-        double z = player.getZ() - Math.cos(yaw) * 12.0D;
-        watcher.moveTo(x, player.getY(), z, player.getYRot(), 0.0F);
-        watcher.setNoAi(false);
-        watcher.setTarget(player);
-        watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + HUNT_DURATION);
-        level.addFreshEntity(watcher);
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-            "§4ВНИМАНИЕ: НАЧАЛАСЬ НОЧНАЯ ПОГОНЯ. ПРОДЕРЖИТЕСЬ 10 МИНУТ."), true);
-    }
-
     @SubscribeEvent
     public static void onWatcherTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof WatcherEntity watcher) || watcher.level().isClientSide) return;
-        long removeAt = watcher.getPersistentData().getLong(ENTITY_REMOVE_AT);
         if (watcher.getPersistentData().getBoolean("nexor_sighting")) {
             for (ServerPlayer player : ((ServerLevel) watcher.level()).players()) {
                 if (watcher.distanceToSqr(player) <= 9.0D) { watcher.discard(); return; }
             }
+            long removeAt = watcher.getPersistentData().getLong(ENTITY_REMOVE_AT);
+            if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
+            return;
         }
-        if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
-    }
-
-    private static void removeTaggedWatchers(ServerLevel level) {
-        for (WatcherEntity watcher : level.getEntitiesOfClass(WatcherEntity.class,
-                new net.minecraft.world.phys.AABB(-3.0E7D, level.getMinBuildHeight(),
-                    -3.0E7D, 3.0E7D, level.getMaxBuildHeight(), 3.0E7D))) {
-            if (watcher.getPersistentData().contains(ENTITY_REMOVE_AT)) watcher.discard();
+        if (watcher.getPersistentData().getBoolean(NIGHT_FORM) && watcher.tickCount % 5 == 0) {
+            ServerLevel level = (ServerLevel) watcher.level();
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, watcher.getX(), watcher.getY() + 1.0D,
+                watcher.getZ(), 3, 0.45D, 0.65D, 0.45D, 0.015D);
+            level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.7D,
+                watcher.getZ(), 2, 0.35D, 0.45D, 0.35D, 0.01D);
         }
     }
 }
