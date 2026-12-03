@@ -55,7 +55,9 @@ public final class StructureGeneration {
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         if (!(event.getChunk() instanceof LevelChunk chunk)) return;
-        PENDING.computeIfAbsent(level, ignored -> new LinkedHashSet<>()).add(chunk.getPos().toLong());
+        Set<Long> pending = PENDING.computeIfAbsent(level, ignored -> new LinkedHashSet<>());
+        // Bound the queue so a large exploration burst cannot build up unbounded work.
+        if (pending.size() < 128) pending.add(chunk.getPos().toLong());
     }
 
     /** Generate at most two structures per server tick, after chunk loading has finished. */
@@ -69,7 +71,7 @@ public final class StructureGeneration {
 
             Iterator<Long> iterator = pending.iterator();
             int processed = 0;
-            while (iterator.hasNext() && processed < 2) {
+            while (iterator.hasNext() && processed < 1) {
                 long packed = iterator.next();
                 iterator.remove();
                 processed++;
