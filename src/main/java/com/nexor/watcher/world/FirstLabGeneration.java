@@ -1,6 +1,6 @@
 package com.nexor.watcher.world;
 
-import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.NexorWatcher;\nimport com.nexor.watcher.item.ModItems;\nimport net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -27,12 +27,12 @@ public final class FirstLabGeneration {
     private FirstLabGeneration() {}
 
     private static final class LabData extends SavedData {
-        private boolean generated;
+        private boolean generated;\n        private boolean launchSiteGenerated;
         private LabData() {}
-        private LabData(CompoundTag tag) { generated = tag.getBoolean("generated"); }
+        private LabData(CompoundTag tag) { generated = tag.getBoolean("generated"); launchSiteGenerated = tag.getBoolean("launchSiteGenerated"); }
         public static LabData load(CompoundTag tag) { return new LabData(tag); }
         @Override public CompoundTag save(CompoundTag tag) {
-            tag.putBoolean("generated", generated);
+            tag.putBoolean("generated", generated);\n            tag.putBoolean("launchSiteGenerated", launchSiteGenerated);
             return tag;
         }
     }
