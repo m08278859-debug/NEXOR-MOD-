@@ -1,0 +1,18 @@
+{
+  "watcher_ambience": {
+    "subtitle": "subtitles.nexorwatcher.watcher_ambience",
+    "sounds": [{ "name": "nexorwatcher:watcher_ambience", "stream": false }]
+  },
+  "phantom_sting": {
+    "subtitle": "subtitles.nexorwatcher.phantom_sting",
+    "sounds": [{ "name": "nexorwatcher:phantom_sting", "stream": false }]
+  },
+  "metal_scrape": {
+    "subtitle": "subtitles.nexorwatcher.metal_scrape",
+    "sounds": [{ "name": "nexorwatcher:metal_scrape", "stream": false }]
+  },
+  "tape_recording": {
+    "subtitle": "subtitles.nexorwatcher.tape_recording",
+    "sounds": [{ "name": "nexorwatcher:tape_recording", "stream": true }]
+  }
+}
