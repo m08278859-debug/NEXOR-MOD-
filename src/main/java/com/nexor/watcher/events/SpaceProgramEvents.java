@@ -72,7 +72,7 @@ public final class SpaceProgramEvents {
         if (level.dimension() != Level.OVERWORLD || !level.getBlockState(event.getPos()).is(Blocks.STONE_BUTTON)) return;
         BlockPos spawn = level.getSharedSpawnPos();
         int bx = spawn.getX() + 66;
-        int bz = spawn.getZ() + 11;
+        int bz = spawn.getZ() + 6;
         int by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ()) + 2;
         if (!event.getPos().equals(new BlockPos(bx, by, bz))) return;
         event.setCanceled(true);

@@ -102,11 +102,16 @@ public final class GameplayEvents {
             if (introTimer == 205) p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // ОТЧЁТ: Персонал покинул посты. Объект 872 не обнаружен."), true);
             if (introTimer > 260) p.getPersistentData().remove("nexor_intro_timer");
         }
-        if (p.tickCount % 40 == 0 && p.getRandom().nextInt(900) == 0) {
+        long nextPhantom = p.getPersistentData().getLong("nexor_next_phantom_screamer");
+        if (nextPhantom == 0L) {
+            p.getPersistentData().putLong("nexor_next_phantom_screamer", p.level().getGameTime() + 7200L);
+        } else if (p.level().getGameTime() >= nextPhantom) {
+            p.getPersistentData().putLong("nexor_next_phantom_screamer", p.level().getGameTime() + 7200L);
             p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
             p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_STARE,
-                net.minecraft.sounds.SoundSource.HOSTILE, 0.9F, 0.75F);
+                net.minecraft.sounds.SoundSource.HOSTILE, 1.2F, 0.6F);
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8§l[ФАНТОМНЫЙ СКРИМЕР] §7СИГНАЛ НЕ ОБНАРУЖЕН"), true);
         }
     }
     @SubscribeEvent public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {

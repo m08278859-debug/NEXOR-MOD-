@@ -176,8 +176,14 @@ public final class FirstLabGeneration {
             }
         }
         level.setBlock(new BlockPos(x, y + 1, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x - 7, y + 1, z + 5), Blocks.CHEST.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x + 7, y + 1, z + 5), Blocks.BARREL.defaultBlockState(), 3);
+        BlockPos archiveChest = new BlockPos(x - 7, y + 1, z + 5);
+        level.setBlock(archiveChest, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(archiveChest) instanceof Container archive)
+            archive.setItem(0, new ItemStack(ModItems.CASSETTE_01.get()));
+        BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);
+        level.setBlock(serviceBarrel, Blocks.BARREL.defaultBlockState(), 3);
+        if (level.getBlockEntity(serviceBarrel) instanceof Container service)
+            service.setItem(0, new ItemStack(ModItems.SCREWDRIVER.get()));
         level.setBlock(new BlockPos(x, y + 1, z + 6), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
 
         // Survivor graffiti and a crude blue-eye mural on the laboratory walls.
@@ -276,12 +282,15 @@ public final class FirstLabGeneration {
         level.setBlock(grille, Blocks.IRON_TRAPDOOR.defaultBlockState()
             .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.WEST)
             .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 3);
+        for (int i = 0; i <= 12; i++) ventCell(level, x + 9 + i, y + 2, z + 4);
+        for (int i = 1; i <= 4; i++) ventCell(level, x + 14, y + 2, z + 4 + i);
+        for (int i = 1; i <= 4; i++) ventCell(level, x + 20, y + 2, z + 4 + i);
+        for (int i = 5; i <= 10; i++) ventCell(level, x + 9 + i, y + 2, z + 8);
+        // Reinforce the two long sides after carving so adjacent cells stay open.
         for (int i = 0; i <= 12; i++) {
-            ventCell(level, x + 9 + i, y + 2, z + 4);
-            if (i >= 5 && i <= 10) ventCell(level, x + 9 + i, y + 2, z + 8);
+            level.setBlock(new BlockPos(x + 9 + i, y + 2, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + 9 + i, y + 2, z + 5), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         }
-        for (int i = 0; i <= 4; i++) ventCell(level, x + 14, y + 2, z + 4 + i);
-        for (int i = 0; i <= 4; i++) ventCell(level, x + 20, y + 2, z + 4 + i);
         level.setBlock(new BlockPos(x + 21, y + 2, z + 8), Blocks.IRON_TRAPDOOR.defaultBlockState()
             .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.EAST)
             .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 3);
@@ -293,8 +302,6 @@ public final class FirstLabGeneration {
         level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x, y + 1, z), Blocks.AIR.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x, y + 2, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x - 1, y, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x + 1, y, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x, y, z - 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x, y, z + 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
     }
