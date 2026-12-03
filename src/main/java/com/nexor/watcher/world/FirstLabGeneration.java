@@ -31,7 +31,10 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class FirstLabGeneration {
     private static final String DATA_ID = "nexorwatcher_first_spawn_lab";
-    private static final int BLOCKS_PER_TICK = 96;
+    private static final int BLOCKS_PER_TICK = 64;
+    // Let the client finish joining before sending the structure's block updates.
+    private static final int JOIN_SETTLE_TICKS = 100;
+    private static int pendingDelayTicks;
     private static final ArrayDeque<Runnable> PENDING_BLOCKS = new ArrayDeque<>();
     private static List<Runnable> BUILD_PLAN;
     private static LabData PENDING_DATA;
@@ -40,7 +43,7 @@ public final class FirstLabGeneration {
     private FirstLabGeneration() {}
 
     private static void place(ServerLevel level, BlockPos pos, BlockState state, int flags) {
-        Runnable action = () -> level.setBlock(pos, state, flags);
+        Runnable action = () -> level.setBlock(pos, state, flags & ~1);
         if (BUILD_PLAN != null) BUILD_PLAN.add(action);
         else action.run();
     }
@@ -53,6 +56,10 @@ public final class FirstLabGeneration {
     @SubscribeEvent
     public static void processGenerationQueue(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || PENDING_DATA == null) return;
+        if (pendingDelayTicks > 0) {
+            pendingDelayTicks--;
+            return;
+        }
         int processed = 0;
         while (processed < BLOCKS_PER_TICK && !PENDING_BLOCKS.isEmpty()) {
             PENDING_BLOCKS.removeFirst().run();
@@ -64,6 +71,7 @@ public final class FirstLabGeneration {
             PENDING_DATA.setDirty();
             PENDING_DATA.generationInProgress = false;
             PENDING_DATA = null;
+            pendingDelayTicks = 0;
             PENDING_LAB = false;
             PENDING_LAUNCH = false;
         }
@@ -127,6 +135,7 @@ public final class FirstLabGeneration {
 
         PENDING_BLOCKS.addAll(plan);
         PENDING_DATA = data;
+        pendingDelayTicks = JOIN_SETTLE_TICKS;
         PENDING_LAB = firstWorldStart;
         PENDING_LAUNCH = launchSiteNeeded;
         data.generationInProgress = true;
