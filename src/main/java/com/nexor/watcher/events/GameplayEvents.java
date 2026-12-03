@@ -75,6 +75,29 @@ public final class GameplayEvents {
                 || !(e.player instanceof ServerPlayer player)
                 || player.serverLevel().dimension() != Level.OVERWORLD) return;
         ServerPlayer p = player;
+
+        // Text-only cassette transcript: one subtitle line every five seconds.
+        if (p.getPersistentData().contains("nexor_tape_started_at")) {
+            long elapsed = p.serverLevel().getGameTime() - p.getPersistentData().getLong("nexor_tape_started_at");
+            int line = (int)(elapsed / 100L);
+            String[] transcript = {
+                "§8[ДОКТОР ГАРРЕТТ] §7Запись 07. Если вы это слышите — комплекс уже закрыт.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Эксперимент 872 нельзя считать обычным заражённым.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Он реагирует на свет, шум и движение за стеклом.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Не открывайте камеры содержания, даже если внутри тихо.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Сотрудники охраны утверждают, что видели его в коридорах.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Но камеры показывают пустые помещения.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Если за дверью трижды скребут металл — не отвечайте.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Я слышу шаги. Запись окончена."
+            };
+            if (line >= 0 && line < transcript.length
+                    && p.getPersistentData().getInt("nexor_tape_last_line") != line) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(transcript[line]), true);
+                p.getPersistentData().putInt("nexor_tape_last_line", line);
+            }
+            if (line >= transcript.length) p.getPersistentData().remove("nexor_tape_started_at");
+        }
+
         long dayTime = p.serverLevel().getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
 
