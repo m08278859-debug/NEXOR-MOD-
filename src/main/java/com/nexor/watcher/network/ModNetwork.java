@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
-import net.minecraftforge.network.NetworkDirection;
 import java.util.Optional;
 
 public final class ModNetwork {
@@ -20,8 +19,6 @@ public final class ModNetwork {
     public static void register() {
         CHANNEL.registerMessage(id++, LivesSyncPacket.class, LivesSyncPacket::encode, LivesSyncPacket::decode,
             LivesSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, IntroCameraPacket.class, IntroCameraPacket::encode, IntroCameraPacket::decode,
-            IntroCameraPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void syncLives(ServerPlayer player, int lives) {
