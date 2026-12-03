@@ -72,20 +72,6 @@ public final class GameplayEvents {
     @SubscribeEvent public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
         Player p = e.player;
-        int introTimer = p.getPersistentData().getInt("nexor_intro_timer");
-        if (introTimer > 0) {
-            introTimer++;
-            p.getPersistentData().putInt("nexor_intro_timer", introTimer);
-            if (introTimer == 35) p.displayClientMessage(net.minecraft.network.chat.Component.literal("RESEARCHER: Объект 872 снова активен. Не приближайтесь к стеклу."), true);
-            if (introTimer == 85) {
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal("!!! ТРЕВОГА !!! НАРУШЕНИЕ КОНТЕЙНМЕНТА !!!"), true);
-                p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
-                    net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.8F);
-            }
-            if (introTimer == 145) p.displayClientMessage(net.minecraft.network.chat.Component.literal("СИСТЕМА: СВЯЗЬ С ПЕРСОНАЛОМ ПОТЕРЯНА."), true);
-            if (introTimer == 205) p.displayClientMessage(net.minecraft.network.chat.Component.literal("ОТЧЁТ: ВСЕ СОТРУДНИКИ ПОКИНУЛИ ПОСТЫ. ОБЪЕКТ 872 НЕ ОБНАРУЖЕН."), true);
-            if (introTimer > 260) p.getPersistentData().remove("nexor_intro_timer");
-        }
         if (p.tickCount % 40 == 0 && p.getRandom().nextInt(900) == 0) {
             p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
