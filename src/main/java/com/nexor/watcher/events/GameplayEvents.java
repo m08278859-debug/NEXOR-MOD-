@@ -92,14 +92,14 @@ public final class GameplayEvents {
         if (introTimer > 0) {
             introTimer++;
             p.getPersistentData().putInt("nexor_intro_timer", introTimer);
-            if (introTimer == 35) p.displayClientMessage(net.minecraft.network.chat.Component.literal("RESEARCHER: Объект 872 снова активен. Не приближайтесь к стеклу."), true);
+            if (introTimer == 35) p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // ИССЛЕДОВАТЕЛЬ: Объект 872 снова активен. Не приближайтесь к стеклу."), true);
             if (introTimer == 85) {
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal("!!! ТРЕВОГА !!! НАРУШЕНИЕ КОНТЕЙНМЕНТА !!!"), true);
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // [СИГНАЛ ТРЕВОГИ] НАРУШЕНИЕ КОНТЕЙНМЕНТА"), true);
                 p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
                     net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.8F);
             }
-            if (introTimer == 145) p.displayClientMessage(net.minecraft.network.chat.Component.literal("СИСТЕМА: СВЯЗЬ С ПЕРСОНАЛОМ ПОТЕРЯНА."), true);
-            if (introTimer == 205) p.displayClientMessage(net.minecraft.network.chat.Component.literal("ОТЧЁТ: ВСЕ СОТРУДНИКИ ПОКИНУЛИ ПОСТЫ. ОБЪЕКТ 872 НЕ ОБНАРУЖЕН."), true);
+            if (introTimer == 145) p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // СИСТЕМА: Связь с персоналом потеряна."), true);
+            if (introTimer == 205) p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // ОТЧЁТ: Персонал покинул посты. Объект 872 не обнаружен."), true);
             if (introTimer > 260) p.getPersistentData().remove("nexor_intro_timer");
         }
         if (p.tickCount % 40 == 0 && p.getRandom().nextInt(900) == 0) {
