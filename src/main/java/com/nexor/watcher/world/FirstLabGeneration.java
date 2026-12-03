@@ -32,7 +32,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class FirstLabGeneration {
     private static final String DATA_ID = "nexorwatcher_first_spawn_lab";
-    private static final int BLOCKS_PER_TICK = 64;
+    private static final int BLOCKS_PER_TICK = 32;
     // Let the client finish joining before sending the structure's block updates.
     private static final int JOIN_SETTLE_TICKS = 100;
     private static int pendingDelayTicks;
