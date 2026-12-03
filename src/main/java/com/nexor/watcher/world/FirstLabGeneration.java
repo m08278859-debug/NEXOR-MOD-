@@ -12,12 +12,12 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.item.DyeableLeatherItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.Rotations;
+import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,6 +38,7 @@ import java.util.UUID;
 public final class FirstLabGeneration {
     private static final String DATA_ID = "nexorwatcher_first_spawn_lab";
     private static final int BLOCKS_PER_TICK = 32;
+    // Let the client finish joining before sending the structure's block updates.
     private static final int JOIN_SETTLE_TICKS = 100;
     private static int pendingDelayTicks;
     private static final ArrayDeque<Runnable> PENDING_BLOCKS = new ArrayDeque<>();
@@ -60,6 +61,35 @@ public final class FirstLabGeneration {
         if (BUILD_PLAN != null) BUILD_PLAN.add(action);
         else action.run();
     }
+
+    @SubscribeEvent
+    public static void processGenerationQueue(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || PENDING_DATA == null) return;
+        if (pendingDelayTicks > 0) {
+            pendingDelayTicks--;
+            return;
+        }
+        if (!PENDING_PLAN_BUILT) preparePendingPlan();
+        int processed = 0;
+        while (processed < BLOCKS_PER_TICK && !PENDING_BLOCKS.isEmpty()) {
+            PENDING_BLOCKS.removeFirst().run();
+            processed++;
+        }
+        if (PENDING_BLOCKS.isEmpty()) {
+            if (PENDING_LAB) PENDING_DATA.generated = true;
+            if (PENDING_LAUNCH) PENDING_DATA.launchSiteGenerated = true;
+            PENDING_DATA.setDirty();
+            PENDING_DATA.generationInProgress = false;
+            PENDING_DATA = null;
+            pendingDelayTicks = 0;
+            PENDING_LAB = false;
+            PENDING_LAUNCH = false;
+            PENDING_PLAN_BUILT = false;
+            PENDING_LEVEL = null;
+            PENDING_PLAYER = null;
+        }
+    }
+
 
     private static void spawnDisplayCorpse(ServerLevel level, BlockPos pos, float yaw, String role, int color, boolean soldier) {
         ArmorStand body = new ArmorStand(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
@@ -111,43 +141,17 @@ public final class FirstLabGeneration {
     }
 
     @SubscribeEvent
-    public static void processGenerationQueue(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PENDING_DATA == null) return;
-        if (pendingDelayTicks > 0) {
-            pendingDelayTicks--;
-            return;
-        }
-        if (!PENDING_PLAN_BUILT) preparePendingPlan();
-        int processed = 0;
-        while (processed < BLOCKS_PER_TICK && !PENDING_BLOCKS.isEmpty()) {
-            PENDING_BLOCKS.removeFirst().run();
-            processed++;
-        }
-        if (PENDING_BLOCKS.isEmpty()) {
-            if (PENDING_LAB) PENDING_DATA.generated = true;
-            if (PENDING_LAUNCH) PENDING_DATA.launchSiteGenerated = true;
-            PENDING_DATA.setDirty();
-            PENDING_DATA.generationInProgress = false;
-            PENDING_DATA = null;
-            pendingDelayTicks = 0;
-            PENDING_LAB = false;
-            PENDING_LAUNCH = false;
-            PENDING_PLAN_BUILT = false;
-            PENDING_LEVEL = null;
-            PENDING_PLAYER = null;
-        }
-    }
-
-    @SubscribeEvent
     public static void onFirstJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
         if (overworld == null) return;
+
         LabData data = overworld.getDataStorage().computeIfAbsent(LabData::load, LabData::new, DATA_ID);
         if (data.generationInProgress || PENDING_DATA == data) return;
         boolean firstWorldStart = !data.generated;
         boolean launchSiteNeeded = !data.launchSiteGenerated;
         if (!firstWorldStart && !launchSiteNeeded) return;
+
         PENDING_DATA = data;
         PENDING_LEVEL = overworld;
         PENDING_PLAYER = player.getUUID();
@@ -158,6 +162,9 @@ public final class FirstLabGeneration {
         data.generationInProgress = true;
     }
 
+    // Both plan construction and block placement now happen after login has completed.
+    // This prevents the join event itself from holding the client at 0% while thousands
+    // of block operations are prepared.
     private static void preparePendingPlan() {
         ServerLevel level = PENDING_LEVEL;
         if (level == null || PENDING_DATA == null) return;
@@ -196,7 +203,7 @@ public final class FirstLabGeneration {
     }
 
     private static void buildLaunchSite(ServerLevel level, int x, int y, int z) {
-        // A compact block-built launch pad and rocket silhouette.
+        // A compact launch pad and a block-built rocket silhouette.
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++)
             place(level, new BlockPos(x + dx, y, z + dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
         for (int dy = 1; dy <= 8; dy++) {
@@ -221,6 +228,31 @@ public final class FirstLabGeneration {
         afterPlacement(() -> {
             if (level.getBlockEntity(keyChest) instanceof Container chest)
                 chest.setItem(0, new ItemStack(ModItems.LAUNCH_KEY.get()));
+        });
+        BlockPos fuelBarrel = new BlockPos(x + 4, y + 1, z + 4);
+        place(level, fuelBarrel, Blocks.BARREL.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(fuelBarrel) instanceof Container barrel)
+                barrel.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
+        });
+    }
+
+    private static void buildFuelDepot(ServerLevel level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -3; dz <= 3; dz++) {
+            place(level, new BlockPos(x + dx, y, z + dz), Blocks.GRAY_CONCRETE.defaultBlockState(), 3);
+            if (Math.abs(dx) == 4 || Math.abs(dz) == 3) {
+                place(level, new BlockPos(x + dx, y + 1, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                place(level, new BlockPos(x + dx, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        place(level, new BlockPos(x, y + 1, z), Blocks.BARREL.defaultBlockState(), 3);
+        place(level, new BlockPos(x - 2, y + 1, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        place(level, new BlockPos(x + 2, y + 1, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        BlockPos fuelBarrel = new BlockPos(x, y + 1, z);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(fuelBarrel) instanceof Container container)
+                container.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
         });
     }
 
@@ -288,16 +320,17 @@ public final class FirstLabGeneration {
             if (level.getBlockEntity(serviceBarrel) instanceof Container service)
                 service.setItem(0, new ItemStack(ModItems.SCREWDRIVER.get()));
         });
+
         place(level, new BlockPos(x, y + 1, z + 6), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
 
-        // Blood-like scene dressing: small red carpet patches are deliberately stylized.
+        // Stylized blood-scene dressing using scattered red carpet patches.
         for (BlockPos stain : new BlockPos[]{
             new BlockPos(x - 5, y + 1, z + 1), new BlockPos(x - 4, y + 1, z + 1),
             new BlockPos(x + 2, y + 1, z + 5), new BlockPos(x + 3, y + 1, z + 5),
             new BlockPos(x + 5, y + 1, z + 1)
         }) place(level, stain, Blocks.RED_CARPET.defaultBlockState(), 3);
 
-        // Three posed personnel displays: scientist, security guard and soldier.
+        // Distinct non-graphic personnel remains for story scenes.
         afterPlacement(() -> spawnDisplayCorpse(level, new BlockPos(x - 5, y + 1, z + 1), 35.0F,
             "RESEARCH STAFF", 0xE8E8E8, false));
         afterPlacement(() -> spawnDisplayCorpse(level, new BlockPos(x + 2, y + 1, z + 5), 125.0F,
@@ -305,9 +338,149 @@ public final class FirstLabGeneration {
         afterPlacement(() -> spawnDisplayCorpse(level, new BlockPos(x + 5, y + 1, z + 1), 215.0F,
             "FIELD SOLDIER", 0x566044, true));
 
+        // Survivor graffiti and a crude blue-eye mural on the laboratory walls.
         drawWallArt(level, x, y, z);
         buildVentMaze(level, x, y, z);
         placeTerminal(level, new BlockPos(x - 7, y + 1, z + 1),
             "HELP ME", "HELP ME.\\n\\nIf you can read this, the lights have failed again.\\nIt watches from behind the glass.\\nDo not stay here after dark.");
+    }
+
+    private static void drawWallArt(ServerLevel level, int x, int y, int z) {
+        String[] help = {
+            "101 111 100 110",
+            "101 100 100 101",
+            "111 110 100 110",
+            "101 100 100 100",
+            "101 111 111 100"
+        };
+        for (int row = 0; row < help.length; row++) {
+            String[] letters = help[row].split(" ");
+            int cursor = -7;
+            for (String letter : letters) {
+                for (int col = 0; col < 3; col++) {
+                    if (letter.charAt(col) == '1')
+                        place(level, new BlockPos(x + cursor + col, y + 2 + (4 - row), z + 6),
+                            Blocks.RED_CONCRETE.defaultBlockState(), 3);
+                }
+                cursor += 4;
+            }
+        }
+
+        String[] eye = {"..BBBBB..", ".BWWWWWB.", "BWWBBWWWB", ".BWWWWWB.", "..BBBBB.."};
+        for (int row = 0; row < eye.length; row++) {
+            for (int col = 0; col < eye[row].length(); col++) {
+                char pixel = eye[row].charAt(col);
+                if (pixel == '.') continue;
+                var block = pixel == 'B' ? Blocks.BLUE_CONCRETE
+                    : pixel == 'W' ? Blocks.WHITE_CONCRETE : Blocks.BLACK_CONCRETE;
+                place(level, new BlockPos(x + 8, y + 2 + (4 - row), z - 4 + col), block.defaultBlockState(), 3);
+            }
+        }
+
+        String[] hand = {"..R..", ".RRR.", ".RRR.", "..R..", ".R.R."};
+        for (int row = 0; row < hand.length; row++) {
+            for (int col = 0; col < hand[row].length(); col++) {
+                if (hand[row].charAt(col) == 'R')
+                    place(level, new BlockPos(x - 2 + col, y + 2 + (4 - row), z - 6),
+                        Blocks.RED_CONCRETE.defaultBlockState(), 3);
+            }
+        }
+    }
+
+    private static void buildObservationRoom(ServerLevel level, int x, int y, int z) {
+        // Glass viewing room: the control button is inside, facing the distant sky display.
+        for (int dx = 10; dx <= 18; dx++) for (int dz = -2; dz <= 12; dz++) {
+            place(level, new BlockPos(x + dx, y, z + dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
+            place(level, new BlockPos(x + dx, y + 8, z + dz), Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+        }
+        for (int dy = 1; dy < 8; dy++) {
+            for (int dz = -2; dz <= 12; dz++) {
+                place(level, new BlockPos(x + 10, y + dy, z + dz),
+                    dy >= 2 && dy <= 7 && dz >= 1 && dz <= 10
+                        ? Blocks.GLASS.defaultBlockState() : Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                place(level, new BlockPos(x + 18, y + dy, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+            for (int dx = 10; dx <= 18; dx++) {
+                if (dx == 14 || dx == 15) continue;
+                place(level, new BlockPos(x + dx, y + dy, z - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                place(level, new BlockPos(x + dx, y + dy, z + 12), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        place(level, new BlockPos(x + 14, y + 1, z + 6), Blocks.QUARTZ_BLOCK.defaultBlockState(), 3);
+        place(level, new BlockPos(x + 14, y + 2, z + 6),
+            Blocks.STONE_BUTTON.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.ButtonBlock.FACE,
+                    net.minecraft.world.level.block.state.properties.AttachFace.FLOOR), 3);
+        placeTerminal(level, new BlockPos(x + 16, y + 1, z + 6), "ORBITAL LASER",
+            "OBSERVATION CONTROL\\n\\nStand by the glass.\\nPress the stone button to activate the orbital laser.\\nThe launch sequence is irreversible.");
+    }
+
+    private static void buildEarthModel(ServerLevel level, int x, int y, int z) {
+        int cx = x - 64, cy = y + 25, cz = z + 6, radius = 8;
+        for (int dx = -radius; dx <= radius; dx++)
+            for (int dy = -radius; dy <= radius; dy++)
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx*dx + dy*dy + dz*dz > radius*radius) continue;
+                    boolean land = (dx > 0 && dz < 1 && dy > -2) || (dx < -3 && dz > 2)
+                        || (dx > 2 && dz > 3 && dy < 2);
+                    var block = land ? Blocks.GREEN_TERRACOTTA : Blocks.BLUE_CONCRETE;
+                    place(level, new BlockPos(cx + dx, cy + dy, cz + dz), block.defaultBlockState(), 3);
+                }
+    }
+
+    private static void buildVentMaze(ServerLevel level, int x, int y, int z) {
+        // Low, one-block-wide maintenance passages branch behind wall-mounted vent grilles.
+        BlockPos grille = new BlockPos(x + 8, y + 3, z + 4);
+        place(level, grille, Blocks.IRON_TRAPDOOR.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.WEST)
+            .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 3);
+        for (int i = 0; i <= 12; i++) ventCell(level, x + 9 + i, y + 2, z + 4);
+        for (int i = 1; i <= 4; i++) ventCell(level, x + 14, y + 2, z + 4 + i);
+        for (int i = 1; i <= 4; i++) ventCell(level, x + 20, y + 2, z + 4 + i);
+        for (int i = 5; i <= 10; i++) ventCell(level, x + 9 + i, y + 2, z + 8);
+        // Build duct walls around the path without sealing the junctions.
+        for (int i = 0; i <= 12; i++) {
+            place(level, new BlockPos(x + 9 + i, y + 2, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            if (i != 5 && i != 11)
+                place(level, new BlockPos(x + 9 + i, y + 2, z + 5), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        for (int dz = 5; dz <= 8; dz++) {
+            place(level, new BlockPos(x + 13, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            if (dz != 8) place(level, new BlockPos(x + 15, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(x + 19, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            if (dz != 8) place(level, new BlockPos(x + 21, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        for (int dx = 15; dx <= 19; dx++) {
+            place(level, new BlockPos(x + dx, y + 2, z + 9), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        place(level, new BlockPos(x + 21, y + 2, z + 8), Blocks.IRON_TRAPDOOR.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.EAST)
+            .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 3);
+    }
+
+    private static void ventCell(ServerLevel level, int x, int y, int z) {
+        BlockPos floor = new BlockPos(x, y - 1, z);
+        place(level, floor, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        place(level, new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+        place(level, new BlockPos(x, y + 1, z), Blocks.AIR.defaultBlockState(), 3);
+        place(level, new BlockPos(x, y + 2, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        // Side walls are laid out by buildVentMaze after every junction has been carved.
+    }
+
+    private static void placeTerminal(ServerLevel level, BlockPos pos, String title, String text) {
+        place(level, pos, Blocks.LECTERN.defaultBlockState()
+            .setValue(LecternBlock.FACING, Direction.SOUTH), 3);
+        afterPlacement(() -> {
+            if (!(level.getBlockEntity(pos) instanceof LecternBlockEntity lectern)) return;
+            ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+            CompoundTag tag = book.getOrCreateTag();
+            tag.putString("title", title);
+            tag.putString("author", "NEXOR RESEARCH SYSTEM");
+            ListTag pages = new ListTag();
+            pages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(text))));
+            tag.put("pages", pages);
+            lectern.setBook(book);
+            lectern.setChanged();
+        });
     }
 }
