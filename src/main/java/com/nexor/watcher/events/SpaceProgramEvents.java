@@ -116,7 +116,7 @@ public final class SpaceProgramEvents {
         ServerLevel level = player.serverLevel();
         BlockPos spawn = level.getSharedSpawnPos();
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ());
-        double sx = spawn.getX() + 66.0D, sy = y + 4.0D, sz = spawn.getZ() + 11.0D;
+        double sx = spawn.getX() + 66.0D, sy = y + 4.0D, sz = spawn.getZ() + 6.0D;
         double tx = spawn.getX() - 12.0D, ty = y + 25.0D, tz = spawn.getZ() + 6.0D;
         if (scene == 20 || scene == 40 || scene == 60)
             message(player, scene == 20 ? "СИСТЕМА: НАВЕДЕНИЕ..." : scene == 40 ? "ЦЕЛЬ ЗАХВАЧЕНА." : "ОРБИТАЛЬНЫЙ ЛАЗЕР: ОГОНЬ.");
