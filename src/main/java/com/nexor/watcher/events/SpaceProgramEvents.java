@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -57,11 +58,9 @@ public final class SpaceProgramEvents {
             player.getPersistentData().putInt(STAGE, 2);
             message(player, "АВТОРИЗАЦИЯ ПРИНЯТА. КОНСОЛЬ ГОТОВА К ПРЕДПУСКОВОЙ ПРОВЕРКЕ.");
         } else if (stage == 2) {
-            player.getPersistentData().putInt(STAGE, 3);
-            player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
+            player.getPersistentData().putInt("nexor_rocket_countdown", 100);
+            message(player, "ПРЕДПУСКОВАЯ ПРОВЕРКА ЗАВЕРШЕНА. ЗАПУСК ЧЕРЕЗ 5 СЕКУНД!");
             level.playSound(null, console, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 1.0F, 0.8F);
-            level.sendParticles(ParticleTypes.END_ROD, x + 0.5D, floorY + 12.0D, z + 0.5D, 70, 1.5D, 4.0D, 1.5D, 0.04D);
-            message(player, "ЗАПУСК! РАКЕТА ВЫШЛА НА ОРБИТУ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
         } else if (stage == 3) {
             if (!consume(player, ModItems.LASER_CORE.get(), 1)) {
                 message(player, "НЕТ ЯДРА ОРБИТАЛЬНОГО ЛАЗЕРА.");
@@ -75,6 +74,25 @@ public final class SpaceProgramEvents {
             message(player, "ОРБИТАЛЬНЫЙ ЛАЗЕР АКТИВИРОВАН. ЗЕМЛЯ ПОРАЖЕНА. СИГНАЛ ПОТЕРЯН...");
         } else {
             message(player, "ПРОТОКОЛ ЗЕМЛЯ ЗАВЕРШЁН. СЛЕДУЮЩАЯ ЦЕЛЬ — В СЛЕДУЮЩЕЙ ЧАСТИ.");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRocketCountdown(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        int timer = player.getPersistentData().getInt("nexor_rocket_countdown");
+        if (timer <= 0) return;
+        timer--;
+        player.getPersistentData().putInt("nexor_rocket_countdown", timer);
+        if (timer == 80 || timer == 60 || timer == 40 || timer == 20)
+            message(player, "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
+        if (timer == 0) {
+            player.getPersistentData().putInt(STAGE, 3);
+            player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
+            ServerLevel level = player.serverLevel();
+            level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 3.0D, player.getZ(), 90, 2.0D, 6.0D, 2.0D, 0.05D);
+            level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 50, 2.0D, 0.2D, 2.0D, 0.15D);
+            message(player, "РАКЕТА ВЫШЛА НА ОРБИТУ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
         }
     }
 
