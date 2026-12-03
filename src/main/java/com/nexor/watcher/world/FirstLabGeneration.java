@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -17,12 +18,17 @@ import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class FirstLabGeneration {
     private static final String DATA_ID = "nexorwatcher_first_spawn_lab";
+    private static final Map<ServerLevel, Integer> PENDING = new HashMap<>();
     private FirstLabGeneration() {}
 
     private static final class LabData extends SavedData {
@@ -43,17 +49,58 @@ public final class FirstLabGeneration {
         if (overworld == null) return;
 
         LabData data = overworld.getDataStorage().computeIfAbsent(LabData::load, LabData::new, DATA_ID);
-        boolean firstWorldStart = !data.generated;
-        if (firstWorldStart) {
-            BlockPos spawn = overworld.getSharedSpawnPos();
+        if (!data.generated) {
+            // Defer the build until the spawn area is fully loaded. Never force-load
+            // neighboring chunks while the player is entering the world.
+            PENDING.put(overworld, 20);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) return;
+        var iterator = PENDING.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            ServerLevel level = entry.getKey();
+            int wait = entry.getValue() - 1;
+            if (wait > 0) {
+                entry.setValue(wait);
+                continue;
+            }
+
+            LabData data = level.getDataStorage().computeIfAbsent(LabData::load, LabData::new, DATA_ID);
+            if (data.generated) {
+                iterator.remove();
+                continue;
+            }
+
+            BlockPos spawn = level.getSharedSpawnPos();
             int x = spawn.getX() + 14;
             int z = spawn.getZ();
-            int y = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            buildLaboratory(overworld, x, y, z);
+            int minChunkX = Math.floorDiv(x - 9, 16);
+            int maxChunkX = Math.floorDiv(x + 9, 16);
+            int minChunkZ = Math.floorDiv(z - 7, 16);
+            int maxChunkZ = Math.floorDiv(z + 7, 16);
+            boolean areaLoaded = true;
+            for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+                for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                    if (level.getChunkSource().getChunkNow(cx, cz) == null) areaLoaded = false;
+                }
+            }
+
+            if (!areaLoaded) {
+                entry.setValue(20);
+                continue;
+            }
+
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            buildLaboratory(level, x, y, z);
             data.generated = true;
             data.setDirty();
-
+            iterator.remove();
         }
+        if (PENDING.isEmpty()) PENDING.clear();
     }
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
