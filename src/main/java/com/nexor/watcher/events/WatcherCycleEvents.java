@@ -93,13 +93,15 @@ public final class WatcherCycleEvents {
     }
 
     private static void endNightForAllPlayers(ServerLevel level) {
-        for (WatcherEntity watcher : level.getEntitiesOfClass(WatcherEntity.class,
-                new net.minecraft.world.phys.AABB(-3.0E7D, level.getMinBuildHeight(),
-                    -3.0E7D, 3.0E7D, level.getMaxBuildHeight(), 3.0E7D))) {
-            if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) watcher.discard();
-        }
-        for (ServerPlayer player : level.players())
+        // Search only around loaded players. A world-sized AABB forces an unnecessarily
+        // expensive scan of every loaded entity when dawn begins.
+        for (ServerPlayer player : level.players()) {
+            for (WatcherEntity watcher : level.getEntitiesOfClass(
+                    WatcherEntity.class, player.getBoundingBox().inflate(128.0D))) {
+                if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) watcher.discard();
+            }
             player.displayClientMessage(Component.literal("§eРАССВЕТ... ПОГОНЯ ОКОНЧЕНА. НО ЭТО НЕНАДОЛГО."), true);
+        }
     }
 
     private static void spawnSighting(ServerLevel level, Player player, long now) {
