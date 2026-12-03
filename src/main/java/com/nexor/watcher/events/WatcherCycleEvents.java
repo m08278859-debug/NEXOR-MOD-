@@ -80,11 +80,11 @@ public final class WatcherCycleEvents {
                 watcher.setHealth(220.0F);
             }
             if (watcher.getAttribute(Attributes.MOVEMENT_SPEED) != null)
-                watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.39D);
+                watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.15D);
             if (watcher.getAttribute(Attributes.ATTACK_DAMAGE) != null)
-                watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(6.0D);
+                watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0D);
             if (watcher.getAttribute(Attributes.FOLLOW_RANGE) != null)
-                watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(112.0D);
+                watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(96.0D);
             if (watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
                 watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.55D);
             level.addFreshEntity(watcher);
@@ -131,8 +131,19 @@ public final class WatcherCycleEvents {
         if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
             ServerLevel level = (ServerLevel) watcher.level();
             if (watcher.tickCount % 20 == 0) {
-                Player nearest = level.getNearestPlayer(watcher, 112.0D);
+                Player nearest = level.getNearestPlayer(watcher, 96.0D);
                 if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
+                Player current = watcher.getTarget();
+                if (current != null && current.isAlive()) {
+                    int hiddenTicks = watcher.getPersistentData().getInt("nexor_hidden_ticks");
+                    if (!watcher.hasLineOfSight(current)) hiddenTicks++; else hiddenTicks = 0;
+                    watcher.getPersistentData().putInt("nexor_hidden_ticks", hiddenTicks);
+                    // A sustained break in line of sight lets a player hide and escape the immediate chase.
+                    if (hiddenTicks >= 100) {
+                        watcher.setTarget(null);
+                        watcher.getPersistentData().putInt("nexor_hidden_ticks", 0);
+                    }
+                }
             }
             if (watcher.tickCount % 5 == 0) {
                 level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, watcher.getX(), watcher.getY() + 1.0D,

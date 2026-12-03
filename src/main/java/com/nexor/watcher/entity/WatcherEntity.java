@@ -19,7 +19,7 @@ public class WatcherEntity extends Monster {
     public boolean isSuperForm() { return this.entityData.get(SUPER_FORM); }
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 220.0D)
-            .add(Attributes.MOVEMENT_SPEED, 0.31D).add(Attributes.ATTACK_DAMAGE, 6.0D)
+            .add(Attributes.MOVEMENT_SPEED, 0.31D).add(Attributes.ATTACK_DAMAGE, 4.0D)
             .add(Attributes.FOLLOW_RANGE, 96.0D).add(Attributes.KNOCKBACK_RESISTANCE, 0.45D);
     }
     @Override protected void registerGoals() {
