@@ -2,6 +2,7 @@ package com.nexor.watcher.events;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -58,6 +59,7 @@ public final class SpaceProgramEvents {
             player.getPersistentData().putInt(STAGE, 2);
             message(player, "АВТОРИЗАЦИЯ ПРИНЯТА. КОНСОЛЬ ГОТОВА К ПРЕДПУСКОВОЙ ПРОВЕРКЕ.");
         } else if (stage == 2) {
+            if (player.getPersistentData().getInt("nexor_rocket_countdown") > 0 || player.getPersistentData().getInt("nexor_rocket_flight") > 0) { message(player, "ЗАПУСК УЖЕ ВЫПОЛНЯЕТСЯ."); return; }
             player.getPersistentData().putInt("nexor_rocket_countdown", 100);
             message(player, "ПРЕДПУСКОВАЯ ПРОВЕРКА ЗАВЕРШЕНА. ЗАПУСК ЧЕРЕЗ 5 СЕКУНД!");
             level.playSound(null, console, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 1.0F, 0.8F);
@@ -98,15 +100,30 @@ public final class SpaceProgramEvents {
         if (timer > 0) {
             timer--;
             player.getPersistentData().putInt("nexor_rocket_countdown", timer);
-            if (timer == 80 || timer == 60 || timer == 40 || timer == 20)
-                message(player, "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
+            ServerLevel level = player.serverLevel();
+            if (timer == 80 || timer == 60 || timer == 40 || timer == 20 || timer == 0) {
+                liftRocket(level);
+                message(player, timer == 0 ? "РАКЕТА ПОКИНУЛА СТАРТОВУЮ ПЛОЩАДКУ. НАБОР ВЫСОТЫ..." : "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
+            }
             if (timer == 0) {
+                player.getPersistentData().putInt("nexor_rocket_flight", 200);
+                level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.AMBIENT, 2.0F, 0.65F);
+            }
+        }
+        int flight = player.getPersistentData().getInt("nexor_rocket_flight");
+        if (flight > 0) {
+            flight--;
+            player.getPersistentData().putInt("nexor_rocket_flight", flight);
+            if (flight % 20 == 0) {
+                liftRocket(player.serverLevel());
+                ServerLevel flightLevel = player.serverLevel();
+                flightLevel.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0D, player.getZ(), 12, 0.8D, 0.3D, 0.8D, 0.08D);
+                flightLevel.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 8, 0.6D, 0.2D, 0.6D, 0.04D);
+            }
+            if (flight == 0) {
                 player.getPersistentData().putInt(STAGE, 3);
                 player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
-                ServerLevel level = player.serverLevel();
-                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 3.0D, player.getZ(), 90, 2.0D, 6.0D, 2.0D, 0.05D);
-                level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 50, 2.0D, 0.2D, 2.0D, 0.15D);
-                message(player, "РАКЕТА ВЫШЛА НА ОРБИТУ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
+                message(player, "РАКЕТА ДОСТИГЛА ОРБИТЫ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
             }
         }
         int scene = player.getPersistentData().getInt(SCENE_TIMER);
@@ -155,6 +172,29 @@ public final class SpaceProgramEvents {
         if (scene > 190) {
             player.getPersistentData().putInt(SCENE_TIMER, 0);
             player.getPersistentData().putBoolean("nexor_earth_destroyed_story", true);
+        }
+    }
+
+    private static void liftRocket(ServerLevel level) {
+        BlockPos spawn = level.getSharedSpawnPos();
+        int x = spawn.getX() + 52;
+        int z = spawn.getZ();
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        for (int dy = 10; dy >= 1; dy--) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            BlockPos from = new BlockPos(x + dx, y + dy, z + dz);
+            var state = level.getBlockState(from);
+            if (!state.isAir()) {
+                level.setBlock(from.above(), state, 3);
+                level.setBlock(from, Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        for (int dx : new int[]{-2, 2}) for (int dy = 4; dy >= 1; dy--) {
+            BlockPos from = new BlockPos(x + dx, y + dy, z);
+            var state = level.getBlockState(from);
+            if (!state.isAir()) {
+                level.setBlock(from.above(), state, 3);
+                level.setBlock(from, Blocks.AIR.defaultBlockState(), 3);
+            }
         }
     }
 

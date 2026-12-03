@@ -2,6 +2,7 @@ package com.nexor.watcher.world;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -168,10 +169,11 @@ public final class FirstLabGeneration {
         for (int dy = 1; dy <= 8; dy++) {
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
                 place(level, new BlockPos(x + dx, y + dy, z + dz),
-                    dy == 5 ? Blocks.RED_CONCRETE.defaultBlockState() : Blocks.QUARTZ_BLOCK.defaultBlockState(), 3);
+                    dy == 5 ? Blocks.RED_CONCRETE.defaultBlockState() : ModBlocks.ROCKET_HULL.get().defaultBlockState(), 3);
         }
-        place(level, new BlockPos(x, y + 9, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        place(level, new BlockPos(x, y + 9, z), ModBlocks.ROCKET_HULL.get().defaultBlockState(), 3);
         place(level, new BlockPos(x, y + 10, z), Blocks.POINTED_DRIPSTONE.defaultBlockState(), 3);
+        place(level, new BlockPos(x, y + 1, z), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
         for (int dy = 1; dy <= 4; dy++) {
             place(level, new BlockPos(x - 2, y + dy, z), Blocks.RED_CONCRETE.defaultBlockState(), 3);
             place(level, new BlockPos(x + 2, y + dy, z), Blocks.RED_CONCRETE.defaultBlockState(), 3);
