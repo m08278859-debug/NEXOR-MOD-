@@ -27,7 +27,7 @@ public final class WatcherCycleEvents {
     private static final long HUNT_MIN = 20L * 60L * 6L;
     private static final long HUNT_MAX = 20L * 60L * 7L;
     private static final long HUNT_DURATION = 20L * 60L * 10L;
-    private static final long SIGHTING_DURATION = 55L;
+    private static final long SIGHTING_DURATION = 20L * 12L;
 
     private WatcherCycleEvents() {}
 
@@ -69,6 +69,11 @@ public final class WatcherCycleEvents {
         }
     }
 
+    public static void spawnIntroSighting(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        spawnSighting(level, player, level.getGameTime());
+    }
+
     private static void spawnSighting(ServerLevel level, Player player, long now) {
         WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
         if (watcher == null) return;
@@ -82,6 +87,7 @@ public final class WatcherCycleEvents {
 
         watcher.moveTo(x, player.getY(), z, player.getYRot() + 180.0F, 0.0F);
         watcher.setNoAi(true);
+        watcher.getPersistentData().putBoolean("nexor_sighting", true);
         watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + SIGHTING_DURATION);
         level.addFreshEntity(watcher);
     }
@@ -107,6 +113,11 @@ public final class WatcherCycleEvents {
     public static void onWatcherTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof WatcherEntity watcher) || watcher.level().isClientSide) return;
         long removeAt = watcher.getPersistentData().getLong(ENTITY_REMOVE_AT);
+        if (watcher.getPersistentData().getBoolean("nexor_sighting")) {
+            for (ServerPlayer player : ((ServerLevel) watcher.level()).players()) {
+                if (watcher.distanceToSqr(player) <= 9.0D) { watcher.discard(); return; }
+            }
+        }
         if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
     }
 
