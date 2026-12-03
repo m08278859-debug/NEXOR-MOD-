@@ -40,7 +40,7 @@ public final class FirstLabGeneration {
     private FirstLabGeneration() {}
 
     private static void place(ServerLevel level, BlockPos pos, BlockState state, int flags) {
-        Runnable action = () -> place(level, pos, state, flags);
+        Runnable action = () -> level.setBlock(pos, state, flags);
         if (BUILD_PLAN != null) BUILD_PLAN.add(action);
         else action.run();
     }
