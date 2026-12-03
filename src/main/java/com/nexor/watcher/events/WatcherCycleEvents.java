@@ -7,6 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -131,18 +132,21 @@ public final class WatcherCycleEvents {
         if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
             ServerLevel level = (ServerLevel) watcher.level();
             if (watcher.tickCount % 20 == 0) {
-                Player nearest = level.getNearestPlayer(watcher, 96.0D);
-                if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
-                Player current = watcher.getTarget();
+                LivingEntity current = watcher.getTarget();
+                int hiddenTicks = watcher.getPersistentData().getInt("nexor_hidden_ticks");
                 if (current != null && current.isAlive()) {
-                    int hiddenTicks = watcher.getPersistentData().getInt("nexor_hidden_ticks");
                     if (!watcher.hasLineOfSight(current)) hiddenTicks++; else hiddenTicks = 0;
                     watcher.getPersistentData().putInt("nexor_hidden_ticks", hiddenTicks);
-                    // A sustained break in line of sight lets a player hide and escape the immediate chase.
+                    // After losing sight for five seconds, the hunter gives the player a chance to hide.
                     if (hiddenTicks >= 100) {
                         watcher.setTarget(null);
                         watcher.getPersistentData().putInt("nexor_hidden_ticks", 0);
                     }
+                }
+                if (watcher.getTarget() == null) {
+                    Player nearest = level.getNearestPlayer(watcher, 96.0D);
+                    if (nearest != null && nearest.isAlive() && watcher.hasLineOfSight(nearest))
+                        watcher.setTarget(nearest);
                 }
             }
             if (watcher.tickCount % 5 == 0) {
