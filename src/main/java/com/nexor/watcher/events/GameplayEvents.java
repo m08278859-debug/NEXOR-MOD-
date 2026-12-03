@@ -74,7 +74,7 @@ public final class GameplayEvents {
         if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide
                 || !(e.player instanceof ServerPlayer player)
                 || player.serverLevel().dimension() != Level.OVERWORLD) return;
-        Player p = player;
+        ServerPlayer p = player;
         long dayTime = p.serverLevel().getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
 
@@ -96,11 +96,13 @@ public final class GameplayEvents {
             int z = net.minecraft.util.Mth.floor(p.getZ() + Math.sin(angle) * distance);
             int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             if (y > p.serverLevel().getMinBuildHeight() && y + 2 < p.serverLevel().getMaxBuildHeight()) {
-                WatcherEntity watcher = nearby.isEmpty() ? ModEntities.WATCHER.get().create(p.serverLevel()) : nearby.get(0);
+                boolean createNew = nearby.isEmpty();
+                WatcherEntity watcher = createNew ? ModEntities.WATCHER.get().create(p.serverLevel()) : nearby.get(0);
                 if (watcher != null) {
                     watcher.setOwner(p);
                     watcher.moveTo(x + 0.5D, y, z + 0.5D, p.getYRot() + 180.0F, 0.0F);
-                    if (!watcher.isAddedToLevel()) p.serverLevel().addFreshEntity(watcher);
+                    watcher.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                    if (createNew) p.serverLevel().addFreshEntity(watcher);
                     p.serverLevel().playSound(null, p.blockPosition(), ModSounds.WATCHER_AMBIENCE.get(),
                         net.minecraft.sounds.SoundSource.AMBIENT, 0.85F, 0.72F);
                     p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8За деревьями кто-то стоит..."), true);
