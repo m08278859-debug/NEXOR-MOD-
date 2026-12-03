@@ -212,7 +212,7 @@ public final class FirstLabGeneration {
                 if (pixel == '.') continue;
                 var block = pixel == 'B' ? Blocks.BLUE_CONCRETE
                     : pixel == 'W' ? Blocks.WHITE_CONCRETE : Blocks.BLACK_CONCRETE;
-                level.setBlock(new BlockPos(x + 7, y + 2 + (4 - row), z - 3 + col), block.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(x + 8, y + 2 + (4 - row), z - 4 + col), block.defaultBlockState(), 3);
             }
         }
 
@@ -220,7 +220,7 @@ public final class FirstLabGeneration {
         for (int row = 0; row < hand.length; row++) {
             for (int col = 0; col < hand[row].length(); col++) {
                 if (hand[row].charAt(col) == 'R')
-                    level.setBlock(new BlockPos(x - 8 + col, y + 2 + (4 - row), z - 2),
+                    level.setBlock(new BlockPos(x - 2 + col, y + 2 + (4 - row), z - 6),
                         Blocks.RED_CONCRETE.defaultBlockState(), 3);
             }
         }
