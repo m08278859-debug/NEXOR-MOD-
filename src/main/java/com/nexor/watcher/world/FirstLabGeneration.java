@@ -27,6 +27,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class FirstLabGeneration {
@@ -40,6 +41,9 @@ public final class FirstLabGeneration {
     private static LabData PENDING_DATA;
     private static boolean PENDING_LAB;
     private static boolean PENDING_LAUNCH;
+    private static boolean PENDING_PLAN_BUILT;
+    private static ServerLevel PENDING_LEVEL;
+    private static UUID PENDING_PLAYER;
     private FirstLabGeneration() {}
 
     private static void place(ServerLevel level, BlockPos pos, BlockState state, int flags) {
@@ -60,6 +64,7 @@ public final class FirstLabGeneration {
             pendingDelayTicks--;
             return;
         }
+        if (!PENDING_PLAN_BUILT) preparePendingPlan();
         int processed = 0;
         while (processed < BLOCKS_PER_TICK && !PENDING_BLOCKS.isEmpty()) {
             PENDING_BLOCKS.removeFirst().run();
@@ -74,6 +79,9 @@ public final class FirstLabGeneration {
             pendingDelayTicks = 0;
             PENDING_LAB = false;
             PENDING_LAUNCH = false;
+            PENDING_PLAN_BUILT = false;
+            PENDING_LEVEL = null;
+            PENDING_PLAYER = null;
         }
     }
 
@@ -103,42 +111,54 @@ public final class FirstLabGeneration {
         boolean launchSiteNeeded = !data.launchSiteGenerated;
         if (!firstWorldStart && !launchSiteNeeded) return;
 
-        // Build a plan without placing blocks during PlayerLoggedInEvent.
-        // The server applies a small fixed number of block changes each tick.
+        PENDING_DATA = data;
+        PENDING_LEVEL = overworld;
+        PENDING_PLAYER = player.getUUID();
+        pendingDelayTicks = JOIN_SETTLE_TICKS;
+        PENDING_LAB = firstWorldStart;
+        PENDING_LAUNCH = launchSiteNeeded;
+        PENDING_PLAN_BUILT = false;
+        data.generationInProgress = true;
+    }
+
+    // Both plan construction and block placement now happen after login has completed.
+    // This prevents the join event itself from holding the client at 0% while thousands
+    // of block operations are prepared.
+    private static void preparePendingPlan() {
+        ServerLevel level = PENDING_LEVEL;
+        if (level == null || PENDING_DATA == null) return;
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(PENDING_PLAYER);
         List<Runnable> plan = new ArrayList<>();
         BUILD_PLAN = plan;
         try {
-            if (firstWorldStart) {
-                BlockPos spawn = overworld.getSharedSpawnPos();
+            if (PENDING_LAB) {
+                BlockPos spawn = level.getSharedSpawnPos();
                 int x = spawn.getX() + 14;
                 int z = spawn.getZ();
-                int y = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                buildLaboratory(overworld, x, y, z);
-                player.getPersistentData().putBoolean("nexor_intro_seen", true);
-                player.getPersistentData().putInt("nexor_intro_timer", 1);
-                player.displayClientMessage(Component.literal("NEXOR RESEARCH FACILITY  |  INCIDENT 872"), true);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                buildLaboratory(level, x, y, z);
+                if (player != null) {
+                    player.getPersistentData().putBoolean("nexor_intro_seen", true);
+                    player.getPersistentData().putInt("nexor_intro_timer", 1);
+                    player.displayClientMessage(Component.literal("NEXOR RESEARCH FACILITY  |  INCIDENT 872"), true);
+                }
             }
-            if (launchSiteNeeded) {
-                BlockPos spawn = overworld.getSharedSpawnPos();
+            if (PENDING_LAUNCH) {
+                BlockPos spawn = level.getSharedSpawnPos();
                 int launchX = spawn.getX() + 52;
                 int launchZ = spawn.getZ();
-                int launchY = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, launchX, launchZ);
-                buildLaunchSite(overworld, launchX, launchY, launchZ);
-                buildObservationRoom(overworld, launchX, launchY, launchZ);
-                buildEarthModel(overworld, launchX, launchY, launchZ);
-                buildFuelDepot(overworld, launchX - 34, launchZ + 18);
-                buildFuelDepot(overworld, launchX + 34, launchZ + 18);
+                int launchY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, launchX, launchZ);
+                buildLaunchSite(level, launchX, launchY, launchZ);
+                buildObservationRoom(level, launchX, launchY, launchZ);
+                buildEarthModel(level, launchX, launchY, launchZ);
+                buildFuelDepot(level, launchX - 34, launchZ + 18);
+                buildFuelDepot(level, launchX + 34, launchZ + 18);
             }
         } finally {
             BUILD_PLAN = null;
         }
-
         PENDING_BLOCKS.addAll(plan);
-        PENDING_DATA = data;
-        pendingDelayTicks = JOIN_SETTLE_TICKS;
-        PENDING_LAB = firstWorldStart;
-        PENDING_LAUNCH = launchSiteNeeded;
-        data.generationInProgress = true;
+        PENDING_PLAN_BUILT = true;
     }
 
     private static void buildLaunchSite(ServerLevel level, int x, int y, int z) {
