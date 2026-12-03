@@ -1,1 +1,10 @@
-{"itemGroup.nexorwatcher":"NEXOR: THE WATCHER","item.nexorwatcher.god_sword":"God Sword","entity.nexorwatcher.watcher":"THE WATCHER"}
+{
+  "itemGroup.nexorwatcher": "NEXOR: THE WATCHER",
+  "item.nexorwatcher.god_sword": "God Sword",
+  "item.nexorwatcher.incident_tape": "Dr. Garrett's Cassette",
+  "entity.nexorwatcher.watcher": "THE WATCHER",
+  "subtitles.nexorwatcher.watcher_ambience": "Watcher ambience",
+  "subtitles.nexorwatcher.phantom_sting": "Phantom scare",
+  "subtitles.nexorwatcher.metal_scrape": "Metal scrape",
+  "subtitles.nexorwatcher.tape_recording": "Voice recording"
+}
