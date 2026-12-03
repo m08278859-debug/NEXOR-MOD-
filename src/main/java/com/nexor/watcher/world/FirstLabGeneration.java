@@ -98,11 +98,11 @@ public final class FirstLabGeneration {
 
         // Console banks: lecterns act as readable terminals with incident reports.
         placeTerminal(level, new BlockPos(x - 4, y + 1, z - 4),
-            "SUBJECT 872", "SUBJECT 872 / INTERNAL REPORT\n\nThe organism reacts to observation.\nIts eyes emit a blue glow in darkness.\nDo not approach the glass after the alarm.");
+            "SUBJECT 872", "SUBJECT 872 / INTERNAL REPORT\n\nThe organism reacts to observation.\nIts eyes emit a blue glow in darkness.\nDo not approach the glass after the alarm.\n\nARCHIVE ADDENDUM: A sealed launch facility is listed in the old evacuation map. The rocket there may be humanity's only way off Earth.");
         placeTerminal(level, new BlockPos(x, y + 1, z - 4),
-            "CONTAINMENT LOG", "CONTAINMENT LOG / 03:17\n\nContainment field unstable.\nPersonnel report movement in sealed corridors.\nAll doors must remain locked.");
+            "CONTAINMENT LOG", "CONTAINMENT LOG / 03:17\n\nContainment field unstable.\nPersonnel report movement in sealed corridors.\nAll doors must remain locked.\n\nFUEL LOG: Reserve rocket fuel was moved to surface depots and service stations. Search laboratory storage rooms and abandoned fuel stations.");
         placeTerminal(level, new BlockPos(x + 4, y + 1, z - 4),
-            "INCIDENT 872", "INCIDENT 872 / CLASSIFIED\n\nThe subject has learned the facility layout.\nCameras lose signal when it is nearby.\nIf the alarm sounds, evacuate immediately.");
+            "INCIDENT 872", "INCIDENT 872 / CLASSIFIED\n\nThe subject has learned the facility layout.\nCameras lose signal when it is nearby.\nIf the alarm sounds, evacuate immediately.\n\nFLIGHT NOTE: The orbital laser control remains locked until the rocket reaches orbit. The launch checklist and fuel records are incomplete.");
 
         // Observation glass and a sealed experiment chamber.
         for (int dy = 2; dy <= 5; dy++) {
