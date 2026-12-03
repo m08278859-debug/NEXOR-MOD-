@@ -76,6 +76,36 @@ public final class FirstLabGeneration {
         }
     }
 
+    private static void buildLaunchSite(ServerLevel level, int x, int y, int z) {
+        // A compact launch pad and a block-built rocket silhouette.
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++)
+            level.setBlock(new BlockPos(x + dx, y, z + dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
+        for (int dy = 1; dy <= 8; dy++) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                level.setBlock(new BlockPos(x + dx, y + dy, z + dz),
+                    dy == 5 ? Blocks.RED_CONCRETE.defaultBlockState() : Blocks.QUARTZ_BLOCK.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x, y + 9, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x, y + 10, z), Blocks.POINTED_DRIPSTONE.defaultBlockState(), 3);
+        for (int dy = 1; dy <= 4; dy++) {
+            level.setBlock(new BlockPos(x - 2, y + dy, z), Blocks.RED_CONCRETE.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + 2, y + dy, z), Blocks.RED_CONCRETE.defaultBlockState(), 3);
+        }
+        for (int dx : new int[]{-5, 5}) for (int dz : new int[]{-5, 5})
+            for (int dy = 1; dy <= 4; dy++)
+                level.setBlock(new BlockPos(x + dx, y + dy, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        placeTerminal(level, new BlockPos(x, y + 1, z + 5), "ROCKET CONTROL",
+            "NEXOR LAUNCH CONTROL\\n\\n1. Insert three fuel cells.\\n2. Authenticate with the launch key.\\n3. Start launch sequence.\\n\\nAfter reaching orbit, the orbital laser system can be activated.");
+        BlockPos keyChest = new BlockPos(x - 4, y + 1, z + 4);
+        level.setBlock(keyChest, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(keyChest) instanceof Container chest)
+            chest.setItem(0, new ItemStack(ModItems.LAUNCH_KEY.get()));
+        BlockPos fuelBarrel = new BlockPos(x + 4, y + 1, z + 4);
+        level.setBlock(fuelBarrel, Blocks.BARREL.defaultBlockState(), 3);
+        if (level.getBlockEntity(fuelBarrel) instanceof Container barrel)
+            barrel.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
+    }
+
     private static void buildFuelDepot(ServerLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         for (int dx = -4; dx <= 4; dx++) for (int dz = -3; dz <= 3; dz++) {
