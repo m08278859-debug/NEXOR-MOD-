@@ -130,38 +130,51 @@ public final class StructureGeneration {
                     boolean corner = Math.abs(dx) == 5 && Math.abs(dz) == 5;
                     BlockPos p = new BlockPos(x + dx, y + dy, z + dz);
                     if (dy == 0 || dy == 8 || dy == 16 || dy == 24 || dy == 34) {
-                        if (dy == 0 || dy == 34 || (dx != 0 || dz != 0)) {
+                        if (dy == 0 || dy == 34 || (dx != 0 || dz != 0))
                             level.setBlock(p, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
-                        }
                     } else if (edge) {
                         if (corner) level.setBlock(p, Blocks.OBSIDIAN.defaultBlockState(), 3);
                         else if (dy % 8 == 4) level.setBlock(p, Blocks.TINTED_GLASS.defaultBlockState(), 3);
                         else level.setBlock(p, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
-                    } else {
-                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
-                    }
+                    } else level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
-        for (int dy = 1; dy <= 3; dy++) {
+        // Entry and continuous ladder shaft.
+        for (int dy = 1; dy <= 3; dy++)
             level.setBlock(new BlockPos(x, y + dy, z + 5), Blocks.AIR.defaultBlockState(), 3);
-        }
         for (int dy = 1; dy < 34; dy++) {
             BlockPos ladder = new BlockPos(x, y + dy, z - 4);
             level.setBlock(ladder, Blocks.LADDER.defaultBlockState()
                 .setValue(LadderBlock.FACING, Direction.SOUTH), 3);
         }
+        // Every storey receives a distinct research/maintenance setup.
+        for (int floor : new int[]{1, 9, 17, 25}) {
+            level.setBlock(new BlockPos(x - 3, y + floor, z - 3), Blocks.BARREL.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + 3, y + floor, z - 3), Blocks.BOOKSHELF.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x - 3, y + floor, z + 3), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + 3, y + floor, z + 3), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x, y + floor + 5, z), Blocks.LANTERN.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x - 4, y + floor + 1, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + 4, y + floor + 1, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        }
+        // Top archive and the rare God Sword cache.
         BlockPos chestPos = new BlockPos(x, y + 30, z);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             chest.setItem(0, new ItemStack(ModItems.GOD_SWORD.get()));
             chest.setItem(1, new ItemStack(Blocks.GOLD_BLOCK));
+            chest.setItem(2, new ItemStack(Items.GOLD_INGOT, 6));
+            chest.setItem(3, new ItemStack(Items.ENDER_PEARL, 4));
             chest.setChanged();
         }
-        for (int dy = 35; dy <= 38; dy++) {
+        for (int dy = 35; dy <= 38; dy++)
             level.setBlock(new BlockPos(x, y + dy, z), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
-        }
         level.setBlock(new BlockPos(x, y + 39, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        for (int dx = -2; dx <= 2; dx++) {
+            level.setBlock(new BlockPos(x + dx, y + 34, z - 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 34, z + 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+        }
     }
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
