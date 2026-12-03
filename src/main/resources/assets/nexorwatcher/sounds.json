@@ -5,14 +5,44 @@
   },
   "phantom_sting": {
     "subtitle": "subtitles.nexorwatcher.phantom_sting",
-    "sounds": [{ "name": "minecraft:entity.warden.sonic_boom", "stream": false }]
+    "sounds": [
+      { "name": "minecraft:entity.warden.sonic_boom", "volume": 0.7, "pitch": 0.82 },
+      { "name": "minecraft:entity.enderman.scream", "volume": 0.45, "pitch": 0.65 }
+    ]
   },
   "metal_scrape": {
     "subtitle": "subtitles.nexorwatcher.metal_scrape",
-    "sounds": [{ "name": "minecraft:block.iron_door.open", "stream": false }]
+    "sounds": [
+      { "name": "minecraft:block.iron_door.open", "pitch": 0.55 },
+      { "name": "minecraft:block.chain.break", "volume": 0.65, "pitch": 0.7 }
+    ]
   },
   "tape_recording": {
     "subtitle": "subtitles.nexorwatcher.tape_recording",
-    "sounds": [{ "name": "nexorwatcher:tape_recording", "stream": true }]
+    "sounds": [
+      { "name": "minecraft:block.tripwire.click_on", "volume": 0.5, "pitch": 0.55 },
+      { "name": "minecraft:block.note_block.bass", "volume": 0.35, "pitch": 0.45 }
+    ]
+  },
+  "watcher_whisper": {
+    "subtitle": "subtitles.nexorwatcher.watcher_whisper",
+    "sounds": [
+      { "name": "minecraft:entity.enderman.stare", "volume": 0.8, "pitch": 0.62 },
+      { "name": "minecraft:entity.warden.heartbeat", "volume": 0.6, "pitch": 0.72 }
+    ]
+  },
+  "phantom_rush": {
+    "subtitle": "subtitles.nexorwatcher.phantom_rush",
+    "sounds": [
+      { "name": "minecraft:entity.phantom.swoop", "volume": 0.8, "pitch": 0.72 },
+      { "name": "minecraft:entity.ghast.scream", "volume": 0.28, "pitch": 1.2 }
+    ]
+  },
+  "facility_alarm": {
+    "subtitle": "subtitles.nexorwatcher.facility_alarm",
+    "sounds": [
+      { "name": "minecraft:block.sculk_shrieker.shriek", "volume": 0.8, "pitch": 0.75 },
+      { "name": "minecraft:block.note_block.basedrum", "volume": 0.6, "pitch": 0.55 }
+    ]
   }
 }
