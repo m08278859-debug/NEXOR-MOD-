@@ -5,7 +5,6 @@ import com.nexor.watcher.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -65,7 +64,7 @@ public final class StructureGeneration {
         QUEUED.remove(pending.pos().toLong());
         ServerLevel level = pending.level();
         ChunkPos pos = pending.pos();
-        if (level.isClosed() || !level.getChunkSource().hasChunk(pos.x, pos.z)) return;
+        if (!level.getChunkSource().hasChunk(pos.x, pos.z)) return;
         generateForChunk(level, pos);
     }
 
@@ -73,7 +72,7 @@ public final class StructureGeneration {
         int x = pos.getMinBlockX() + 8;
         int z = pos.getMinBlockZ() + 8;
         BlockPos center = new BlockPos(x, level.getMinBuildHeight(), z);
-        if (!level.getBiome(center).is(BiomeTags.IS_PLAINS)) return;
+        if (!level.getBiome(center).unwrapKey().map(key -> key.location().getPath().contains("plains")).orElse(false)) return;
 
         int minSurface = Integer.MAX_VALUE, maxSurface = Integer.MIN_VALUE;
         for (int dx = -5; dx <= 5; dx += 2) {
