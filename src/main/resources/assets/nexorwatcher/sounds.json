@@ -5,10 +5,6 @@
       {
         "name": "nexorwatcher:watcher_drone",
         "volume": 0.75
-      },
-      {
-        "name": "nexorwatcher:distant_heartbeat",
-        "volume": 0.5
       }
     ]
   },
