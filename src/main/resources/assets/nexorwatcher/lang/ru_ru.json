@@ -1,1 +1,13 @@
-{"itemGroup.nexorwatcher":"NEXOR: THE WATCHER","item.nexorwatcher.god_sword":"Меч Бога","entity.nexorwatcher.watcher":"THE WATCHER"}
+{
+  "itemGroup.nexorwatcher": "NEXOR: THE WATCHER",
+  "item.nexorwatcher.god_sword": "Меч Бога",
+  "item.nexorwatcher.incident_tape": "Кассета доктора Гарретта",
+  "entity.nexorwatcher.watcher": "THE WATCHER",
+  "subtitles.nexorwatcher.watcher_ambience": "Гул Вотчера",
+  "subtitles.nexorwatcher.phantom_sting": "Фантомный скример",
+  "subtitles.nexorwatcher.metal_scrape": "Металлический скрежет",
+  "subtitles.nexorwatcher.tape_recording": "Запись с кассеты",
+  "subtitles.nexorwatcher.watcher_whisper": "Шёпот Вотчера",
+  "subtitles.nexorwatcher.phantom_rush": "Резкий пролёт фантома",
+  "subtitles.nexorwatcher.facility_alarm": "Сигнал тревоги лаборатории"
+}

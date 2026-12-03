@@ -4,6 +4,7 @@ import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.network.ModNetwork;
+import com.nexor.watcher.sound.ModSounds;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -70,27 +71,66 @@ public final class GameplayEvents {
         }
     }
     @SubscribeEvent public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
-        Player p = e.player;
-        int introTimer = p.getPersistentData().getInt("nexor_intro_timer");
-        if (introTimer > 0) {
-            introTimer++;
-            p.getPersistentData().putInt("nexor_intro_timer", introTimer);
-            if (introTimer == 35) p.displayClientMessage(net.minecraft.network.chat.Component.literal("RESEARCHER: Объект 872 снова активен. Не приближайтесь к стеклу."), true);
-            if (introTimer == 85) {
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal("!!! ТРЕВОГА !!! НАРУШЕНИЕ КОНТЕЙНМЕНТА !!!"), true);
-                p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
-                    net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.8F);
+        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide
+                || !(e.player instanceof ServerPlayer player)
+                || player.serverLevel().dimension() != Level.OVERWORLD) return;
+        ServerPlayer p = player;
+
+        // Text-only cassette transcript: one subtitle line every five seconds.
+        if (p.getPersistentData().contains("nexor_tape_started_at")) {
+            long elapsed = p.serverLevel().getGameTime() - p.getPersistentData().getLong("nexor_tape_started_at");
+            int line = (int)(elapsed / 100L);
+            String[] transcript = {
+                "§8[ДОКТОР ГАРРЕТТ] §7Запись 07. Если вы это слышите — комплекс уже закрыт.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Эксперимент 872 нельзя считать обычным заражённым.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Он реагирует на свет, шум и движение за стеклом.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Не открывайте камеры содержания, даже если внутри тихо.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Сотрудники охраны утверждают, что видели его в коридорах.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Но камеры показывают пустые помещения.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Если за дверью трижды скребут металл — не отвечайте.",
+                "§8[ДОКТОР ГАРРЕТТ] §7Я слышу шаги. Запись окончена."
+            };
+            if (line >= 0 && line < transcript.length
+                    && p.getPersistentData().getInt("nexor_tape_last_line") != line) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(transcript[line]), true);
+                p.getPersistentData().putInt("nexor_tape_last_line", line);
             }
-            if (introTimer == 145) p.displayClientMessage(net.minecraft.network.chat.Component.literal("СИСТЕМА: СВЯЗЬ С ПЕРСОНАЛОМ ПОТЕРЯНА."), true);
-            if (introTimer == 205) p.displayClientMessage(net.minecraft.network.chat.Component.literal("ОТЧЁТ: ВСЕ СОТРУДНИКИ ПОКИНУЛИ ПОСТЫ. ОБЪЕКТ 872 НЕ ОБНАРУЖЕН."), true);
-            if (introTimer > 260) p.getPersistentData().remove("nexor_intro_timer");
+            if (line >= transcript.length) p.getPersistentData().remove("nexor_tape_started_at");
         }
+
+        long dayTime = p.serverLevel().getDayTime() % 24000L;
+        boolean night = dayTime >= 13000L && dayTime < 23000L;
+
         if (p.tickCount % 40 == 0 && p.getRandom().nextInt(900) == 0) {
             p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
             p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_STARE,
                 net.minecraft.sounds.SoundSource.HOSTILE, 0.9F, 0.75F);
+        }
+
+        // Daytime sightings: one personal Watcher is repositioned nearby once per minute.
+        // At night the existing entity is left in the world and its AI begins the chase.
+        if (!night && p.tickCount % 1200 == 0) {
+            var nearby = p.serverLevel().getEntitiesOfClass(WatcherEntity.class,
+                p.getBoundingBox().inflate(128.0D), w -> w.belongsTo(p));
+            double angle = p.getRandom().nextDouble() * Math.PI * 2.0D;
+            double distance = 12.0D + p.getRandom().nextDouble() * 10.0D;
+            int x = net.minecraft.util.Mth.floor(p.getX() + Math.cos(angle) * distance);
+            int z = net.minecraft.util.Mth.floor(p.getZ() + Math.sin(angle) * distance);
+            int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (y > p.serverLevel().getMinBuildHeight() && y + 2 < p.serverLevel().getMaxBuildHeight()) {
+                boolean createNew = nearby.isEmpty();
+                WatcherEntity watcher = createNew ? ModEntities.WATCHER.get().create(p.serverLevel()) : nearby.get(0);
+                if (watcher != null) {
+                    watcher.setOwner(p);
+                    watcher.moveTo(x + 0.5D, y, z + 0.5D, p.getYRot() + 180.0F, 0.0F);
+                    watcher.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                    if (createNew) p.serverLevel().addFreshEntity(watcher);
+                    p.serverLevel().playSound(null, p.blockPosition(), ModSounds.WATCHER_AMBIENCE.get(),
+                        net.minecraft.sounds.SoundSource.AMBIENT, 0.85F, 0.72F);
+                    p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8За деревьями кто-то стоит..."), true);
+                }
+            }
         }
     }
     @SubscribeEvent public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
@@ -103,15 +143,6 @@ public final class GameplayEvents {
         if (level.random.nextInt(4) == 0) {
             long t = level.getDayTime() % 24000L;
             level.setDayTime(level.getDayTime() + (t < 12000L ? 13000L : 9000L));
-        }
-        if (level.random.nextInt(5) == 0 && !level.players().isEmpty() && level.random.nextInt(3) == 0) {
-            Player target = level.players().get(level.random.nextInt(level.players().size()));
-            WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
-            if (watcher != null) {
-                double a = Math.toRadians(target.getYRot());
-                watcher.moveTo(target.getX()-Math.sin(a)*12.0D, target.getY(), target.getZ()+Math.cos(a)*12.0D, target.getYRot()+180.0F, 0.0F);
-                level.addFreshEntity(watcher);
-            }
         }
     }
 }
