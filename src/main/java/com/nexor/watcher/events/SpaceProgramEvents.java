@@ -60,6 +60,7 @@ public final class SpaceProgramEvents {
             message(player, "АВТОРИЗАЦИЯ ПРИНЯТА. КОНСОЛЬ ГОТОВА К ПРЕДПУСКОВОЙ ПРОВЕРКЕ.");
         } else if (stage == 2) {
             if (player.getPersistentData().getInt("nexor_rocket_countdown") > 0 || player.getPersistentData().getInt("nexor_rocket_flight") > 0) { message(player, "ЗАПУСК УЖЕ ВЫПОЛНЯЕТСЯ."); return; }
+            player.getPersistentData().putInt("nexor_rocket_base_y", level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ()));
             player.getPersistentData().putInt("nexor_rocket_countdown", 100);
             message(player, "ПРЕДПУСКОВАЯ ПРОВЕРКА ЗАВЕРШЕНА. ЗАПУСК ЧЕРЕЗ 5 СЕКУНД!");
             level.playSound(null, console, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 1.0F, 0.8F);
@@ -102,7 +103,7 @@ public final class SpaceProgramEvents {
             player.getPersistentData().putInt("nexor_rocket_countdown", timer);
             ServerLevel level = player.serverLevel();
             if (timer == 80 || timer == 60 || timer == 40 || timer == 20 || timer == 0) {
-                liftRocket(level);
+                liftRocket(player);
                 message(player, timer == 0 ? "РАКЕТА ПОКИНУЛА СТАРТОВУЮ ПЛОЩАДКУ. НАБОР ВЫСОТЫ..." : "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
             }
             if (timer == 0) {
@@ -115,7 +116,7 @@ public final class SpaceProgramEvents {
             flight--;
             player.getPersistentData().putInt("nexor_rocket_flight", flight);
             if (flight % 20 == 0) {
-                liftRocket(player.serverLevel());
+                liftRocket(player);
                 ServerLevel flightLevel = player.serverLevel();
                 flightLevel.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0D, player.getZ(), 12, 0.8D, 0.3D, 0.8D, 0.08D);
                 flightLevel.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 8, 0.6D, 0.2D, 0.6D, 0.04D);
@@ -175,11 +176,12 @@ public final class SpaceProgramEvents {
         }
     }
 
-    private static void liftRocket(ServerLevel level) {
+    private static void liftRocket(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
         BlockPos spawn = level.getSharedSpawnPos();
         int x = spawn.getX() + 52;
         int z = spawn.getZ();
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int y = player.getPersistentData().getInt("nexor_rocket_base_y");
         for (int dy = 10; dy >= 1; dy--) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             BlockPos from = new BlockPos(x + dx, y + dy, z + dz);
             var state = level.getBlockState(from);
