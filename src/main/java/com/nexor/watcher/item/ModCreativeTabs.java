@@ -1,5 +1,6 @@
 package com.nexor.watcher.item;
 import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -19,6 +20,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.WHITE_EYE.get()); output.accept(ModItems.CAMERA_BATTERY.get());
                 output.accept(ModItems.ROCKET_ENGINE.get()); output.accept(ModItems.ROCKET_FINS.get());
                 output.accept(ModItems.CONTAINMENT_SAMPLE.get()); output.accept(ModItems.ANOMALY_SHARD.get());
+                output.accept(ModBlocks.CONTAINMENT_WALL_ITEM.get()); output.accept(ModBlocks.LAB_PANEL_ITEM.get());
+                output.accept(ModBlocks.ROCKET_HULL_ITEM.get());
             }).build());
     private ModCreativeTabs() {}
 }

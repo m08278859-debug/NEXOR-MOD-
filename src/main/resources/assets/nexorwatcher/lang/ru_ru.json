@@ -13,5 +13,8 @@
   "item.nexorwatcher.rocket_engine": "Ракетный двигатель",
   "item.nexorwatcher.rocket_fins": "Стабилизаторы ракеты",
   "item.nexorwatcher.containment_sample": "Образец объекта 872",
-  "item.nexorwatcher.anomaly_shard": "Осколок аномалии"
+  "item.nexorwatcher.anomaly_shard": "Осколок аномалии",
+  "block.nexorwatcher.containment_wall": "Блок защитного контура",
+  "block.nexorwatcher.lab_panel": "Лабораторная панель",
+  "block.nexorwatcher.rocket_hull": "Корпус ракеты"
 }

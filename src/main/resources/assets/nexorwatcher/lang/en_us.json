@@ -13,5 +13,8 @@
   "item.nexorwatcher.rocket_engine": "Rocket Engine",
   "item.nexorwatcher.rocket_fins": "Rocket Stabilizers",
   "item.nexorwatcher.containment_sample": "Experiment 872 Sample",
-  "item.nexorwatcher.anomaly_shard": "Anomaly Shard"
+  "item.nexorwatcher.anomaly_shard": "Anomaly Shard",
+  "block.nexorwatcher.containment_wall": "Containment Wall",
+  "block.nexorwatcher.lab_panel": "Laboratory Panel",
+  "block.nexorwatcher.rocket_hull": "Rocket Hull"
 }
