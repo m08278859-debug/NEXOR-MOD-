@@ -61,6 +61,23 @@ public final class FirstLabGeneration {
         }
     }
 
+    private static void buildFuelDepot(ServerLevel level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -3; dz <= 3; dz++) {
+            level.setBlock(new BlockPos(x + dx, y, z + dz), Blocks.GRAY_CONCRETE.defaultBlockState(), 3);
+            if (Math.abs(dx) == 4 || Math.abs(dz) == 3) {
+                level.setBlock(new BlockPos(x + dx, y + 1, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(x + dx, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        level.setBlock(new BlockPos(x, y + 1, z), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 2, y + 1, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 2, y + 1, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        BlockPos fuelBarrel = new BlockPos(x, y + 1, z);
+        if (level.getBlockEntity(fuelBarrel) instanceof Container container)
+            container.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
+    }
+
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
         // A compact 19x15 laboratory, positioned beside the world's original spawn.
         for (int dx = -9; dx <= 9; dx++) {
