@@ -69,11 +69,11 @@ public final class FirstLabGeneration {
             BlockPos spawn = level.getSharedSpawnPos();
             int x = spawn.getX() + 14;
             int z = spawn.getZ();
-            // 25x19 footprint. Check all required chunks without forcing any to load.
-            int minChunkX = Math.floorDiv(x - 12, 16);
-            int maxChunkX = Math.floorDiv(x + 12, 16);
-            int minChunkZ = Math.floorDiv(z - 9, 16);
-            int maxChunkZ = Math.floorDiv(z + 9, 16);
+            // 29x23 footprint. Check all required chunks without forcing any to load.
+            int minChunkX = Math.floorDiv(x - 14, 16);
+            int maxChunkX = Math.floorDiv(x + 14, 16);
+            int minChunkZ = Math.floorDiv(z - 11, 16);
+            int maxChunkZ = Math.floorDiv(z + 11, 16);
             boolean areaLoaded = true;
             for (int cx = minChunkX; cx <= maxChunkX; cx++) {
                 for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
@@ -93,17 +93,17 @@ public final class FirstLabGeneration {
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
         // Larger 25x19 facility with three wings and an observation chamber.
-        for (int dx = -12; dx <= 12; dx++) {
-            for (int dz = -9; dz <= 9; dz++) {
+        for (int dx = -14; dx <= 14; dx++) {
+            for (int dz = -11; dz <= 11; dz++) {
                 for (int dy = 0; dy <= 8; dy++) {
-                    boolean edge = Math.abs(dx) == 12 || Math.abs(dz) == 9;
+                    boolean edge = Math.abs(dx) == 14 || Math.abs(dz) == 11;
                     BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
                     if (dy == 0) level.setBlock(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
                     else if (dy == 8) level.setBlock(pos, Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
                     else if (edge) {
-                        if (dy >= 2 && dy <= 6 && (dx == -12 || dx == 12) && Math.abs(dz) <= 2)
+                        if (dy >= 2 && dy <= 6 && (dx == -14 || dx == 14) && Math.abs(dz) <= 2)
                             level.setBlock(pos, Blocks.TINTED_GLASS.defaultBlockState(), 3);
-                        else if (dx == -12 && dz == 0 && dy <= 4)
+                        else if (dx == -14 && dz == 0 && dy <= 4)
                             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                         else level.setBlock(pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
                     } else level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
@@ -112,7 +112,7 @@ public final class FirstLabGeneration {
         }
 
         // Internal walls divide the facility into a control wing and two experiment rooms.
-        for (int dx = -11; dx <= 11; dx++) {
+        for (int dx = -13; dx <= 13; dx++) {
             for (int dy = 1; dy <= 6; dy++) {
                 if (Math.abs(dx) > 1)
                     level.setBlock(new BlockPos(x + dx, y + dy, z - 2), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
