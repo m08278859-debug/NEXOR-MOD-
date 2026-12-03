@@ -224,7 +224,7 @@ public final class FirstLabGeneration {
         for (int dx : new int[]{-6, -4, 4, 6}) {
             level.setBlock(new BlockPos(x + dx, y + 3, z - 8), Blocks.OBSERVER.defaultBlockState(), 3);
             level.setBlock(new BlockPos(x + dx, y + 4, z - 8), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
-            level.setBlock(new BlockPos(x + dx, y + 1, z - 8), Blocks.COPPER_GRATE.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 1, z - 8), Blocks.IRON_BARS.defaultBlockState(), 3);
         }
         // Suspended conduits, cable runs and emergency lighting.
         for (int dx = -10; dx <= 10; dx += 2) {
