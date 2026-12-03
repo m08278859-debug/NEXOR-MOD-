@@ -41,9 +41,7 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
         // Tall, narrow silhouette. Each body part has its own non-overlapping
         // 64x64 UV region so no limb samples transparent pixels from another part.
         root.addOrReplaceChild("head", CubeListBuilder.create()
-            .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
-            .texOffs(48, 0).addBox(-2.5F, -4.0F, -4.55F, 1.5F, 1.0F, 0.8F)
-            .texOffs(48, 0).mirror().addBox(1.0F, -4.0F, -4.55F, 1.5F, 1.0F, 0.8F),
+            .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
             PartPose.offset(0.0F, -1.0F, 0.0F));
 
         root.addOrReplaceChild("body", CubeListBuilder.create()
