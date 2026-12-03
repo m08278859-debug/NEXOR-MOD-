@@ -12,16 +12,13 @@ public final class ModCreativeTabs {
         CreativeModeTab.builder().title(Component.translatable("itemGroup.nexorwatcher"))
             .icon(() -> new ItemStack(ModItems.WHITE_EYE.get()))
             .displayItems((parameters, output) -> {
-                output.accept(ModItems.GOD_SWORD.get());
-                output.accept(ModItems.FUEL_CELL.get());
-                output.accept(ModItems.LAUNCH_KEY.get());
-                output.accept(ModItems.LASER_CORE.get());
-                output.accept(ModItems.CASSETTE_01.get());
-                output.accept(ModItems.CASSETTE_02.get());
-                output.accept(ModItems.SCREWDRIVER.get());
-                output.accept(ModItems.VENT_PANEL.get());
-                output.accept(ModItems.WHITE_EYE.get());
-                output.accept(ModItems.CAMERA_BATTERY.get());
+                output.accept(ModItems.GOD_SWORD.get()); output.accept(ModItems.FUEL_CELL.get());
+                output.accept(ModItems.LAUNCH_KEY.get()); output.accept(ModItems.LASER_CORE.get());
+                output.accept(ModItems.CASSETTE_01.get()); output.accept(ModItems.CASSETTE_02.get());
+                output.accept(ModItems.SCREWDRIVER.get()); output.accept(ModItems.VENT_PANEL.get());
+                output.accept(ModItems.WHITE_EYE.get()); output.accept(ModItems.CAMERA_BATTERY.get());
+                output.accept(ModItems.ROCKET_ENGINE.get()); output.accept(ModItems.ROCKET_FINS.get());
+                output.accept(ModItems.CONTAINMENT_SAMPLE.get()); output.accept(ModItems.ANOMALY_SHARD.get());
             }).build());
     private ModCreativeTabs() {}
 }

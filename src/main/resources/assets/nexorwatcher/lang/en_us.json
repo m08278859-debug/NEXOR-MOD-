@@ -9,5 +9,9 @@
   "item.nexorwatcher.screwdriver": "Screwdriver",
   "item.nexorwatcher.vent_panel": "Vent Panel",
   "item.nexorwatcher.white_eye": "Watcher White Eye",
-  "item.nexorwatcher.camera_battery": "Camera Battery"
+  "item.nexorwatcher.camera_battery": "Camera Battery",
+  "item.nexorwatcher.rocket_engine": "Rocket Engine",
+  "item.nexorwatcher.rocket_fins": "Rocket Stabilizers",
+  "item.nexorwatcher.containment_sample": "Experiment 872 Sample",
+  "item.nexorwatcher.anomaly_shard": "Anomaly Shard"
 }

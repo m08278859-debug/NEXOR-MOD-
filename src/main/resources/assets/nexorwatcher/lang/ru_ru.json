@@ -9,5 +9,9 @@
   "item.nexorwatcher.screwdriver": "Отвёртка",
   "item.nexorwatcher.vent_panel": "Вентиляционная панель",
   "item.nexorwatcher.white_eye": "Белый глаз Смотрителя",
-  "item.nexorwatcher.camera_battery": "Батарея камеры"
+  "item.nexorwatcher.camera_battery": "Батарея камеры",
+  "item.nexorwatcher.rocket_engine": "Ракетный двигатель",
+  "item.nexorwatcher.rocket_fins": "Стабилизаторы ракеты",
+  "item.nexorwatcher.containment_sample": "Образец объекта 872",
+  "item.nexorwatcher.anomaly_shard": "Осколок аномалии"
 }
