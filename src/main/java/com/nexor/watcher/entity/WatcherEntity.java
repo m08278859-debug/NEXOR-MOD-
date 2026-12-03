@@ -1,4 +1,7 @@
 package com.nexor.watcher.entity;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -8,7 +11,12 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 public class WatcherEntity extends Monster {
+    private static final EntityDataAccessor<Boolean> SUPER_FORM =
+        SynchedEntityData.defineId(WatcherEntity.class, EntityDataSerializers.BOOLEAN);
     public WatcherEntity(EntityType<? extends Monster> type, Level level) { super(type, level); this.xpReward = 80; }
+    @Override protected void defineSynchedData() { super.defineSynchedData(); this.entityData.define(SUPER_FORM, false); }
+    public void setSuperForm(boolean value) { this.entityData.set(SUPER_FORM, value); }
+    public boolean isSuperForm() { return this.entityData.get(SUPER_FORM); }
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 420.0D)
             .add(Attributes.MOVEMENT_SPEED, 0.34D).add(Attributes.ATTACK_DAMAGE, 15.0D)

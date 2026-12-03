@@ -70,6 +70,7 @@ public final class WatcherCycleEvents {
             double z = player.getZ() - Math.cos(yaw) * 12.0D;
             watcher.moveTo(x, player.getY(), z, player.getYRot(), 0.0F);
             watcher.setNoAi(false);
+            watcher.setSuperForm(true);
             watcher.setTarget(player);
             watcher.getPersistentData().putBoolean(NIGHT_FORM, true);
             watcher.setCustomName(Component.literal("THE WATCHER — NIGHT FORM"));
