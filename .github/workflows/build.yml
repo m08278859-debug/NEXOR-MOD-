@@ -4,7 +4,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,10 +23,11 @@ jobs:
           gradle-version: '8.8'
       - name: Build Forge mod
         run: gradle build --no-daemon
-      - name: Upload mod JAR
-        uses: actions/upload-artifact@v4
+      - name: Publish JAR as GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: NEXOR-THE-WATCHER-Forge-1.20.1
-          path: build/libs/*.jar
-          if-no-files-found: error
-          retention-days: 30
+          tag_name: watcher-build-${{ github.run_number }}
+          name: NEXOR THE WATCHER build ${{ github.run_number }}
+          draft: false
+          prerelease: true
+          files: build/libs/*.jar
