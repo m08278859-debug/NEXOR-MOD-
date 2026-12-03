@@ -30,7 +30,9 @@ public final class AtmosphereEvents {
 
         var data = player.getPersistentData();
         int presenceTicks = data.getInt(PRESENCE_TICKS) + 1;
-        int scareTicks = data.getInt(FALSE_SCARE_TICKS) + 1;
+        long clock = player.serverLevel().getDayTime() % 24000L;
+        boolean night = clock >= 13000L && clock < 23000L;
+        int scareTicks = data.getInt(FALSE_SCARE_TICKS) + (night ? 1 : 0);
         int ambienceTicks = data.getInt(AMBIENCE_TICKS) + 1;
 
         if (presenceTicks >= 3 * 60 * 20) {
@@ -43,12 +45,28 @@ public final class AtmosphereEvents {
         }
 
         // Guaranteed phantom scare every four minutes: brief effect, no damage or lasting debuff.
-        if (scareTicks >= 4 * 60 * 20) {
+        if (night && scareTicks >= 4 * 60 * 20) {
             data.putInt(FALSE_SCARE_TICKS, 0);
-            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 35, 0, false, false, true));
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_NEARBY_CLOSE,
-                SoundSource.HOSTILE, 0.9F, 0.7F + player.getRandom().nextFloat() * 0.25F);
-            player.displayClientMessage(Component.literal("§4§lDON'T TURN AROUND"), true);
+            int scare = player.getRandom().nextInt(5);
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 30 + player.getRandom().nextInt(25),
+                0, false, false, true));
+            SoundEvent scareSound = switch (scare) {
+                case 0 -> SoundEvents.WARDEN_NEARBY_CLOSE;
+                case 1 -> SoundEvents.ENDERMAN_SCREAM;
+                case 2 -> SoundEvents.PHANTOM_SWOOP;
+                case 3 -> SoundEvents.CREEPER_PRIMED;
+                default -> SoundEvents.WARDEN_ROAR;
+            };
+            player.serverLevel().playSound(null, player.blockPosition(), scareSound,
+                SoundSource.HOSTILE, 0.95F, 0.55F + player.getRandom().nextFloat() * 0.35F);
+            String[] messages = {
+                "§4§lОН СТОИТ ПРЯМО ЗА ТОБОЙ",
+                "§8§lКАМЕРА ПОТЕРЯЛА СИГНАЛ",
+                "§4§lНЕ ОБОРАЧИВАЙСЯ",
+                "§8§lКТО-ТО ПРОШЁЛ ПО КОРИДОРУ",
+                "§4§lЭТО БЫЛО НЕ В ТВОЕЙ ГОЛОВЕ"
+            };
+            player.displayClientMessage(Component.literal(messages[scare]), true);
         } else {
             data.putInt(FALSE_SCARE_TICKS, scareTicks);
         }
