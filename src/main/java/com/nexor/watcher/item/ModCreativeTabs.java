@@ -11,6 +11,11 @@ public final class ModCreativeTabs {
     public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main", () ->
         CreativeModeTab.builder().title(Component.translatable("itemGroup.nexorwatcher"))
             .icon(() -> new ItemStack(ModItems.GOD_SWORD.get()))
-            .displayItems((parameters, output) -> {\n                output.accept(ModItems.GOD_SWORD.get());\n                output.accept(ModItems.FUEL_CELL.get());\n                output.accept(ModItems.LAUNCH_KEY.get());\n                output.accept(ModItems.LASER_CORE.get());\n            }).build());
+            .displayItems((parameters, output) -> {
+                output.accept(ModItems.GOD_SWORD.get());
+                output.accept(ModItems.FUEL_CELL.get());
+                output.accept(ModItems.LAUNCH_KEY.get());
+                output.accept(ModItems.LASER_CORE.get());
+            }).build());
     private ModCreativeTabs() {}
 }
