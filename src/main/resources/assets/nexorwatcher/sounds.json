@@ -1,15 +1,15 @@
 {
   "watcher_ambience": {
     "subtitle": "subtitles.nexorwatcher.watcher_ambience",
-    "sounds": [{ "name": "nexorwatcher:watcher_ambience", "stream": false }]
+    "sounds": [{ "name": "minecraft:entity.warden.heartbeat", "stream": false }]
   },
   "phantom_sting": {
     "subtitle": "subtitles.nexorwatcher.phantom_sting",
-    "sounds": [{ "name": "nexorwatcher:phantom_sting", "stream": false }]
+    "sounds": [{ "name": "minecraft:entity.warden.sonic_boom", "stream": false }]
   },
   "metal_scrape": {
     "subtitle": "subtitles.nexorwatcher.metal_scrape",
-    "sounds": [{ "name": "nexorwatcher:metal_scrape", "stream": false }]
+    "sounds": [{ "name": "minecraft:block.iron_door.open", "stream": false }]
   },
   "tape_recording": {
     "subtitle": "subtitles.nexorwatcher.tape_recording",
