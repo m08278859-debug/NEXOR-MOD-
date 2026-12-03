@@ -10,7 +10,4 @@ public final class ClientPacketHandler {
             Minecraft.getInstance().player.getPersistentData().putInt("nexor_watcher_lives", lives);
     }
 
-    public static void startIntroCamera(int durationTicks) {
-        IntroCameraClientEvents.begin(durationTicks);
-    }
 }
