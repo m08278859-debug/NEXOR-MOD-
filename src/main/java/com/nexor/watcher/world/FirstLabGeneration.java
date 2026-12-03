@@ -59,6 +59,17 @@ public final class FirstLabGeneration {
             player.getPersistentData().putInt("nexor_intro_timer", 1);
             player.displayClientMessage(Component.literal("NEXOR RESEARCH FACILITY  |  INCIDENT 872"), true);
         }
+        if (!data.launchSiteGenerated) {
+            BlockPos spawn = overworld.getSharedSpawnPos();
+            int launchX = spawn.getX() + 52;
+            int launchZ = spawn.getZ();
+            int launchY = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, launchX, launchZ);
+            buildLaunchSite(overworld, launchX, launchY, launchZ);
+            buildFuelDepot(overworld, launchX - 34, launchZ + 18);
+            buildFuelDepot(overworld, launchX + 34, launchZ + 18);
+            data.launchSiteGenerated = true;
+            data.setDirty();
+        }
     }
 
     private static void buildFuelDepot(ServerLevel level, int x, int z) {
