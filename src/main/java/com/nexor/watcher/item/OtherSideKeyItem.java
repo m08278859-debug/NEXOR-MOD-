@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
+import java.util.function.Function;
 
 public class OtherSideKeyItem extends Item {
     public static final ResourceKey<Level> OTHER_SIDE = ResourceKey.create(
@@ -39,9 +41,14 @@ public class OtherSideKeyItem extends Item {
                 return InteractionResultHolder.fail(stack);
             }
             BlockPos target = returning ? destination.getSharedSpawnPos() : new BlockPos(0, 80, 0);
-            serverPlayer.changeDimension(destination, (entity, world, defaultInfo) ->
-                new PortalInfo(new Vec3(target.getX() + 0.5D, target.getY() + 1.0D, target.getZ() + 0.5D),
-                    Vec3.ZERO, entity.getYRot(), entity.getXRot()));
+            serverPlayer.changeDimension(destination, new ITeleporter() {
+                @Override
+                public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
+                                                Function<ServerLevel, PortalInfo> defaultInfo) {
+                    return new PortalInfo(new Vec3(target.getX() + 0.5D, target.getY() + 1.0D,
+                        target.getZ() + 0.5D), Vec3.ZERO, entity.getYRot(), entity.getXRot());
+                }
+            });
             serverPlayer.displayClientMessage(Component.literal(returning
                 ? "§bВОЗВРАЩЕНИЕ В ОСНОВНОЙ МИР."
                 : "§5ТЫ ПЕРЕШЁЛ НА ДРУГУЮ СТОРОНУ."), false);
