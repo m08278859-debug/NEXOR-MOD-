@@ -42,7 +42,7 @@ public final class WatcherCycleEvents {
 
         if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
         if (!data.contains(NEXT_HUNT)) {
-            data.putLong(NEXT_HUNT, now + HUNT_MIN + level.random.nextLong(HUNT_MAX - HUNT_MIN + 1));
+            data.putLong(NEXT_HUNT, now + HUNT_MIN + level.random.nextInt((int) (HUNT_MAX - HUNT_MIN + 1)));
         }
 
         long huntUntil = data.getLong(HUNT_UNTIL);
@@ -51,7 +51,7 @@ public final class WatcherCycleEvents {
             // The sudden darkness ends as abruptly as it began.
             level.setDayTime(0L);
             removeTaggedWatchers(level);
-            data.putLong(NEXT_HUNT, now + HUNT_MIN + level.random.nextLong(HUNT_MAX - HUNT_MIN + 1));
+            data.putLong(NEXT_HUNT, now + HUNT_MIN + level.random.nextInt((int) (HUNT_MAX - HUNT_MIN + 1)));
         }
 
         if (data.getLong(HUNT_UNTIL) == 0L && now >= data.getLong(NEXT_HUNT)) {
