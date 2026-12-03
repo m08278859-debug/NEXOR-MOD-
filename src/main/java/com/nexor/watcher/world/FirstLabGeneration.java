@@ -286,10 +286,20 @@ public final class FirstLabGeneration {
         for (int i = 1; i <= 4; i++) ventCell(level, x + 14, y + 2, z + 4 + i);
         for (int i = 1; i <= 4; i++) ventCell(level, x + 20, y + 2, z + 4 + i);
         for (int i = 5; i <= 10; i++) ventCell(level, x + 9 + i, y + 2, z + 8);
-        // Reinforce the two long sides after carving so adjacent cells stay open.
+        // Build duct walls around the path without sealing the junctions.
         for (int i = 0; i <= 12; i++) {
             level.setBlock(new BlockPos(x + 9 + i, y + 2, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-            level.setBlock(new BlockPos(x + 9 + i, y + 2, z + 5), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            if (i != 5 && i != 11)
+                level.setBlock(new BlockPos(x + 9 + i, y + 2, z + 5), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        for (int dz = 5; dz <= 8; dz++) {
+            level.setBlock(new BlockPos(x + 13, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            if (dz != 8) level.setBlock(new BlockPos(x + 15, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + 19, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            if (dz != 8) level.setBlock(new BlockPos(x + 21, y + 2, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        for (int dx = 15; dx <= 19; dx++) {
+            level.setBlock(new BlockPos(x + dx, y + 2, z + 9), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         }
         level.setBlock(new BlockPos(x + 21, y + 2, z + 8), Blocks.IRON_TRAPDOOR.defaultBlockState()
             .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.EAST)
@@ -302,8 +312,7 @@ public final class FirstLabGeneration {
         level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x, y + 1, z), Blocks.AIR.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x, y + 2, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x, y, z - 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x, y, z + 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        // Side walls are laid out by buildVentMaze after every junction has been carved.
     }
 
     private static void placeTerminal(ServerLevel level, BlockPos pos, String title, String text) {
