@@ -21,8 +21,7 @@ public class IncidentTapeItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
-            level.playSound(null, player.blockPosition(), ModSounds.TAPE_RECORDING.get(),
-                SoundSource.RECORDS, 1.0F, 1.0F);
+            // Cassette is intentionally silent: only on-screen transcript lines play.
             player.getPersistentData().putLong(START_KEY, level.getGameTime());
             player.getPersistentData().putInt("nexor_tape_last_line", -1);
             player.displayClientMessage(Component.literal("§8[КАССЕТА: ДОКТОР ГАРРЕТТ]"), true);
