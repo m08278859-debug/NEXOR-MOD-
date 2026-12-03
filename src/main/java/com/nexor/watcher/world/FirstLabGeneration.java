@@ -6,7 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -54,10 +53,6 @@ public final class FirstLabGeneration {
             data.generated = true;
             data.setDirty();
 
-            // The incident intro is a one-time world event, not a per-player login scene.
-            player.getPersistentData().putBoolean("nexor_intro_seen", true);
-            player.getPersistentData().putInt("nexor_intro_timer", 1);
-            player.displayClientMessage(Component.literal("NEXOR RESEARCH FACILITY  |  INCIDENT 872"), true);
         }
     }
 
