@@ -1,10 +1,17 @@
 {
-  "type": "minecraft:the_end",
+  "type": "nexorwatcher:other_side",
   "generator": {
-    "type": "minecraft:noise",
-    "settings": "minecraft:end",
-    "biome_source": {
-      "type": "minecraft:the_end"
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        { "block": "minecraft:bedrock", "height": 1 },
+        { "block": "minecraft:deepslate", "height": 3 },
+        { "block": "minecraft:polished_blackstone", "height": 1 }
+      ],
+      "structure_overrides": []
     }
   }
 }

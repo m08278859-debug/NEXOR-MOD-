@@ -25,7 +25,6 @@ public final class WatcherCycleEvents {
     private static final long ONE_MINUTE = 20L * 60L;
     private static final long SIGHTING_DURATION = 20L * 12L;
     private static final Map<ServerLevel, Boolean> NIGHT_STATES = new WeakHashMap<>();
-
     private WatcherCycleEvents() {}
 
     @SubscribeEvent
@@ -33,7 +32,6 @@ public final class WatcherCycleEvents {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         ServerLevel level = player.serverLevel();
         if (level.dimension() != Level.OVERWORLD) return;
-
         long timeOfDay = level.getDayTime() % 24000L;
         boolean nightNow = timeOfDay >= 13000L && timeOfDay < 23000L;
         Boolean wasNight = NIGHT_STATES.put(level, nightNow);
@@ -44,7 +42,6 @@ public final class WatcherCycleEvents {
         } else if (wasNight && !nightNow) {
             endNightForAllPlayers(level);
         }
-
         long now = level.getGameTime();
         var data = player.getPersistentData();
         if (!nightNow) {
@@ -57,17 +54,20 @@ public final class WatcherCycleEvents {
     }
 
     public static void spawnIntroSighting(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        spawnSighting(level, player, level.getGameTime());
+        spawnSighting(player.serverLevel(), player, player.serverLevel().getGameTime());
     }
 
     private static void beginNightForAllPlayers(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
+            boolean alreadyHunting = level.getEntitiesOfClass(WatcherEntity.class,
+                player.getBoundingBox().inflate(192.0D),
+                w -> w.getPersistentData().getBoolean(NIGHT_FORM)).stream().findAny().isPresent();
+            if (alreadyHunting) continue;
             WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
             if (watcher == null) continue;
             double yaw = Math.toRadians(player.getYRot());
-            double x = player.getX() + Math.sin(yaw) * 12.0D;
-            double z = player.getZ() - Math.cos(yaw) * 12.0D;
+            double x = player.getX() + Math.sin(yaw) * 18.0D;
+            double z = player.getZ() - Math.cos(yaw) * 18.0D;
             watcher.moveTo(x, player.getY(), z, player.getYRot(), 0.0F);
             watcher.setNoAi(false);
             watcher.setSuperForm(true);
@@ -76,32 +76,30 @@ public final class WatcherCycleEvents {
             watcher.setCustomName(Component.literal("THE WATCHER — NIGHT FORM"));
             watcher.setCustomNameVisible(false);
             if (watcher.getAttribute(Attributes.MAX_HEALTH) != null) {
-                watcher.getAttribute(Attributes.MAX_HEALTH).setBaseValue(600.0D);
-                watcher.setHealth(600.0F);
+                watcher.getAttribute(Attributes.MAX_HEALTH).setBaseValue(220.0D);
+                watcher.setHealth(220.0F);
             }
             if (watcher.getAttribute(Attributes.MOVEMENT_SPEED) != null)
-                watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.62D);
+                watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.39D);
             if (watcher.getAttribute(Attributes.ATTACK_DAMAGE) != null)
-                watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(22.0D);
+                watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(6.0D);
             if (watcher.getAttribute(Attributes.FOLLOW_RANGE) != null)
-                watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(96.0D);
+                watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(112.0D);
             if (watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
-                watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0D);
+                watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.55D);
             level.addFreshEntity(watcher);
             player.displayClientMessage(Component.literal(
-                "§4§lHELP ME... §cНАСТУПИЛА НОЧЬ. СМОТРИТЕЛЬ ПЕРЕШЁЛ В СУПЕРФОРМУ!"), true);
+                "§4§lTHE WATCHER §c— ОН НАЧАЛ ОХОТУ. ИЩИ УКРЫТИЕ!"), true);
         }
     }
 
     private static void endNightForAllPlayers(ServerLevel level) {
-        // Search only around loaded players. A world-sized AABB forces an unnecessarily
-        // expensive scan of every loaded entity when dawn begins.
         for (ServerPlayer player : level.players()) {
             for (WatcherEntity watcher : level.getEntitiesOfClass(
-                    WatcherEntity.class, player.getBoundingBox().inflate(128.0D))) {
+                    WatcherEntity.class, player.getBoundingBox().inflate(160.0D))) {
                 if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) watcher.discard();
             }
-            player.displayClientMessage(Component.literal("§eРАССВЕТ... ПОГОНЯ ОКОНЧЕНА. НО ЭТО НЕНАДОЛГО."), true);
+            player.displayClientMessage(Component.literal("§eРАССВЕТ... ПОГОНЯ ОКОНЧЕНА."), true);
         }
     }
 
@@ -116,6 +114,7 @@ public final class WatcherCycleEvents {
         double z = player.getZ() + forwardZ * 5.0D + Math.sin(yaw) * side;
         watcher.moveTo(x, player.getY(), z, player.getYRot() + 180.0F, 0.0F);
         watcher.setNoAi(true);
+        watcher.setInvulnerable(true);
         watcher.getPersistentData().putBoolean("nexor_sighting", true);
         watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + SIGHTING_DURATION);
         level.addFreshEntity(watcher);
@@ -125,19 +124,22 @@ public final class WatcherCycleEvents {
     public static void onWatcherTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof WatcherEntity watcher) || watcher.level().isClientSide) return;
         if (watcher.getPersistentData().getBoolean("nexor_sighting")) {
-            for (ServerPlayer player : ((ServerLevel) watcher.level()).players()) {
-                if (watcher.distanceToSqr(player) <= 9.0D) { watcher.discard(); return; }
-            }
             long removeAt = watcher.getPersistentData().getLong(ENTITY_REMOVE_AT);
             if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
             return;
         }
-        if (watcher.getPersistentData().getBoolean(NIGHT_FORM) && watcher.tickCount % 5 == 0) {
+        if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
             ServerLevel level = (ServerLevel) watcher.level();
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, watcher.getX(), watcher.getY() + 1.0D,
-                watcher.getZ(), 3, 0.45D, 0.65D, 0.45D, 0.015D);
-            level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.7D,
-                watcher.getZ(), 2, 0.35D, 0.45D, 0.35D, 0.01D);
+            if (watcher.tickCount % 20 == 0) {
+                Player nearest = level.getNearestPlayer(watcher, 112.0D);
+                if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
+            }
+            if (watcher.tickCount % 5 == 0) {
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, watcher.getX(), watcher.getY() + 1.0D,
+                    watcher.getZ(), 3, 0.45D, 0.65D, 0.45D, 0.015D);
+                level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.7D,
+                    watcher.getZ(), 2, 0.35D, 0.45D, 0.35D, 0.01D);
+            }
         }
     }
 }

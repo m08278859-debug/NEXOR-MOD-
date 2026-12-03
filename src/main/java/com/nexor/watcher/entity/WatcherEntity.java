@@ -18,14 +18,14 @@ public class WatcherEntity extends Monster {
     public void setSuperForm(boolean value) { this.entityData.set(SUPER_FORM, value); }
     public boolean isSuperForm() { return this.entityData.get(SUPER_FORM); }
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 420.0D)
-            .add(Attributes.MOVEMENT_SPEED, 0.34D).add(Attributes.ATTACK_DAMAGE, 15.0D)
-            .add(Attributes.FOLLOW_RANGE, 48.0D).add(Attributes.KNOCKBACK_RESISTANCE, 0.8D);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 220.0D)
+            .add(Attributes.MOVEMENT_SPEED, 0.31D).add(Attributes.ATTACK_DAMAGE, 6.0D)
+            .add(Attributes.FOLLOW_RANGE, 96.0D).add(Attributes.KNOCKBACK_RESISTANCE, 0.45D);
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.18D, true));
-        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8D));
+        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.08D, true));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.72D));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 32.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));

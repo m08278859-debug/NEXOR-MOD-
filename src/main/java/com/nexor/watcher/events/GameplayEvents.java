@@ -57,14 +57,35 @@ public final class GameplayEvents {
         e.getEntity().getPersistentData().putInt(LIVES_KEY, getLives(e.getOriginal()));
         e.getOriginal().invalidateCaps();
     }
+
+    private static void triggerDeathScreamer(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        double yaw = Math.toRadians(player.getYRot());
+        WatcherEntity apparition = ModEntities.WATCHER.get().create(level);
+        if (apparition != null) {
+            apparition.moveTo(player.getX() - Math.sin(yaw) * 1.15D,
+                player.getY() + 0.15D, player.getZ() + Math.cos(yaw) * 1.15D,
+                player.getYRot() + 180.0F, player.getXRot());
+            apparition.setNoAi(true);
+            apparition.setInvulnerable(true);
+            apparition.getPersistentData().putBoolean("nexor_sighting", true);
+            apparition.getPersistentData().putLong("nexor_remove_at", level.getGameTime() + 28L);
+            level.addFreshEntity(apparition);
+        }
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_ROAR,
+            net.minecraft.sounds.SoundSource.HOSTILE, 1.8F, 0.72F);
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 28, 0, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 1, false, false, false));
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("§4§lTHE WATCHER FOUND YOU"), true);
+    }
+
     @SubscribeEvent public static void onPlayerDeath(LivingDeathEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_ROAR,
-            net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 0.82F);
+        e.setCanceled(true);
+        triggerDeathScreamer(p);
         int lives = Math.max(0, getLives(p) - 1);
         p.getPersistentData().putInt(LIVES_KEY, lives);
         ModNetwork.syncLives(p, lives);
-        e.setCanceled(true);
         if (lives > 0) {
             p.setHealth(p.getMaxHealth());
             p.removeAllEffects();
@@ -102,30 +123,29 @@ public final class GameplayEvents {
                 p.getPersistentData().remove("nexor_first_sighting_timer");
             }
         }
-        int introTimer = p.getPersistentData().getInt("nexor_intro_timer");
-        if (introTimer > 0) {
-            introTimer++;
-            p.getPersistentData().putInt("nexor_intro_timer", introTimer);
-            if (introTimer == 35) p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // ИССЛЕДОВАТЕЛЬ: Объект 872 снова активен. Не приближайтесь к стеклу."), true);
-            if (introTimer == 85) {
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // [СИГНАЛ ТРЕВОГИ] НАРУШЕНИЕ КОНТЕЙНМЕНТА"), true);
-                p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
-                    net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 0.8F);
-            }
-            if (introTimer == 145) p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // СИСТЕМА: Связь с персоналом потеряна."), true);
-            if (introTimer == 205) p.displayClientMessage(net.minecraft.network.chat.Component.literal("КАССЕТА 01 // ОТЧЁТ: Персонал покинул посты. Объект 872 не обнаружен."), true);
-            if (introTimer > 260) p.getPersistentData().remove("nexor_intro_timer");
-        }
         long nextPhantom = p.getPersistentData().getLong("nexor_next_phantom_screamer");
         if (nextPhantom == 0L) {
             p.getPersistentData().putLong("nexor_next_phantom_screamer", p.level().getGameTime() + 7200L);
-        } else if (p.level().getGameTime() >= nextPhantom) {
+        } else if (p.level().getGameTime() >= nextPhantom && p instanceof ServerPlayer serverPlayer) {
             p.getPersistentData().putLong("nexor_next_phantom_screamer", p.level().getGameTime() + 7200L);
-            p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, true));
-            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
-            p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_STARE,
-                net.minecraft.sounds.SoundSource.HOSTILE, 1.2F, 0.6F);
-            p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8§l[ФАНТОМНЫЙ СКРИМЕР] §7СИГНАЛ НЕ ОБНАРУЖЕН"), true);
+            double yaw = Math.toRadians(p.getYRot());
+            WatcherEntity phantom = ModEntities.WATCHER.get().create(serverPlayer.serverLevel());
+            if (phantom != null) {
+                phantom.moveTo(p.getX() - Math.sin(yaw) * 1.4D, p.getY(),
+                    p.getZ() + Math.cos(yaw) * 1.4D, p.getYRot() + 180.0F, p.getXRot());
+                phantom.setNoAi(true);
+                phantom.setInvulnerable(true);
+                phantom.getPersistentData().putBoolean("nexor_sighting", true);
+                phantom.getPersistentData().putLong("nexor_remove_at", p.level().getGameTime() + 34L);
+                serverPlayer.serverLevel().addFreshEntity(phantom);
+            }
+            p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 34, 0, false, false, false));
+            p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 90, 0, false, false, false));
+            p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_ROAR,
+                net.minecraft.sounds.SoundSource.HOSTILE, 1.65F, 1.12F);
+            p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_SCREAM,
+                net.minecraft.sounds.SoundSource.HOSTILE, 0.85F, 0.72F);
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8§l[ФАНТОМНЫЙ СКРИМЕР]"), true);
         }
     }
     @SubscribeEvent public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
