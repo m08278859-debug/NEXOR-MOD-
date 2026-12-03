@@ -20,14 +20,14 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class FirstLabGeneration {
-    private static final String DATA_ID = "nexorwatcher_first_spawn_lab";
+    // v2 makes existing worlds receive the larger redesigned first laboratory once.
+    private static final String DATA_ID = "nexorwatcher_first_spawn_lab_v2";
     private static final Map<ServerLevel, Integer> PENDING = new HashMap<>();
     private FirstLabGeneration() {}
 
@@ -47,13 +47,8 @@ public final class FirstLabGeneration {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ServerLevel overworld = player.server.getLevel(Level.OVERWORLD);
         if (overworld == null) return;
-
         LabData data = overworld.getDataStorage().computeIfAbsent(LabData::load, LabData::new, DATA_ID);
-        if (!data.generated) {
-            // Defer the build until the spawn area is fully loaded. Never force-load
-            // neighboring chunks while the player is entering the world.
-            PENDING.put(overworld, 20);
-        }
+        if (!data.generated) PENDING.put(overworld, 40);
     }
 
     @SubscribeEvent
@@ -64,35 +59,26 @@ public final class FirstLabGeneration {
             var entry = iterator.next();
             ServerLevel level = entry.getKey();
             int wait = entry.getValue() - 1;
-            if (wait > 0) {
-                entry.setValue(wait);
-                continue;
-            }
+            if (wait > 0) { entry.setValue(wait); continue; }
 
             LabData data = level.getDataStorage().computeIfAbsent(LabData::load, LabData::new, DATA_ID);
-            if (data.generated) {
-                iterator.remove();
-                continue;
-            }
+            if (data.generated) { iterator.remove(); continue; }
 
             BlockPos spawn = level.getSharedSpawnPos();
             int x = spawn.getX() + 14;
             int z = spawn.getZ();
-            int minChunkX = Math.floorDiv(x - 9, 16);
-            int maxChunkX = Math.floorDiv(x + 9, 16);
-            int minChunkZ = Math.floorDiv(z - 7, 16);
-            int maxChunkZ = Math.floorDiv(z + 7, 16);
+            // 25x19 footprint. Check all required chunks without forcing any to load.
+            int minChunkX = Math.floorDiv(x - 12, 16);
+            int maxChunkX = Math.floorDiv(x + 12, 16);
+            int minChunkZ = Math.floorDiv(z - 9, 16);
+            int maxChunkZ = Math.floorDiv(z + 9, 16);
             boolean areaLoaded = true;
             for (int cx = minChunkX; cx <= maxChunkX; cx++) {
                 for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
                     if (level.getChunkSource().getChunkNow(cx, cz) == null) areaLoaded = false;
                 }
             }
-
-            if (!areaLoaded) {
-                entry.setValue(20);
-                continue;
-            }
+            if (!areaLoaded) { entry.setValue(40); continue; }
 
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             buildLaboratory(level, x, y, z);
@@ -104,66 +90,99 @@ public final class FirstLabGeneration {
     }
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
-        // A compact 19x15 laboratory, positioned beside the world's original spawn.
-        for (int dx = -9; dx <= 9; dx++) {
-            for (int dz = -7; dz <= 7; dz++) {
-                for (int dy = 0; dy <= 7; dy++) {
-                    boolean edge = Math.abs(dx) == 9 || Math.abs(dz) == 7;
+        // Larger 25x19 facility with three wings and an observation chamber.
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -9; dz <= 9; dz++) {
+                for (int dy = 0; dy <= 8; dy++) {
+                    boolean edge = Math.abs(dx) == 12 || Math.abs(dz) == 9;
                     BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
-                    if (dy == 0) {
-                        level.setBlock(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
-                    } else if (dy == 7) {
-                        level.setBlock(pos, Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
-                    } else if (edge) {
-                        if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
+                    if (dy == 0) level.setBlock(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+                    else if (dy == 8) level.setBlock(pos, Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+                    else if (edge) {
+                        if (dy >= 2 && dy <= 6 && (dx == -12 || dx == 12) && Math.abs(dz) <= 2)
                             level.setBlock(pos, Blocks.TINTED_GLASS.defaultBlockState(), 3);
-                        } else if (dx == -9 && dz == 0 && dy <= 3) {
+                        else if (dx == -12 && dz == 0 && dy <= 4)
                             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                        } else {
-                            level.setBlock(pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
-                        }
-                    } else {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                    }
+                        else level.setBlock(pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                    } else level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
 
-        // Entrance frame, warning lights and ceiling lamps.
-        for (int dy = 1; dy <= 4; dy++) {
-            level.setBlock(new BlockPos(x - 9, y + dy, z - 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
-            level.setBlock(new BlockPos(x - 9, y + dy, z + 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
-        }
-        for (int dx : new int[]{-6, 0, 6}) {
-            level.setBlock(new BlockPos(x + dx, y + 6, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
-        }
-
-        // Console banks: lecterns act as readable terminals with incident reports.
-        placeTerminal(level, new BlockPos(x - 4, y + 1, z - 4),
-            "SUBJECT 872", "SUBJECT 872 / INTERNAL REPORT\n\nThe organism reacts to observation.\nIts eyes emit a blue glow in darkness.\nDo not approach the glass after the alarm.");
-        placeTerminal(level, new BlockPos(x, y + 1, z - 4),
-            "CONTAINMENT LOG", "CONTAINMENT LOG / 03:17\n\nContainment field unstable.\nPersonnel report movement in sealed corridors.\nAll doors must remain locked.");
-        placeTerminal(level, new BlockPos(x + 4, y + 1, z - 4),
-            "INCIDENT 872", "INCIDENT 872 / CLASSIFIED\n\nThe subject has learned the facility layout.\nCameras lose signal when it is nearby.\nIf the alarm sounds, evacuate immediately.");
-
-        // Observation glass and a sealed experiment chamber.
-        for (int dy = 2; dy <= 5; dy++) {
-            for (int dx = -2; dx <= 2; dx++) {
-                level.setBlock(new BlockPos(x + dx, y + dy, z + 2),
-                    Blocks.TINTED_GLASS.defaultBlockState(), 3);
+        // Internal walls divide the facility into a control wing and two experiment rooms.
+        for (int dx = -11; dx <= 11; dx++) {
+            for (int dy = 1; dy <= 6; dy++) {
+                if (Math.abs(dx) > 1)
+                    level.setBlock(new BlockPos(x + dx, y + dy, z - 2), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
             }
         }
-        level.setBlock(new BlockPos(x, y + 1, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x - 7, y + 1, z + 5), Blocks.CHEST.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x + 7, y + 1, z + 5), Blocks.BARREL.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x, y + 1, z + 6), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        for (int dz = 3; dz <= 8; dz++) {
+            for (int dy = 1; dy <= 6; dy++) {
+                if (dz < 5 || dz > 6)
+                    level.setBlock(new BlockPos(x, y + dy, z + dz), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+            }
+        }
+        // Reinforced doors/openings and warning strips.
+        for (int dy = 1; dy <= 4; dy++) {
+            level.setBlock(new BlockPos(x - 12, y + dy, z - 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x - 12, y + dy, z + 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x, y + dy, z - 2), Blocks.IRON_BARS.defaultBlockState(), 3);
+        }
+        for (int dx : new int[]{-8, -3, 3, 8}) {
+            level.setBlock(new BlockPos(x + dx, y + 7, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        }
+
+        // Control room: three separate research terminals and a bank of equipment.
+        placeTerminal(level, new BlockPos(x - 8, y + 1, z - 5), "SUBJECT 872",
+            "SUBJECT 872 / INTERNAL REPORT\n\nThe organism reacts to observation.\nIts eyes emit a blue glow in darkness.\nDo not approach the glass after the alarm.");
+        placeTerminal(level, new BlockPos(x - 3, y + 1, z - 5), "CONTAINMENT LOG",
+            "CONTAINMENT LOG / 03:17\n\nContainment field unstable.\nPersonnel report movement in sealed corridors.\nAll doors must remain locked.");
+        placeTerminal(level, new BlockPos(x + 3, y + 1, z - 5), "INCIDENT 872",
+            "INCIDENT 872 / CLASSIFIED\n\nThe subject has learned the facility layout.\nCameras lose signal when it is nearby.\nIf the alarm sounds, evacuate immediately.");
+        placeTerminal(level, new BlockPos(x + 8, y + 1, z - 5), "STAFF NOTE",
+            "STAFF NOTE\n\nDo not work alone after midnight.\nThe cameras show an extra figure.\nNo employee is assigned to that corridor.");
+
+        // Machinery props and work benches.
+        level.setBlock(new BlockPos(x - 10, y + 1, z - 7), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 9, y + 1, z - 7), Blocks.OBSERVER.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 8, y + 1, z - 7), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 7, y + 1, z - 7), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 8, y + 1, z - 7), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 9, y + 1, z - 7), Blocks.BOOKSHELF.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 10, y + 1, z - 7), Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 9, y + 1, z + 6), Blocks.FURNACE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 8, y + 1, z + 6), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 7, y + 1, z + 6), Blocks.CAULDRON.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 6, y + 1, z + 6), Blocks.HOPPER.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 5, y + 1, z + 6), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+
+        // Observation chamber: glass enclosure, warning frame and a specimen platform.
+        for (int dy = 2; dy <= 6; dy++) {
+            for (int dx = -3; dx <= 3; dx++) {
+                level.setBlock(new BlockPos(x + dx, y + dy, z + 5), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            }
+        }
+        for (int dy = 1; dy <= 5; dy++) {
+            level.setBlock(new BlockPos(x - 4, y + dy, z + 5), Blocks.IRON_BARS.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + 4, y + dy, z + 5), Blocks.IRON_BARS.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x, y + 1, z + 6), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 5, y + 1, z + 7), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 5, y + 1, z + 7), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 10, y + 1, z + 5), Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 10, y + 1, z + 5), Blocks.BARREL.defaultBlockState(), 3);
+
+        // Suspended lights and security-camera props.
+        for (int dx : new int[]{-10, -5, 0, 5, 10}) {
+            level.setBlock(new BlockPos(x + dx, y + 6, z + 1), Blocks.LANTERN.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 5, z - 1), Blocks.OBSERVER.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x - 11, y + 1, z + 1), Blocks.IRON_DOOR.defaultBlockState(), 3);
     }
 
     private static void placeTerminal(ServerLevel level, BlockPos pos, String title, String text) {
-        level.setBlock(pos, Blocks.LECTERN.defaultBlockState()
-            .setValue(LecternBlock.FACING, Direction.SOUTH), 3);
+        level.setBlock(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH), 3);
         if (!(level.getBlockEntity(pos) instanceof LecternBlockEntity lectern)) return;
-
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         CompoundTag tag = book.getOrCreateTag();
         tag.putString("title", title);
