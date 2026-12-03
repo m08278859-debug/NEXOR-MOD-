@@ -17,8 +17,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * Scripted opening incident: title cards, client camera sweep, ominous music and timed sound cues.
- * The camera pans and tilts locally; it does not yet travel through a separate 3D camera path.
+ * Scripted opening incident: title cards, client camera sweep, ominous music and a short story told
+ * through security captions. The camera pans and tilts locally; it does not travel on a separate path.
  */
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class IncidentIntroSequence {
@@ -47,24 +47,28 @@ public final class IncidentIntroSequence {
                 sound(player, SoundEvents.AMBIENT_CAVE, 0.85F, 0.55F);
             }
             case 100 -> {
-                title(player, "RESEARCH FACILITY 872", "NORTHERN SECTOR  |  02:17");
+                title(player, "FACILITY 872", "02:17  |  NIGHT SHIFT BEGINS");
                 sound(player, SoundEvents.IRON_DOOR_CLOSE, 1.0F, 0.65F);
             }
-            case 200 -> {
-                title(player, "THE EXPERIMENT", "SUBJECT 872  |  STATUS: UNSTABLE");
+            case 180 -> {
+                title(player, "RESEARCH LOG", "\"The subject is awake. Keep the chamber sealed.\"");
                 sound(player, SoundEvents.AMBIENT_CAVE, 1.0F, 0.45F);
             }
-            case 300 -> {
-                title(player, "CONTAINMENT FAILURE", "ALL PERSONNEL: EVACUATE");
+            case 260 -> {
+                title(player, "SECURITY ROOM", "\"Movement detected in Sector 3.\"");
+                sound(player, SoundEvents.WARDEN_NEARBY_CLOSE, 0.8F, 0.8F);
+            }
+            case 340 -> {
+                title(player, "CONTAINMENT FAILURE", "\"Seal the east wing! Now!\"");
                 sound(player, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8F, 0.6F);
                 sound(player, SoundEvents.IRON_DOOR_CLOSE, 1.0F, 0.5F);
             }
-            case 400 -> {
-                title(player, "CAMERA NETWORK OFFLINE", "MOVEMENT DETECTED IN SECTOR 3");
+            case 420 -> {
+                title(player, "CAMERA NETWORK OFFLINE", "\"It's inside the facility.\"");
                 sound(player, SoundEvents.WARDEN_NEARBY_CLOSE, 1.0F, 0.65F);
             }
             case 500 -> {
-                title(player, "SUBJECT 872 HAS ESCAPED", "DO NOT APPROACH THE WINDOWS");
+                title(player, "SUBJECT 872 HAS ESCAPED", "EVACUATE  |  DO NOT APPROACH THE WINDOWS");
                 sound(player, SoundEvents.WARDEN_NEARBY_CLOSE, 1.0F, 0.5F);
             }
             case 580 -> {
