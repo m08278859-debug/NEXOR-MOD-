@@ -1,8 +1,6 @@
 package com.nexor.watcher.item;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -19,11 +17,12 @@ public class ArchiveCassetteItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide) {
-            player.displayClientMessage(Component.literal("§8[КАССЕТА // АРХИВ NEXOR]"), false);
-            for (String line : transcript) player.displayClientMessage(Component.literal("§7" + line), false);
-            level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(),
-                SoundSource.PLAYERS, 0.65F, 0.55F);
+        if (!level.isClientSide && transcript.length > 0) {
+            var data = player.getPersistentData();
+            data.putString("nexor_cassette_transcript", String.join("\n", transcript));
+            data.putInt("nexor_cassette_index", 1);
+            data.putLong("nexor_cassette_next", level.getGameTime() + 60L);
+            player.displayClientMessage(Component.literal("§7" + transcript[0]), true);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

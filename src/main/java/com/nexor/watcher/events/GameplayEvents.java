@@ -78,6 +78,20 @@ public final class GameplayEvents {
     @SubscribeEvent public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
         Player p = e.player;
+        String cassetteText = p.getPersistentData().getString("nexor_cassette_transcript");
+        if (!cassetteText.isEmpty() && p.level().getGameTime() >= p.getPersistentData().getLong("nexor_cassette_next")) {
+            String[] lines = cassetteText.split("\\n");
+            int index = p.getPersistentData().getInt("nexor_cassette_index");
+            if (index < lines.length) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal("§7" + lines[index]), true);
+                p.getPersistentData().putInt("nexor_cassette_index", index + 1);
+                p.getPersistentData().putLong("nexor_cassette_next", p.level().getGameTime() + 60L);
+            } else {
+                p.getPersistentData().remove("nexor_cassette_transcript");
+                p.getPersistentData().remove("nexor_cassette_index");
+                p.getPersistentData().remove("nexor_cassette_next");
+            }
+        }
         int firstSightingTimer = p.getPersistentData().getInt("nexor_first_sighting_timer");
         if (firstSightingTimer > 0 && p instanceof ServerPlayer serverPlayer) {
             firstSightingTimer++;
