@@ -33,10 +33,9 @@ public final class AtmosphereEvents {
         int scareTicks = data.getInt(FALSE_SCARE_TICKS) + 1;
         int ambienceTicks = data.getInt(AMBIENCE_TICKS) + 1;
 
-        // A distant presence cue every three minutes.
         if (presenceTicks >= 3 * 60 * 20) {
             data.putInt(PRESENCE_TICKS, 0);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMBIENT_CAVE,
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMBIENT_CAVE.value(),
                 SoundSource.AMBIENT, 0.85F, 0.65F + player.getRandom().nextFloat() * 0.25F);
             player.displayClientMessage(Component.literal("§8Something moved in the darkness..."), true);
         } else {
@@ -68,7 +67,7 @@ public final class AtmosphereEvents {
                 case 0 -> SoundEvents.IRON_DOOR_CLOSE;
                 case 1 -> SoundEvents.LIGHTNING_BOLT_THUNDER;
                 case 2 -> SoundEvents.WARDEN_NEARBY_CLOSE;
-                default -> SoundEvents.AMBIENT_CAVE;
+                default -> SoundEvents.AMBIENT_CAVE.value();
             };
             float pitch = 0.55F + player.getRandom().nextFloat() * 0.35F;
             player.serverLevel().playSound(null, player.blockPosition(), sound,
