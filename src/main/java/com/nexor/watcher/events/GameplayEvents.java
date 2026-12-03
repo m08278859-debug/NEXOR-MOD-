@@ -70,13 +70,38 @@ public final class GameplayEvents {
         }
     }
     @SubscribeEvent public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
-        Player p = e.player;
+        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide
+                || !(e.player instanceof ServerPlayer player)
+                || player.serverLevel().dimension() != Level.OVERWORLD) return;
+        Player p = player;
         if (p.tickCount % 40 == 0 && p.getRandom().nextInt(900) == 0) {
             p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0, false, true));
             p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_STARE,
                 net.minecraft.sounds.SoundSource.HOSTILE, 0.9F, 0.75F);
+        }
+
+        // Reuse one personal Watcher: it reappears near the player every minute
+        // instead of filling the world with an unlimited number of entities.
+        if (p.tickCount % 1200 == 0) {
+            var nearby = p.serverLevel().getEntitiesOfClass(WatcherEntity.class,
+                p.getBoundingBox().inflate(96.0D), w -> w.belongsTo(p));
+            double angle = p.getRandom().nextDouble() * Math.PI * 2.0D;
+            double distance = 10.0D + p.getRandom().nextDouble() * 5.0D;
+            int x = net.minecraft.util.Mth.floor(p.getX() + Math.cos(angle) * distance);
+            int z = net.minecraft.util.Mth.floor(p.getZ() + Math.sin(angle) * distance);
+            int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (y > p.serverLevel().getMinBuildHeight() && y + 2 < p.serverLevel().getMaxBuildHeight()) {
+                WatcherEntity watcher = nearby.isEmpty() ? ModEntities.WATCHER.get().create(p.serverLevel()) : nearby.get(0);
+                if (watcher != null) {
+                    watcher.setOwner(p);
+                    watcher.moveTo(x + 0.5D, y, z + 0.5D, p.getYRot() + 180.0F, 0.0F);
+                    if (watcher.getVehicle() == null && !watcher.isAddedToLevel()) p.serverLevel().addFreshEntity(watcher);
+                    p.serverLevel().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.AMBIENT_CAVE,
+                        net.minecraft.sounds.SoundSource.AMBIENT, 0.7F, 0.65F);
+                    p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8За деревьями кто-то стоит..."), true);
+                }
+            }
         }
     }
     @SubscribeEvent public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
@@ -90,14 +115,6 @@ public final class GameplayEvents {
             long t = level.getDayTime() % 24000L;
             level.setDayTime(level.getDayTime() + (t < 12000L ? 13000L : 9000L));
         }
-        if (level.random.nextInt(5) == 0 && !level.players().isEmpty() && level.random.nextInt(3) == 0) {
-            Player target = level.players().get(level.random.nextInt(level.players().size()));
-            WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
-            if (watcher != null) {
-                double a = Math.toRadians(target.getYRot());
-                watcher.moveTo(target.getX()-Math.sin(a)*12.0D, target.getY(), target.getZ()+Math.cos(a)*12.0D, target.getYRot()+180.0F, 0.0F);
-                level.addFreshEntity(watcher);
-            }
-        }
+
     }
 }
