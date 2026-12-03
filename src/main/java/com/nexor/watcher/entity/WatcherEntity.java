@@ -22,6 +22,7 @@ public class WatcherEntity extends Monster {
     public WatcherEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.xpReward = 80;
+        this.setNoGravity(false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -72,10 +73,12 @@ public class WatcherEntity extends Monster {
             BlockPos pos = base.above(y);
             var state = server.getBlockState(pos);
             // Only doors and glass are breakable; solid stone/wood walls are never mined.
-            if (state.getBlock() instanceof DoorBlock || state.is(Blocks.GLASS)
-                    || state.is(Blocks.GLASS_PANE) || state.is(Blocks.TINTED_GLASS)
-                    || state.is(Blocks.WHITE_STAINED_GLASS) || state.is(Blocks.BLACK_STAINED_GLASS)
-                    || state.is(Blocks.BLUE_STAINED_GLASS) || state.is(Blocks.LIGHT_BLUE_STAINED_GLASS)) {
+            String blockName = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                .getKey(state.getBlock()).getPath();
+            boolean glass = blockName.equals("glass") || blockName.equals("glass_pane")
+                || blockName.equals("tinted_glass") || blockName.endsWith("_stained_glass")
+                || blockName.endsWith("_stained_glass_pane");
+            if (state.getBlock() instanceof DoorBlock || glass) {
                 server.destroyBlock(pos, false, this);
             }
         }
