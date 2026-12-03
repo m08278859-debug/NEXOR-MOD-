@@ -1,12 +1,15 @@
 package com.nexor.watcher.event;
 
 import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.network.ModNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -14,8 +17,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * Scripted opening incident: title cards, an ominous existing Minecraft music track,
- * and timed sound cues. A fully animated free camera still requires a client renderer.
+ * Scripted opening incident: title cards, client camera sweep, ominous music and timed sound cues.
+ * The camera pans and tilts locally; it does not yet travel through a separate 3D camera path.
  */
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class IncidentIntroSequence {
@@ -37,6 +40,8 @@ public final class IncidentIntroSequence {
 
         switch (timer) {
             case 1 -> {
+                ModNetwork.startIntroCamera(player, END_TICK);
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, END_TICK, 255, false, false, false));
                 title(player, "NEXOR STUDIOS", "PRESENTS");
                 playMusic(player, "minecraft:music_disc.11", 0.85F);
                 sound(player, SoundEvents.AMBIENT_CAVE, 0.85F, 0.55F);
