@@ -10,12 +10,18 @@ public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, NexorWatcher.MODID);
     public static final RegistryObject<CreativeModeTab> MAIN = TABS.register("main", () ->
         CreativeModeTab.builder().title(Component.translatable("itemGroup.nexorwatcher"))
-            .icon(() -> new ItemStack(ModItems.GOD_SWORD.get()))
+            .icon(() -> new ItemStack(ModItems.WHITE_EYE.get()))
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.GOD_SWORD.get());
                 output.accept(ModItems.FUEL_CELL.get());
                 output.accept(ModItems.LAUNCH_KEY.get());
                 output.accept(ModItems.LASER_CORE.get());
+                output.accept(ModItems.CASSETTE_01.get());
+                output.accept(ModItems.CASSETTE_02.get());
+                output.accept(ModItems.SCREWDRIVER.get());
+                output.accept(ModItems.VENT_PANEL.get());
+                output.accept(ModItems.WHITE_EYE.get());
+                output.accept(ModItems.CAMERA_BATTERY.get());
             }).build());
     private ModCreativeTabs() {}
 }

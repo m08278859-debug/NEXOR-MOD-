@@ -1,1 +1,13 @@
-{"itemGroup.nexorwatcher":"NEXOR: THE WATCHER","item.nexorwatcher.god_sword":"Меч Бога","entity.nexorwatcher.watcher":"THE WATCHER","item.nexorwatcher.fuel_cell":"Топливный модуль","item.nexorwatcher.launch_key":"Ключ запуска","item.nexorwatcher.laser_core":"Ядро орбитального лазера"}
+{
+  "itemGroup.nexorwatcher": "NEXOR THE WATCHER",
+  "item.nexorwatcher.god_sword": "Меч Бога",
+  "item.nexorwatcher.fuel_cell": "Топливный модуль",
+  "item.nexorwatcher.launch_key": "Ключ запуска",
+  "item.nexorwatcher.laser_core": "Ядро орбитального лазера",
+  "item.nexorwatcher.cassette_01": "Кассета 01 — Инцидент 872",
+  "item.nexorwatcher.cassette_02": "Кассета 02 — Другая сторона",
+  "item.nexorwatcher.screwdriver": "Отвёртка",
+  "item.nexorwatcher.vent_panel": "Вентиляционная панель",
+  "item.nexorwatcher.white_eye": "Белый глаз Смотрителя",
+  "item.nexorwatcher.camera_battery": "Батарея камеры"
+}

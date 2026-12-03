@@ -1,1 +1,13 @@
-{"itemGroup.nexorwatcher":"NEXOR: THE WATCHER","item.nexorwatcher.god_sword":"God Sword","entity.nexorwatcher.watcher":"THE WATCHER","item.nexorwatcher.fuel_cell":"Fuel Cell","item.nexorwatcher.launch_key":"Launch Key","item.nexorwatcher.laser_core":"Orbital Laser Core"}
+{
+  "itemGroup.nexorwatcher": "NEXOR THE WATCHER",
+  "item.nexorwatcher.god_sword": "God Sword",
+  "item.nexorwatcher.fuel_cell": "Rocket Fuel Cell",
+  "item.nexorwatcher.launch_key": "Launch Key",
+  "item.nexorwatcher.laser_core": "Orbital Laser Core",
+  "item.nexorwatcher.cassette_01": "Cassette 01 — Incident 872",
+  "item.nexorwatcher.cassette_02": "Cassette 02 — The Other Side",
+  "item.nexorwatcher.screwdriver": "Screwdriver",
+  "item.nexorwatcher.vent_panel": "Vent Panel",
+  "item.nexorwatcher.white_eye": "Watcher White Eye",
+  "item.nexorwatcher.camera_battery": "Camera Battery"
+}

@@ -9,10 +9,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.TickEvent;
@@ -22,38 +26,34 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class SpaceProgramEvents {
     private static final String STAGE = "nexor_space_program_stage";
+    private static final String SCENE_TIMER = "nexor_laser_scene_timer";
     private SpaceProgramEvents() {}
 
     @SubscribeEvent
     public static void onRocketConsoleUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)) return;
         if (level.dimension() != Level.OVERWORLD) return;
-
         BlockPos spawn = level.getSharedSpawnPos();
         int x = spawn.getX() + 52;
         int z = spawn.getZ() + 5;
-        BlockPos console = null;
         int approxY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ());
+        BlockPos console = null;
         for (int dy = -20; dy <= 20; dy++) {
             BlockPos candidate = new BlockPos(x, approxY + dy, z);
             if (level.getBlockState(candidate).is(Blocks.LECTERN)) { console = candidate; break; }
         }
         if (console == null || !event.getPos().equals(console)) return;
-        int floorY = console.getY() - 1;
-
         event.setCanceled(true);
         int stage = player.getPersistentData().getInt(STAGE);
         if (stage == 0) {
             if (!consume(player, ModItems.FUEL_CELL.get(), 3)) {
-                message(player, "НУЖНО 3 ТОПЛИВНЫХ МОДУЛЯ. ИЩИ ИХ В БОЧКАХ И НА ЗАПРАВКАХ.");
-                return;
+                message(player, "НУЖНО 3 ТОПЛИВНЫХ МОДУЛЯ. ИЩИ ИХ В БОЧКАХ И НА ЗАПРАВКАХ."); return;
             }
             player.getPersistentData().putInt(STAGE, 1);
             message(player, "ТОПЛИВО ПОДКЛЮЧЕНО. ТЕПЕРЬ НУЖЕН КЛЮЧ ЗАПУСКА.");
         } else if (stage == 1) {
             if (!consume(player, ModItems.LAUNCH_KEY.get(), 1)) {
-                message(player, "ДОСТУП ЗАКРЫТ. НАЙДИ КЛЮЧ ЗАПУСКА В КОМПЛЕКСЕ.");
-                return;
+                message(player, "ДОСТУП ЗАКРЫТ. НАЙДИ КЛЮЧ ЗАПУСКА В КОМПЛЕКСЕ."); return;
             }
             player.getPersistentData().putInt(STAGE, 2);
             message(player, "АВТОРИЗАЦИЯ ПРИНЯТА. КОНСОЛЬ ГОТОВА К ПРЕДПУСКОВОЙ ПРОВЕРКЕ.");
@@ -61,60 +61,92 @@ public final class SpaceProgramEvents {
             player.getPersistentData().putInt("nexor_rocket_countdown", 100);
             message(player, "ПРЕДПУСКОВАЯ ПРОВЕРКА ЗАВЕРШЕНА. ЗАПУСК ЧЕРЕЗ 5 СЕКУНД!");
             level.playSound(null, console, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 1.0F, 0.8F);
-        } else if (stage == 3) {
-            if (!consume(player, ModItems.LASER_CORE.get(), 1)) {
-                message(player, "НЕТ ЯДРА ОРБИТАЛЬНОГО ЛАЗЕРА.");
-                return;
-            }
-            player.getPersistentData().putInt(STAGE, 4);
-            player.getPersistentData().putBoolean("nexor_earth_destroyed_story", true);
-            level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 2.0F, 0.55F);
-            level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 2.0D, player.getZ(), 120, 5.0D, 3.0D, 5.0D, 0.08D);
-            level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 2.0D, player.getZ(), 12, 4.0D, 2.0D, 4.0D, 0.0D);
-            revealWatchingEyes(level, player);
-            message(player, "ОРБИТАЛЬНЫЙ ЛАЗЕР АКТИВИРОВАН. ЗЕМЛЯ ПОРАЖЕНА. СИГНАЛ ПОТЕРЯН...");
-            player.displayClientMessage(Component.literal("§5§lTHE OTHER SIDE IS WATCHING YOU."), false);
         } else {
-            message(player, "ПРОТОКОЛ ЗЕМЛЯ ЗАВЕРШЁН. СЛЕДУЮЩАЯ ЦЕЛЬ — В СЛЕДУЮЩЕЙ ЧАСТИ.");
+            message(player, "РАКЕТА УЖЕ ЗАПУЩЕНА. ИДИ В СТЕКЛЯННУЮ КОМНАТУ НАБЛЮДЕНИЯ.");
         }
+    }
+
+    @SubscribeEvent
+    public static void onLaserButton(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)) return;
+        if (level.dimension() != Level.OVERWORLD || !level.getBlockState(event.getPos()).is(Blocks.STONE_BUTTON)) return;
+        BlockPos spawn = level.getSharedSpawnPos();
+        int bx = spawn.getX() + 66;
+        int bz = spawn.getZ() + 11;
+        int by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ()) + 2;
+        if (!event.getPos().equals(new BlockPos(bx, by, bz))) return;
+        event.setCanceled(true);
+        if (player.getPersistentData().getInt(STAGE) < 3) {
+            message(player, "ОРБИТАЛЬНЫЙ ЛАЗЕР ЗАБЛОКИРОВАН. СНАЧАЛА ЗАПУСТИ РАКЕТУ.");
+            return;
+        }
+        if (player.getPersistentData().getInt(SCENE_TIMER) > 0) return;
+        if (!consume(player, ModItems.LASER_CORE.get(), 1)) {
+            message(player, "НУЖНО ЯДРО ОРБИТАЛЬНОГО ЛАЗЕРА.");
+            return;
+        }
+        player.getPersistentData().putInt(STAGE, 4);
+        player.getPersistentData().putInt(SCENE_TIMER, 1);
+        message(player, "ПРОТОКОЛ ОРБИТАЛЬНОГО ЛАЗЕРА ЗАПУЩЕН. СМОТРИ В ОКНО.");
+        level.playSound(null, event.getPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0F, 0.55F);
     }
 
     @SubscribeEvent
     public static void onRocketCountdown(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         int timer = player.getPersistentData().getInt("nexor_rocket_countdown");
-        if (timer <= 0) return;
-        timer--;
-        player.getPersistentData().putInt("nexor_rocket_countdown", timer);
-        if (timer == 80 || timer == 60 || timer == 40 || timer == 20)
-            message(player, "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
-        if (timer == 0) {
-            player.getPersistentData().putInt(STAGE, 3);
-            player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
-            ServerLevel level = player.serverLevel();
-            level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 3.0D, player.getZ(), 90, 2.0D, 6.0D, 2.0D, 0.05D);
-            level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 50, 2.0D, 0.2D, 2.0D, 0.15D);
-            message(player, "РАКЕТА ВЫШЛА НА ОРБИТУ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
+        if (timer > 0) {
+            timer--;
+            player.getPersistentData().putInt("nexor_rocket_countdown", timer);
+            if (timer == 80 || timer == 60 || timer == 40 || timer == 20)
+                message(player, "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
+            if (timer == 0) {
+                player.getPersistentData().putInt(STAGE, 3);
+                player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
+                ServerLevel level = player.serverLevel();
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 3.0D, player.getZ(), 90, 2.0D, 6.0D, 2.0D, 0.05D);
+                level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 50, 2.0D, 0.2D, 2.0D, 0.15D);
+                message(player, "РАКЕТА ВЫШЛА НА ОРБИТУ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
+            }
         }
-    }
-
-    private static void revealWatchingEyes(ServerLevel level, ServerPlayer player) {
-        double cx = player.getX();
-        double cy = player.getY() + 34.0D;
-        double cz = player.getZ();
-        // Paired lights form a field of watching eyes above the player.
-        for (int i = 0; i < 160; i++) {
-            double angle = level.random.nextDouble() * Math.PI * 2.0D;
-            double radius = 18.0D + level.random.nextDouble() * 78.0D;
-            double x = cx + Math.cos(angle) * radius;
-            double y = cy + level.random.nextDouble() * 34.0D;
-            double z = cz + Math.sin(angle) * radius;
-            level.sendParticles(ParticleTypes.END_ROD, x - 0.22D, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x + 0.22D, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        int scene = player.getPersistentData().getInt(SCENE_TIMER);
+        if (scene <= 0) return;
+        scene++;
+        player.getPersistentData().putInt(SCENE_TIMER, scene);
+        ServerLevel level = player.serverLevel();
+        BlockPos spawn = level.getSharedSpawnPos();
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ());
+        double sx = spawn.getX() + 66.0D, sy = y + 4.0D, sz = spawn.getZ() + 11.0D;
+        double tx = spawn.getX() - 12.0D, ty = y + 25.0D, tz = spawn.getZ() + 6.0D;
+        if (scene == 20 || scene == 40 || scene == 60)
+            message(player, scene == 20 ? "СИСТЕМА: НАВЕДЕНИЕ..." : scene == 40 ? "ЦЕЛЬ ЗАХВАЧЕНА." : "ОРБИТАЛЬНЫЙ ЛАЗЕР: ОГОНЬ.");
+        if (scene >= 60 && scene <= 145 && scene % 2 == 0) {
+            for (int i = 0; i <= 48; i++) {
+                double f = i / 48.0D;
+                level.sendParticles(ParticleTypes.END_ROD,
+                    sx + (tx - sx) * f, sy + (ty - sy) * f, sz + (tz - sz) * f,
+                    1, 0.02D, 0.02D, 0.02D, 0.0D);
+            }
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tx, ty, tz, 12, 1.5D, 1.5D, 1.5D, 0.08D);
         }
-        level.sendParticles(ParticleTypes.PORTAL, cx, cy + 12.0D, cz, 1000, 58.0D, 18.0D, 58.0D, 0.025D);
-        level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_STARE, SoundSource.AMBIENT, 1.6F, 0.55F);
-        player.getPersistentData().putBoolean("nexor_other_side_revealed", true);
+        if (scene == 150) {
+            int cx = spawn.getX() - 12, cy = y + 25, cz = spawn.getZ() + 6;
+            for (int dx=-8; dx<=8; dx++) for (int dy=-8; dy<=8; dy++) for (int dz=-8; dz<=8; dz++) {
+                if (dx*dx + dy*dy + dz*dz <= 64)
+                    level.setBlock(new BlockPos(cx+dx, cy+dy, cz+dz), Blocks.AIR.defaultBlockState(), 3);
+            }
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy, cz, 1, 0, 0, 0, 0);
+            level.sendParticles(ParticleTypes.FLASH, cx, cy, cz, 30, 7, 7, 7, 0.2D);
+            level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 180, 9, 9, 9, 0.15D);
+            level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 3.0F, 0.45F);
+            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0, false, false, false));
+            player.displayClientMessage(Component.literal("§4§lЗЕМЛЯ УНИЧТОЖЕНА"), false);
+            player.displayClientMessage(Component.literal("§5THE OTHER SIDE IS WATCHING YOU."), false);
+        }
+        if (scene > 190) {
+            player.getPersistentData().putInt(SCENE_TIMER, 0);
+            player.getPersistentData().putBoolean("nexor_earth_destroyed_story", true);
+        }
     }
 
     private static boolean consume(ServerPlayer player, Item item, int amount) {
@@ -131,7 +163,6 @@ public final class SpaceProgramEvents {
         }
         return true;
     }
-
     private static void message(ServerPlayer player, String text) {
         player.displayClientMessage(Component.literal("§b[NEXOR SPACE PROGRAM] §f" + text), true);
     }

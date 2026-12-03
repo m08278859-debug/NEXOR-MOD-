@@ -13,5 +13,17 @@ public final class ModItems {
     public static final RegistryObject<Item> FUEL_CELL = ITEMS.register("fuel_cell", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> LAUNCH_KEY = ITEMS.register("launch_key", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> LASER_CORE = ITEMS.register("laser_core", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CASSETTE_01 = ITEMS.register("cassette_01", () -> new ArchiveCassetteItem(
+        "Доктор Гарретт: Объект 872 снова активен.",
+        "Не приближайтесь к стеклу. Камеры фиксируют движение в вентиляции.",
+        "Если услышите три сигнала тревоги — покиньте сектор."));
+    public static final RegistryObject<Item> CASSETTE_02 = ITEMS.register("cassette_02", () -> new ArchiveCassetteItem(
+        "Доктор Бирин: Мы нашли следы наблюдения за пределами комплекса.",
+        "Смотритель не просто охотится. Кажется, он проверяет, кто за ним наблюдает.",
+        "Запись оборвана."));
+    public static final RegistryObject<Item> SCREWDRIVER = ITEMS.register("screwdriver", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> VENT_PANEL = ITEMS.register("vent_panel", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> WHITE_EYE = ITEMS.register("white_eye", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> CAMERA_BATTERY = ITEMS.register("camera_battery", () -> new Item(new Item.Properties().stacksTo(16)));
     private ModItems() {}
 }
