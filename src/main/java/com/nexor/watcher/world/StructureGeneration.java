@@ -233,6 +233,19 @@ public final class StructureGeneration {
             chest.setItem(2, new ItemStack(Items.GOLD_INGOT, 2));
             chest.setChanged();
         }
+        // Extra detail pass: workstations, hanging lights and specimen restraints.
+        for (int dx : new int[]{-6, -3, 3, 6}) {
+            level.setBlock(new BlockPos(x + dx, y + 6, z - 5), Blocks.CHAIN.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 5, z - 5), Blocks.LANTERN.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x - 6, y + 1, z + 1), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 5, y + 1, z + 1), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 5, y + 1, z + 1), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 6, y + 1, z + 1), Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 6, y + 2, z + 1), Blocks.COBWEB.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 6, y + 2, z + 1), Blocks.COBWEB.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x, y + 1, z - 5), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x, y + 2, z - 5), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
     }
 
     private static void buildBuriedDungeon(ServerLevel level, int x, int y, int z) {
@@ -267,5 +280,14 @@ public final class StructureGeneration {
             chest.setItem(2, new ItemStack(Items.REDSTONE, 6));
             chest.setChanged();
         }
+        // Ruined archive details: collapsed shelves, chains and a cold altar.
+        for (int dx : new int[]{-4, 4}) {
+            level.setBlock(new BlockPos(x + dx, y + 1, z - 3), Blocks.BOOKSHELF.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 2, z - 3), Blocks.COBWEB.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 4, z + 3), Blocks.CHAIN.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x - 2, y + 1, z + 4), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 2, y + 1, z + 4), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x, y + 4, z), Blocks.SOUL_LANTERN.defaultBlockState(), 3);
     }
 }
