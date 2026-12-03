@@ -129,19 +129,28 @@ public final class SpaceProgramEvents {
             }
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tx, ty, tz, 12, 1.5D, 1.5D, 1.5D, 0.08D);
         }
-        if (scene == 150) {
+        // Remove the display Earth in small horizontal slices instead of thousands of
+        // block updates in one server tick. This keeps the cinematic from freezing the world.
+        if (scene >= 150 && scene <= 166) {
             int cx = spawn.getX() - 12, cy = y + 25, cz = spawn.getZ() + 6;
-            for (int dx=-8; dx<=8; dx++) for (int dy=-8; dy<=8; dy++) for (int dz=-8; dz<=8; dz++) {
-                if (dx*dx + dy*dy + dz*dz <= 64)
-                    level.setBlock(new BlockPos(cx+dx, cy+dy, cz+dz), Blocks.AIR.defaultBlockState(), 3);
+            int dy = scene - 158;
+            for (int dx = -8; dx <= 8; dx++) {
+                for (int dz = -8; dz <= 8; dz++) {
+                    if (dx * dx + dy * dy + dz * dz <= 64) {
+                        level.setBlock(new BlockPos(cx + dx, cy + dy, cz + dz),
+                            Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
             }
-            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy, cz, 1, 0, 0, 0, 0);
-            level.sendParticles(ParticleTypes.FLASH, cx, cy, cz, 30, 7, 7, 7, 0.2D);
-            level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 180, 9, 9, 9, 0.15D);
-            level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 3.0F, 0.45F);
-            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0, false, false, false));
-            player.displayClientMessage(Component.literal("§4§lЗЕМЛЯ УНИЧТОЖЕНА"), false);
-            player.displayClientMessage(Component.literal("§5THE OTHER SIDE IS WATCHING YOU."), false);
+            if (scene == 150) {
+                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy, cz, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.FLASH, cx, cy, cz, 30, 7, 7, 7, 0.2D);
+                level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 180, 9, 9, 9, 0.15D);
+                level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 3.0F, 0.45F);
+                player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0, false, false, false));
+                player.displayClientMessage(Component.literal("§4§lЗЕМЛЯ УНИЧТОЖЕНА"), false);
+                player.displayClientMessage(Component.literal("§5THE OTHER SIDE IS WATCHING YOU."), false);
+            }
         }
         if (scene > 190) {
             player.getPersistentData().putInt(SCENE_TIMER, 0);
