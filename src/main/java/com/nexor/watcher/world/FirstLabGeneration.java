@@ -177,6 +177,53 @@ public final class FirstLabGeneration {
         level.setBlock(new BlockPos(x - 7, y + 1, z + 5), Blocks.CHEST.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 7, y + 1, z + 5), Blocks.BARREL.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x, y + 1, z + 6), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+
+        // Survivor graffiti and a crude blue-eye mural on the laboratory walls.
+        drawWallArt(level, x, y, z);
+        placeTerminal(level, new BlockPos(x - 7, y + 1, z + 1),
+            "HELP ME", "HELP ME.\\n\\nIf you can read this, the lights have failed again.\\nIt watches from behind the glass.\\nDo not stay here after dark.");
+    }
+
+    private static void drawWallArt(ServerLevel level, int x, int y, int z) {
+        String[] help = {
+            "101 111 100 110",
+            "101 100 100 101",
+            "111 110 100 110",
+            "101 100 100 100",
+            "101 111 111 100"
+        };
+        for (int row = 0; row < help.length; row++) {
+            String[] letters = help[row].split(" ");
+            int cursor = -7;
+            for (String letter : letters) {
+                for (int col = 0; col < 3; col++) {
+                    if (letter.charAt(col) == '1')
+                        level.setBlock(new BlockPos(x + cursor + col, y + 2 + (4 - row), z + 6),
+                            Blocks.RED_CONCRETE.defaultBlockState(), 3);
+                }
+                cursor += 4;
+            }
+        }
+
+        String[] eye = {"..BBBBB..", ".BWWWWWB.", "BWWBBWWWB", ".BWWWWWB.", "..BBBBB.."};
+        for (int row = 0; row < eye.length; row++) {
+            for (int col = 0; col < eye[row].length(); col++) {
+                char pixel = eye[row].charAt(col);
+                if (pixel == '.') continue;
+                var block = pixel == 'B' ? Blocks.BLUE_CONCRETE
+                    : pixel == 'W' ? Blocks.WHITE_CONCRETE : Blocks.BLACK_CONCRETE;
+                level.setBlock(new BlockPos(x + 7, y + 2 + (4 - row), z - 3 + col), block.defaultBlockState(), 3);
+            }
+        }
+
+        String[] hand = {"..R..", ".RRR.", ".RRR.", "..R..", ".R.R."};
+        for (int row = 0; row < hand.length; row++) {
+            for (int col = 0; col < hand[row].length(); col++) {
+                if (hand[row].charAt(col) == 'R')
+                    level.setBlock(new BlockPos(x - 8 + col, y + 2 + (4 - row), z - 2),
+                        Blocks.RED_CONCRETE.defaultBlockState(), 3);
+            }
+        }
     }
 
     private static void placeTerminal(ServerLevel level, BlockPos pos, String title, String text) {
