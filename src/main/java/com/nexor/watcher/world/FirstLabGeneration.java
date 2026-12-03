@@ -1,6 +1,8 @@
 package com.nexor.watcher.world;
 
 import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.item.ModItems;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -169,7 +171,7 @@ public final class FirstLabGeneration {
         level.setBlock(new BlockPos(x, y + 1, z + 6), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x - 5, y + 1, z + 7), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 5, y + 1, z + 7), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x + 10, y + 1, z + 5), Blocks.CHEST.defaultBlockState(), 3);
+        BlockPos tapeChest = new BlockPos(x + 10, y + 1, z + 5);\n        level.setBlock(tapeChest, Blocks.CHEST.defaultBlockState(), 3);\n        if (level.getBlockEntity(tapeChest) instanceof ChestBlockEntity chest) {\n            chest.setItem(0, new ItemStack(ModItems.INCIDENT_TAPE.get()));\n            chest.setItem(1, new ItemStack(Items.REDSTONE, 8));\n            chest.setChanged();\n        }
         level.setBlock(new BlockPos(x - 10, y + 1, z + 5), Blocks.BARREL.defaultBlockState(), 3);
 
         // Suspended lights and security-camera props.
