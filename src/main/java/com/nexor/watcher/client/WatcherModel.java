@@ -35,10 +35,17 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("head", CubeListBuilder.create()
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
             .texOffs(0, 0).addBox(-4.5F, -8.0F, -4.0F, 9.0F, 9.0F, 8.0F)
             .texOffs(34, 0).addBox(-3.0F, -5.0F, -5.0F, 6.0F, 2.0F, 1.0F),
             PartPose.offset(0.0F, 0.0F, 0.0F));
+        // Separate raised eye meshes sit in front of the face instead of being only painted pixels.
+        head.addOrReplaceChild("left_white_eye", CubeListBuilder.create()
+            .texOffs(6, 10).addBox(-3.0F, -5.2F, -4.75F, 3.0F, 3.0F, 0.8F),
+            PartPose.ZERO);
+        head.addOrReplaceChild("right_white_eye", CubeListBuilder.create()
+            .texOffs(11, 10).addBox(0.0F, -5.2F, -4.75F, 3.0F, 3.0F, 0.8F),
+            PartPose.ZERO);
         root.addOrReplaceChild("body", CubeListBuilder.create()
             .texOffs(0, 18).addBox(-5.0F, 0.0F, -3.0F, 10.0F, 15.0F, 6.0F)
             .texOffs(32, 18).addBox(-6.0F, 2.0F, -3.5F, 12.0F, 3.0F, 7.0F),
