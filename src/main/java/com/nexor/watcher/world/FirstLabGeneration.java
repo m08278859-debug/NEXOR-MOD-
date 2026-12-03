@@ -252,6 +252,7 @@ public final class FirstLabGeneration {
         }
 
         // Console banks: lecterns act as readable terminals with incident reports.
+        place(level, new BlockPos(x + 7, y + 1, z - 4), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
         placeTerminal(level, new BlockPos(x - 4, y + 1, z - 4),
             "SUBJECT 872", "SUBJECT 872 / INTERNAL REPORT\n\nThe organism reacts to observation.\nIts eyes emit a blue glow in darkness.\nDo not approach the glass after the alarm.\n\nARCHIVE ADDENDUM: A sealed launch facility is listed in the old evacuation map. The rocket there may be humanity's only way off Earth.");
         placeTerminal(level, new BlockPos(x, y + 1, z - 4),
