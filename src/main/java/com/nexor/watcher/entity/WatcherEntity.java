@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -35,6 +36,7 @@ public class WatcherEntity extends Monster {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.18D, true));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 40.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
@@ -43,7 +45,6 @@ public class WatcherEntity extends Monster {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide || !(level() instanceof ServerLevel server)) return;
-
         long dayTime = server.getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
         Player nearest = server.getNearestPlayer(this, 64.0D);
@@ -56,9 +57,7 @@ public class WatcherEntity extends Monster {
             setTarget(nearest);
             getNavigation().moveTo(nearest, 1.18D);
             if (tickCount % 20 == 0) tryBreakFragileBarrier(server, nearest);
-        } else {
-            setTarget(null);
-        }
+        } else setTarget(null);
     }
 
     private void tryBreakFragileBarrier(ServerLevel server, Player target) {
@@ -72,22 +71,19 @@ public class WatcherEntity extends Monster {
         for (int y = 0; y <= 2; y++) {
             BlockPos pos = base.above(y);
             var state = server.getBlockState(pos);
-            // It can force open doors and break glass, but never mines ordinary walls.
+            // Only doors and glass are breakable; solid stone/wood walls are never mined.
             if (state.getBlock() instanceof DoorBlock || state.is(Blocks.GLASS)
                     || state.is(Blocks.GLASS_PANE) || state.is(Blocks.TINTED_GLASS)
-                    || state.is(Blocks.WHITE_STAINED_GLASS) || state.is(Blocks.BLACK_STAINED_GLASS)) {
+                    || state.is(Blocks.WHITE_STAINED_GLASS) || state.is(Blocks.BLACK_STAINED_GLASS)
+                    || state.is(Blocks.BLUE_STAINED_GLASS) || state.is(Blocks.LIGHT_BLUE_STAINED_GLASS)) {
                 server.destroyBlock(pos, false, this);
             }
         }
     }
 
-    public void setOwner(Player player) {
-        getPersistentData().putUUID(OWNER, player.getUUID());
-    }
-
+    public void setOwner(Player player) { getPersistentData().putUUID(OWNER, player.getUUID()); }
     public boolean belongsTo(Player player) {
-        return getPersistentData().hasUUID(OWNER)
-            && getPersistentData().getUUID(OWNER).equals(player.getUUID());
+        return getPersistentData().hasUUID(OWNER) && getPersistentData().getUUID(OWNER).equals(player.getUUID());
     }
 
     @Override public boolean fireImmune() { return true; }
