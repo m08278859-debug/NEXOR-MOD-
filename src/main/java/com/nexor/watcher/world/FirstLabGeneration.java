@@ -136,13 +136,29 @@ public final class FirstLabGeneration {
 
         // Control room: three separate research terminals and a bank of equipment.
         placeTerminal(level, new BlockPos(x - 8, y + 1, z - 5), "SUBJECT 872",
-            "SUBJECT 872 / INTERNAL REPORT\n\nThe organism reacts to observation.\nIts eyes emit a blue glow in darkness.\nDo not approach the glass after the alarm.");
+            "SUBJECT 872 / INTERNAL REPORT
+
+The organism reacts to observation.
+Its eyes emit a blue glow in darkness.
+Do not approach the glass after the alarm.");
         placeTerminal(level, new BlockPos(x - 3, y + 1, z - 5), "CONTAINMENT LOG",
-            "CONTAINMENT LOG / 03:17\n\nContainment field unstable.\nPersonnel report movement in sealed corridors.\nAll doors must remain locked.");
+            "CONTAINMENT LOG / 03:17
+
+Containment field unstable.
+Personnel report movement in sealed corridors.
+All doors must remain locked.");
         placeTerminal(level, new BlockPos(x + 3, y + 1, z - 5), "INCIDENT 872",
-            "INCIDENT 872 / CLASSIFIED\n\nThe subject has learned the facility layout.\nCameras lose signal when it is nearby.\nIf the alarm sounds, evacuate immediately.");
+            "INCIDENT 872 / CLASSIFIED
+
+The subject has learned the facility layout.
+Cameras lose signal when it is nearby.
+If the alarm sounds, evacuate immediately.");
         placeTerminal(level, new BlockPos(x + 8, y + 1, z - 5), "STAFF NOTE",
-            "STAFF NOTE\n\nDo not work alone after midnight.\nThe cameras show an extra figure.\nNo employee is assigned to that corridor.");
+            "STAFF NOTE
+
+Do not work alone after midnight.
+The cameras show an extra figure.
+No employee is assigned to that corridor.");
 
         // Machinery props and work benches.
         level.setBlock(new BlockPos(x - 10, y + 1, z - 7), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
@@ -171,7 +187,13 @@ public final class FirstLabGeneration {
         level.setBlock(new BlockPos(x, y + 1, z + 6), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x - 5, y + 1, z + 7), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 5, y + 1, z + 7), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
-        BlockPos tapeChest = new BlockPos(x + 10, y + 1, z + 5);\n        level.setBlock(tapeChest, Blocks.CHEST.defaultBlockState(), 3);\n        if (level.getBlockEntity(tapeChest) instanceof ChestBlockEntity chest) {\n            chest.setItem(0, new ItemStack(ModItems.INCIDENT_TAPE.get()));\n            chest.setItem(1, new ItemStack(Items.REDSTONE, 8));\n            chest.setChanged();\n        }
+        BlockPos tapeChest = new BlockPos(x + 10, y + 1, z + 5);
+        level.setBlock(tapeChest, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(tapeChest) instanceof ChestBlockEntity chest) {
+            chest.setItem(0, new ItemStack(ModItems.INCIDENT_TAPE.get()));
+            chest.setItem(1, new ItemStack(Items.REDSTONE, 8));
+            chest.setChanged();
+        }
         level.setBlock(new BlockPos(x - 10, y + 1, z + 5), Blocks.BARREL.defaultBlockState(), 3);
 
         // Suspended lights and security-camera props.
