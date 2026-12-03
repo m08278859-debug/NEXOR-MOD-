@@ -46,7 +46,11 @@ public final class GameplayEvents {
     }
     @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         int lives = getLives(e.getEntity());
-        if (e.getEntity() instanceof ServerPlayer p) ModNetwork.syncLives(p, lives);
+        if (e.getEntity() instanceof ServerPlayer p) {
+            ModNetwork.syncLives(p, lives);
+            if (!p.getPersistentData().getBoolean("nexor_intro_sighting_done"))
+                p.getPersistentData().putInt("nexor_first_sighting_timer", 1);
+        }
     }
     @SubscribeEvent public static void onClone(PlayerEvent.Clone e) {
         e.getOriginal().reviveCaps();
@@ -55,6 +59,8 @@ public final class GameplayEvents {
     }
     @SubscribeEvent public static void onPlayerDeath(LivingDeathEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_ROAR,
+            net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 0.82F);
         int lives = Math.max(0, getLives(p) - 1);
         p.getPersistentData().putInt(LIVES_KEY, lives);
         ModNetwork.syncLives(p, lives);
@@ -72,6 +78,16 @@ public final class GameplayEvents {
     @SubscribeEvent public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
         Player p = e.player;
+        int firstSightingTimer = p.getPersistentData().getInt("nexor_first_sighting_timer");
+        if (firstSightingTimer > 0 && p instanceof ServerPlayer serverPlayer) {
+            firstSightingTimer++;
+            p.getPersistentData().putInt("nexor_first_sighting_timer", firstSightingTimer);
+            if (firstSightingTimer >= 60) {
+                WatcherCycleEvents.spawnIntroSighting(serverPlayer);
+                p.getPersistentData().putBoolean("nexor_intro_sighting_done", true);
+                p.getPersistentData().remove("nexor_first_sighting_timer");
+            }
+        }
         int introTimer = p.getPersistentData().getInt("nexor_intro_timer");
         if (introTimer > 0) {
             introTimer++;
