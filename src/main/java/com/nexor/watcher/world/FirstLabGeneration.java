@@ -29,7 +29,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class FirstLabGeneration {
     // v2 makes existing worlds receive the larger redesigned first laboratory once.
-    private static final String DATA_ID = "nexorwatcher_first_spawn_lab_v2";
+    private static final String DATA_ID = "nexorwatcher_first_spawn_lab_v3";
     private static final Map<ServerLevel, Integer> PENDING = new HashMap<>();
     private FirstLabGeneration() {}
 
@@ -205,6 +205,46 @@ public final class FirstLabGeneration {
             level.setBlock(new BlockPos(x + dx, y + 6, z + 1), Blocks.LANTERN.defaultBlockState(), 3);
             level.setBlock(new BlockPos(x + dx, y + 5, z - 1), Blocks.OBSERVER.defaultBlockState(), 3);
         }
+        // Additional lived-in research details: storage, maintenance, power and warning systems.
+        for (int dx : new int[]{-11, -7, 7, 11}) {
+            for (int dz : new int[]{-7, 7}) {
+                level.setBlock(new BlockPos(x + dx, y + 1, z + dz), Blocks.BARREL.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(x + dx, y + 2, z + dz), Blocks.CHAIN.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(x + dx, y + 3, z + dz), Blocks.SOUL_LANTERN.defaultBlockState(), 3);
+            }
+        }
+        // Maintenance benches and spare equipment crates.
+        level.setBlock(new BlockPos(x - 10, y + 1, z + 2), Blocks.ANVIL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 9, y + 1, z + 2), Blocks.GRINDSTONE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 8, y + 1, z + 2), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 8, y + 1, z + 2), Blocks.SMOKER.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 9, y + 1, z + 2), Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 10, y + 1, z + 2), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        // Security-monitor wall: observers face the corridor, with redstone lamps as status panels.
+        for (int dx : new int[]{-6, -4, 4, 6}) {
+            level.setBlock(new BlockPos(x + dx, y + 3, z - 8), Blocks.OBSERVER.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 4, z - 8), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 1, z - 8), Blocks.COPPER_GRATE.defaultBlockState(), 3);
+        }
+        // Suspended conduits, cable runs and emergency lighting.
+        for (int dx = -10; dx <= 10; dx += 2) {
+            level.setBlock(new BlockPos(x + dx, y + 7, z + 1), Blocks.CHAIN.defaultBlockState(), 3);
+            if (dx % 4 == 0) level.setBlock(new BlockPos(x + dx, y + 6, z + 1), Blocks.LANTERN.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 1, z - 1), Blocks.REDSTONE_WIRE.defaultBlockState(), 3);
+        }
+        // Containment warning frame and specimen restraints.
+        for (int dx : new int[]{-3, 3}) {
+            level.setBlock(new BlockPos(x + dx, y + 7, z + 5), Blocks.CHAIN.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(x + dx, y + 6, z + 5), Blocks.LANTERN.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x, y + 1, z + 8), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 2, y + 1, z + 8), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 2, y + 1, z + 8), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        // Evidence corner: cobwebs, books and a damaged-looking work area.
+        level.setBlock(new BlockPos(x - 10, y + 1, z - 1), Blocks.BOOKSHELF.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 10, y + 2, z - 1), Blocks.COBWEB.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 10, y + 1, z - 1), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 10, y + 2, z - 1), Blocks.COBWEB.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x - 11, y + 1, z + 1), Blocks.IRON_DOOR.defaultBlockState(), 3);
     }
 
