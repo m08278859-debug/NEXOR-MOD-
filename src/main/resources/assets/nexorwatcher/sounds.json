@@ -20,8 +20,9 @@
   "tape_recording": {
     "subtitle": "subtitles.nexorwatcher.tape_recording",
     "sounds": [
-      { "name": "minecraft:block.tripwire.click_on", "volume": 0.5, "pitch": 0.55 },
-      { "name": "minecraft:block.note_block.bass", "volume": 0.35, "pitch": 0.45 }
+      { "name": "minecraft:entity.villager.ambient", "volume": 0.55, "pitch": 0.62 },
+      { "name": "minecraft:block.tripwire.click_on", "volume": 0.32, "pitch": 0.55 },
+      { "name": "minecraft:block.note_block.bass", "volume": 0.28, "pitch": 0.45 }
     ]
   },
   "watcher_whisper": {
