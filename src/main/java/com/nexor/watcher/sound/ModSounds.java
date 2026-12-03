@@ -15,6 +15,9 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> PHANTOM_STING = register("phantom_sting");
     public static final RegistryObject<SoundEvent> METAL_SCRAPE = register("metal_scrape");
     public static final RegistryObject<SoundEvent> TAPE_RECORDING = register("tape_recording");
+    public static final RegistryObject<SoundEvent> WATCHER_WHISPER = register("watcher_whisper");
+    public static final RegistryObject<SoundEvent> PHANTOM_RUSH = register("phantom_rush");
+    public static final RegistryObject<SoundEvent> FACILITY_ALARM = register("facility_alarm");
 
     private static RegistryObject<SoundEvent> register(String name) {
         ResourceLocation id = new ResourceLocation(NexorWatcher.MODID, name);
