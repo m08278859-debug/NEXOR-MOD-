@@ -23,7 +23,7 @@ public final class ModItems {
         "Запись оборвана."));
     public static final RegistryObject<Item> SCREWDRIVER = ITEMS.register("screwdriver", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> VENT_PANEL = ITEMS.register("vent_panel", () -> new Item(new Item.Properties().stacksTo(16)));
-    public static final RegistryObject<Item> WHITE_EYE = ITEMS.register("white_eye", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> WHITE_EYE = ITEMS.register("white_eye", () -> new OtherSideKeyItem());
     public static final RegistryObject<Item> CAMERA_BATTERY = ITEMS.register("camera_battery", () -> new Item(new Item.Properties().stacksTo(16)));
     private ModItems() {}
 }
