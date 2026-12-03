@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"nexorwatcher:block/power_panel"}}}
+{"variants":{"powered=false":{"model":"nexorwatcher:block/power_panel"},"powered=true":{"model":"nexorwatcher:block/power_panel"}}}
