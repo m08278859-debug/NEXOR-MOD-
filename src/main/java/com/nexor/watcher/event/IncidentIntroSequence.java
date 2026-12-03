@@ -44,7 +44,7 @@ public final class IncidentIntroSequence {
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, END_TICK, 255, false, false, false));
                 title(player, "NEXOR STUDIOS", "PRESENTS");
                 playMusic(player, "minecraft:music_disc.11", 0.85F);
-                sound(player, SoundEvents.AMBIENT_CAVE, 0.85F, 0.55F);
+                sound(player, SoundEvents.AMBIENT_CAVE.value(), 0.85F, 0.55F);
             }
             case 100 -> {
                 title(player, "FACILITY 872", "02:17  |  NIGHT SHIFT BEGINS");
@@ -52,7 +52,7 @@ public final class IncidentIntroSequence {
             }
             case 180 -> {
                 title(player, "RESEARCH LOG", "\"The subject is awake. Keep the chamber sealed.\"");
-                sound(player, SoundEvents.AMBIENT_CAVE, 1.0F, 0.45F);
+                sound(player, SoundEvents.AMBIENT_CAVE.value(), 1.0F, 0.45F);
             }
             case 260 -> {
                 title(player, "SECURITY ROOM", "\"Movement detected in Sector 3.\"");
@@ -73,7 +73,7 @@ public final class IncidentIntroSequence {
             }
             case 580 -> {
                 title(player, "RUN", "DO NOT LOOK BACK");
-                sound(player, SoundEvents.AMBIENT_CAVE, 1.0F, 0.4F);
+                sound(player, SoundEvents.AMBIENT_CAVE.value(), 1.0F, 0.4F);
             }
         }
 
