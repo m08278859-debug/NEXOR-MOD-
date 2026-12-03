@@ -4,6 +4,7 @@ import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.network.ModNetwork;
+import com.nexor.watcher.sound.ModSounds;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -97,8 +98,8 @@ public final class GameplayEvents {
                     watcher.setOwner(p);
                     watcher.moveTo(x + 0.5D, y, z + 0.5D, p.getYRot() + 180.0F, 0.0F);
                     if (watcher.getVehicle() == null && !watcher.isAddedToLevel()) p.serverLevel().addFreshEntity(watcher);
-                    p.serverLevel().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.AMBIENT_CAVE,
-                        net.minecraft.sounds.SoundSource.AMBIENT, 0.7F, 0.65F);
+                    p.serverLevel().playSound(null, p.blockPosition(), ModSounds.WATCHER_AMBIENCE.get(),
+                        net.minecraft.sounds.SoundSource.AMBIENT, 0.85F, 0.72F);
                     p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8За деревьями кто-то стоит..."), true);
                 }
             }
