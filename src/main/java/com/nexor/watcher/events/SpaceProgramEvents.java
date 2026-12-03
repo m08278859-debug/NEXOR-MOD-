@@ -30,7 +30,7 @@ public final class SpaceProgramEvents {
         BlockPos spawn = level.getSharedSpawnPos();
         int x = spawn.getX() + 52;
         int z = spawn.getZ() + 5;
-        int floorY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ()) - 1;
+        int floorY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 45, spawn.getZ() - 7) - 1;
         BlockPos console = new BlockPos(x, floorY + 1, z);
         if (!event.getPos().equals(console)) return;
 
