@@ -41,7 +41,9 @@ public final class StructureGeneration {
         }
     }
 
-    @SubscribeEvent
+    // Intentionally not subscribed to ChunkEvent.Load. Building structures from a chunk-load
+    // callback can recursively force neighboring chunks to load while the current chunk is
+    // still being initialized. That can stall world entry or deadlock chunk generation.
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         if (!(event.getChunk() instanceof LevelChunk chunk)) return;
