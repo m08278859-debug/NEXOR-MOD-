@@ -85,20 +85,21 @@ public final class GameplayEvents {
         // Reuse one personal Watcher: it reappears near the player every minute
         // instead of filling the world with an unlimited number of entities.
         if (p.tickCount % 1200 == 0) {
-            var nearby = p.serverLevel().getEntitiesOfClass(WatcherEntity.class,
+            var nearby = player.serverLevel().getEntitiesOfClass(WatcherEntity.class,
                 p.getBoundingBox().inflate(96.0D), w -> w.belongsTo(p));
             double angle = p.getRandom().nextDouble() * Math.PI * 2.0D;
             double distance = 10.0D + p.getRandom().nextDouble() * 5.0D;
             int x = net.minecraft.util.Mth.floor(p.getX() + Math.cos(angle) * distance);
             int z = net.minecraft.util.Mth.floor(p.getZ() + Math.sin(angle) * distance);
-            int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (y > p.serverLevel().getMinBuildHeight() && y + 2 < p.serverLevel().getMaxBuildHeight()) {
-                WatcherEntity watcher = nearby.isEmpty() ? ModEntities.WATCHER.get().create(p.serverLevel()) : nearby.get(0);
+            int y = player.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (y > player.serverLevel().getMinBuildHeight() && y + 2 < player.serverLevel().getMaxBuildHeight()) {
+                boolean isNewWatcher = nearby.isEmpty();
+                WatcherEntity watcher = isNewWatcher ? ModEntities.WATCHER.get().create(player.serverLevel()) : nearby.get(0);
                 if (watcher != null) {
                     watcher.setOwner(p);
                     watcher.moveTo(x + 0.5D, y, z + 0.5D, p.getYRot() + 180.0F, 0.0F);
-                    if (watcher.getVehicle() == null && !watcher.isAddedToLevel()) p.serverLevel().addFreshEntity(watcher);
-                    p.serverLevel().playSound(null, p.blockPosition(), ModSounds.WATCHER_AMBIENCE.get(),
+                    if (isNewWatcher) player.serverLevel().addFreshEntity(watcher);
+                    player.serverLevel().playSound(null, p.blockPosition(), ModSounds.WATCHER_AMBIENCE.get(),
                         net.minecraft.sounds.SoundSource.AMBIENT, 0.85F, 0.72F);
                     p.displayClientMessage(net.minecraft.network.chat.Component.literal("§8За деревьями кто-то стоит..."), true);
                 }
