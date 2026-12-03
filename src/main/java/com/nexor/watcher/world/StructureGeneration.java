@@ -165,66 +165,94 @@ public final class StructureGeneration {
     }
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
-        for (int dx = -5; dx <= 5; dx++) {
-            for (int dz = -5; dz <= 5; dz++) {
-                for (int dy = 0; dy <= 6; dy++) {
-                    boolean edge = Math.abs(dx) == 5 || Math.abs(dz) == 5;
+        // Expanded 15x13 underground research site, kept inside the source chunk.
+        for (int dx = -7; dx <= 7; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                for (int dy = 0; dy <= 7; dy++) {
+                    boolean edge = Math.abs(dx) == 7 || Math.abs(dz) == 6;
                     BlockPos p = new BlockPos(x + dx, y + dy, z + dz);
-                    if (dy == 0 || dy == 6) {
-                        level.setBlock(p, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
-                    } else if (edge) {
-                        if (dy == 3 && (dx == 0 || dz == 0)) {
-                            level.setBlock(p, Blocks.IRON_BARS.defaultBlockState(), 3);
-                        } else {
-                            level.setBlock(p, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
-                        }
-                    } else {
-                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
-                    }
+                    if (dy == 0 || dy == 7) level.setBlock(p, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+                    else if (edge) {
+                        if (dy >= 2 && dy <= 5 && (dx == 0 || dz == 0))
+                            level.setBlock(p, Blocks.TINTED_GLASS.defaultBlockState(), 3);
+                        else level.setBlock(p, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+                    } else level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
-        for (int dy = 1; dy <= 2; dy++) {
-            level.setBlock(new BlockPos(x, y + dy, z + 5), Blocks.AIR.defaultBlockState(), 3);
+        // Two side rooms, a narrow central corridor and a sealed specimen bay.
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dy = 1; dy <= 5; dy++) {
+                if (Math.abs(dx) > 1)
+                    level.setBlock(new BlockPos(x + dx, y + dy, z - 1), Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+            }
         }
-        level.setBlock(new BlockPos(x - 3, y + 1, z - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x - 2, y + 2, z - 2), Blocks.GLASS.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x + 3, y + 1, z - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x + 3, y + 2, z - 2), Blocks.GLASS.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x - 4, y + 5, z - 4), Blocks.SEA_LANTERN.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(x + 4, y + 5, z + 4), Blocks.SEA_LANTERN.defaultBlockState(), 3);
-        BlockPos chestPos = new BlockPos(x, y + 1, z - 3);
+        for (int dz = 1; dz <= 5; dz++) {
+            for (int dy = 1; dy <= 5; dy++) {
+                if (dz != 3)
+                    level.setBlock(new BlockPos(x, y + dy, z + dz), Blocks.IRON_BARS.defaultBlockState(), 3);
+            }
+        }
+        // Research equipment, archive shelves and power machinery.
+        level.setBlock(new BlockPos(x - 5, y + 1, z - 3), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 4, y + 1, z - 3), Blocks.OBSERVER.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 3, y + 1, z - 3), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 4, y + 1, z - 3), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 5, y + 1, z - 3), Blocks.BOOKSHELF.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 4, y + 1, z + 3), Blocks.FURNACE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 5, y + 1, z + 3), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 5, y + 1, z + 3), Blocks.CAULDRON.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 4, y + 1, z + 3), Blocks.HOPPER.defaultBlockState(), 3);
+        // A glass containment cell with a raised central platform.
+        for (int dy = 2; dy <= 5; dy++) {
+            for (int dx = -2; dx <= 2; dx++)
+                level.setBlock(new BlockPos(x + dx, y + dy, z + 4), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x, y + 1, z + 5), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 5, y + 5, z - 5), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 5, y + 5, z + 5), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x, y + 5, z - 4), Blocks.LANTERN.defaultBlockState(), 3);
+        BlockPos chestPos = new BlockPos(x, y + 1, z - 4);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
             chest.setItem(1, new ItemStack(Items.REDSTONE, 12));
+            chest.setItem(2, new ItemStack(Items.GOLD_INGOT, 2));
             chest.setChanged();
         }
     }
 
     private static void buildBuriedDungeon(ServerLevel level, int x, int y, int z) {
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -4; dz <= 4; dz++) {
-                for (int dy = 0; dy <= 4; dy++) {
-                    boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
+        // Larger 13x11 ruin with a broken central aisle and two alcoves.
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                for (int dy = 0; dy <= 5; dy++) {
+                    boolean edge = Math.abs(dx) == 6 || Math.abs(dz) == 5;
                     BlockPos p = new BlockPos(x + dx, y + dy, z + dz);
-                    if (dy == 0 || dy == 4 || edge) {
-                        level.setBlock(p, (dx + dz) % 3 == 0
-                            ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState()
+                    if (dy == 0 || dy == 5 || edge) {
+                        boolean cracked = Math.floorMod(dx * 3 + dz * 5, 4) == 0;
+                        level.setBlock(p, cracked ? Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState()
                             : Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
-                    } else {
-                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
-                    }
+                    } else level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
-        BlockPos chestPos = new BlockPos(x, y + 1, z);
+        for (int dx = -5; dx <= 5; dx++) {
+            if (Math.abs(dx) > 1) {
+                level.setBlock(new BlockPos(x + dx, y + 1, z), Blocks.COBWEB.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(x + dx, y + 2, z), Blocks.CHAIN.defaultBlockState(), 3);
+            }
+        }
+        level.setBlock(new BlockPos(x - 4, y + 1, z - 3), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 4, y + 1, z + 3), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x, y + 3, z), Blocks.SOUL_LANTERN.defaultBlockState(), 3);
+        BlockPos chestPos = new BlockPos(x, y + 1, z + 2);
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             chest.setItem(0, new ItemStack(Items.GOLD_INGOT, 4));
             chest.setItem(1, new ItemStack(Items.IRON_INGOT, 10));
+            chest.setItem(2, new ItemStack(Items.REDSTONE, 6));
             chest.setChanged();
         }
-        level.setBlock(new BlockPos(x, y + 3, z), Blocks.SOUL_LANTERN.defaultBlockState(), 3);
     }
 }
