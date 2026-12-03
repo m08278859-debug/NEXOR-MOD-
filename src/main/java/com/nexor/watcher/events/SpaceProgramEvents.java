@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Level;\nimport net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -30,9 +30,14 @@ public final class SpaceProgramEvents {
         BlockPos spawn = level.getSharedSpawnPos();
         int x = spawn.getX() + 52;
         int z = spawn.getZ() + 5;
-        int floorY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 45, spawn.getZ() - 7) - 1;
-        BlockPos console = new BlockPos(x, floorY + 1, z);
-        if (!event.getPos().equals(console)) return;
+        BlockPos console = null;
+        int approxY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ());
+        for (int dy = -20; dy <= 20; dy++) {
+            BlockPos candidate = new BlockPos(x, approxY + dy, z);
+            if (level.getBlockState(candidate).is(Blocks.LECTERN)) { console = candidate; break; }
+        }
+        if (console == null || !event.getPos().equals(console)) return;
+        int floorY = console.getY() - 1;
 
         event.setCanceled(true);
         int stage = player.getPersistentData().getInt(STAGE);
