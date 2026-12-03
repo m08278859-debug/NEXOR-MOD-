@@ -135,30 +135,34 @@ public final class FirstLabGeneration {
         }
 
         // Control room: three separate research terminals and a bank of equipment.
-        placeTerminal(level, new BlockPos(x - 8, y + 1, z - 5), "SUBJECT 872",
-            "SUBJECT 872 / INTERNAL REPORT
+        placeTerminal(level, new BlockPos(x - 8, y + 1, z - 5), "SUBJECT 872", """
+            SUBJECT 872 / INTERNAL REPORT
 
-The organism reacts to observation.
-Its eyes emit a blue glow in darkness.
-Do not approach the glass after the alarm.");
-        placeTerminal(level, new BlockPos(x - 3, y + 1, z - 5), "CONTAINMENT LOG",
-            "CONTAINMENT LOG / 03:17
+            The organism reacts to observation.
+            Its eyes emit a blue glow in darkness.
+            Do not approach the glass after the alarm.
+            """);
+        placeTerminal(level, new BlockPos(x - 3, y + 1, z - 5), "CONTAINMENT LOG", """
+            CONTAINMENT LOG / 03:17
 
-Containment field unstable.
-Personnel report movement in sealed corridors.
-All doors must remain locked.");
-        placeTerminal(level, new BlockPos(x + 3, y + 1, z - 5), "INCIDENT 872",
-            "INCIDENT 872 / CLASSIFIED
+            Containment field unstable.
+            Personnel report movement in sealed corridors.
+            All doors must remain locked.
+            """);
+        placeTerminal(level, new BlockPos(x + 3, y + 1, z - 5), "INCIDENT 872", """
+            INCIDENT 872 / CLASSIFIED
 
-The subject has learned the facility layout.
-Cameras lose signal when it is nearby.
-If the alarm sounds, evacuate immediately.");
-        placeTerminal(level, new BlockPos(x + 8, y + 1, z - 5), "STAFF NOTE",
-            "STAFF NOTE
+            The subject has learned the facility layout.
+            Cameras lose signal when it is nearby.
+            If the alarm sounds, evacuate immediately.
+            """);
+        placeTerminal(level, new BlockPos(x + 8, y + 1, z - 5), "STAFF NOTE", """
+            STAFF NOTE
 
-Do not work alone after midnight.
-The cameras show an extra figure.
-No employee is assigned to that corridor.");
+            Do not work alone after midnight.
+            The cameras show an extra figure.
+            No employee is assigned to that corridor.
+            """);
 
         // Machinery props and work benches.
         level.setBlock(new BlockPos(x - 10, y + 1, z - 7), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
