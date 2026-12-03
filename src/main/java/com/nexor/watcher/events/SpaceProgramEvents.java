@@ -71,7 +71,9 @@ public final class SpaceProgramEvents {
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 2.0F, 0.55F);
             level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 2.0D, player.getZ(), 120, 5.0D, 3.0D, 5.0D, 0.08D);
             level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 2.0D, player.getZ(), 12, 4.0D, 2.0D, 4.0D, 0.0D);
+            revealWatchingEyes(level, player);
             message(player, "ОРБИТАЛЬНЫЙ ЛАЗЕР АКТИВИРОВАН. ЗЕМЛЯ ПОРАЖЕНА. СИГНАЛ ПОТЕРЯН...");
+            player.displayClientMessage(Component.literal("§5§lTHE OTHER SIDE IS WATCHING YOU."), false);
         } else {
             message(player, "ПРОТОКОЛ ЗЕМЛЯ ЗАВЕРШЁН. СЛЕДУЮЩАЯ ЦЕЛЬ — В СЛЕДУЮЩЕЙ ЧАСТИ.");
         }
@@ -94,6 +96,25 @@ public final class SpaceProgramEvents {
             level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 50, 2.0D, 0.2D, 2.0D, 0.15D);
             message(player, "РАКЕТА ВЫШЛА НА ОРБИТУ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
         }
+    }
+
+    private static void revealWatchingEyes(ServerLevel level, ServerPlayer player) {
+        double cx = player.getX();
+        double cy = player.getY() + 34.0D;
+        double cz = player.getZ();
+        // Paired lights form a field of watching eyes above the player.
+        for (int i = 0; i < 160; i++) {
+            double angle = level.random.nextDouble() * Math.PI * 2.0D;
+            double radius = 18.0D + level.random.nextDouble() * 78.0D;
+            double x = cx + Math.cos(angle) * radius;
+            double y = cy + level.random.nextDouble() * 34.0D;
+            double z = cz + Math.sin(angle) * radius;
+            level.sendParticles(ParticleTypes.END_ROD, x - 0.22D, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x + 0.22D, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+        level.sendParticles(ParticleTypes.PORTAL, cx, cy + 12.0D, cz, 1000, 58.0D, 18.0D, 58.0D, 0.025D);
+        level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_STARE, SoundSource.AMBIENT, 1.6F, 0.55F);
+        player.getPersistentData().putBoolean("nexor_other_side_revealed", true);
     }
 
     private static boolean consume(ServerPlayer player, Item item, int amount) {
