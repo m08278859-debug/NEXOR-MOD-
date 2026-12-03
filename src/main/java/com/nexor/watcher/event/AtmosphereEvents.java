@@ -42,11 +42,11 @@ public final class AtmosphereEvents {
                 "§cНе входите в камеру наблюдения.",
                 "§4Не смотрите ему прямо в глаза."
             };
-            int line = (int)(elapsed / 55L);
+            int line = (int)(elapsed / 20L);
             if (elapsed >= 0L && line < captions.length && line != data.getInt(TAPE_LAST_LINE)) {
                 player.displayClientMessage(Component.literal(captions[line]), true);
                 data.putInt(TAPE_LAST_LINE, line);
-            } else if (elapsed >= 300L) {
+            } else if (elapsed >= 105L) {
                 data.remove("nexor_tape_started_at");
                 data.remove(TAPE_LAST_LINE);
             }
