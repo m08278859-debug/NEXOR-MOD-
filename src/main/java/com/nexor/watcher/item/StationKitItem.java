@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import com.nexor.watcher.block.ModBlocks;
 
 public class StationKitItem extends Item {
     private static final int REQUIRED_HULL = 24;
@@ -87,7 +88,7 @@ public class StationKitItem extends Item {
                 for (int dx = 8; dx <= 12; dx++) {
                     boolean frame = dx == 8 || dx == 12 || dz == -2 || dz == 2;
                     serverLevel.setBlock(center.offset(dx * side, 0, dz),
-                        frame ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.BLUE_STAINED_GLASS.defaultBlockState(), 3);
+                        frame ? Blocks.IRON_BLOCK.defaultBlockState() : ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
                 }
             }
         }
