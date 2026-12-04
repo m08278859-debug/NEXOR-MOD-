@@ -2,9 +2,11 @@ package com.nexor.watcher.events;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.OxygenCanisterItem;
+import com.nexor.watcher.item.SpaceNavigatorItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -27,11 +29,12 @@ public final class OrbitalSolarEvents {
     public static void onSolarPanelUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
                 || event.getLevel().isClientSide
-                || !event.getLevel().getBlockState(event.getPos()).is(ModBlocks.SOLAR_PANEL_SURFACE.get())
-                || event.getPos().getY() < 180
-                || player.getY() < 180) {
+                || !event.getLevel().getBlockState(event.getPos()).is(ModBlocks.SOLAR_PANEL_SURFACE.get())) {
             return;
         }
+        boolean deepSpace = event.getLevel() instanceof ServerLevel serverLevel
+                && serverLevel.dimension() == SpaceNavigatorItem.SPACE_DIMENSION;
+        if (!deepSpace && (event.getPos().getY() < 180 || player.getY() < 180)) return;
 
         event.setCanceled(true);
         long now = event.getLevel().getGameTime();
