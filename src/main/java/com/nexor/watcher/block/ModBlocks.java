@@ -35,6 +35,8 @@ public final class ModBlocks {
         () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).noOcclusion().lightLevel(s -> 2)));
     public static final RegistryObject<Block> LOCATION_COMPUTER = BLOCKS.register("location_computer",
         () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
+    public static final RegistryObject<Block> SPACE_STATION_COMPUTER = BLOCKS.register("space_station_computer",
+        () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 9)));
 
     public static final RegistryObject<Item> CONTAINMENT_WALL_ITEM = BLOCK_ITEMS.register("containment_wall",
         () -> new BlockItem(CONTAINMENT_WALL.get(), new Item.Properties()));
@@ -54,6 +56,9 @@ public final class ModBlocks {
         () -> new BlockItem(SOLAR_PANEL_SURFACE.get(), new Item.Properties()));
     public static final RegistryObject<Item> LOCATION_COMPUTER_ITEM = BLOCK_ITEMS.register("location_computer",
         () -> new BlockItem(LOCATION_COMPUTER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> SPACE_STATION_COMPUTER_ITEM = BLOCK_ITEMS.register("space_station_computer",
+        () -> new BlockItem(SPACE_STATION_COMPUTER.get(), new Item.Properties()));
 
     private ModBlocks() {}
 }
