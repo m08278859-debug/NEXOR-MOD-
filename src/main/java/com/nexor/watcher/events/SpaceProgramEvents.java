@@ -162,10 +162,12 @@ public final class SpaceProgramEvents {
                 if (!player.getInventory().contains(new ItemStack(ModItems.WHITE_EYE.get())))
                     player.getInventory().add(new ItemStack(ModItems.WHITE_EYE.get()));
                 BlockPos spawn = player.serverLevel().getSharedSpawnPos();
-                int observationY = player.getPersistentData().getInt("nexor_rocket_base_y");
-                player.teleportTo(player.serverLevel(), spawn.getX() + 66.5D, observationY + 3.0D,
-                    spawn.getZ() + 6.5D, player.getYRot(), player.getXRot());
-                message(player, "РАКЕТА ДОСТИГЛА ОРБИТЫ. ТЫ В КОМНАТЕ УПРАВЛЕНИЯ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
+                BlockPos orbitalCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
+                buildOrbitalArrivalModule(player.serverLevel(), orbitalCenter);
+                player.teleportTo(player.serverLevel(), orbitalCenter.getX() + 0.5D,
+                    orbitalCenter.getY() + 1.1D, orbitalCenter.getZ() + 0.5D,
+                    player.getYRot(), player.getXRot());
+                message(player, "ОРБИТА ДОСТИГНУТА. ТЫ В ГЕРМЕТИЧНОМ МОДУЛЕ NEXOR-01. СНАРУЖИ — ОТКРЫТЫЙ КОСМОС.");
             }
         }
         tickEndingDialogue(player);
@@ -239,6 +241,43 @@ public final class SpaceProgramEvents {
             if (advancement != null) player.getAdvancements().award(advancement, "earth_destroyed");
             player.displayClientMessage(Component.literal("§8§lРЕАЛЬНОСТЬ НЕРЕАЛЬНА"), false);
         }
+    }
+
+    private static void buildOrbitalArrivalModule(ServerLevel level, BlockPos center) {
+        // A sealed first-arrival habitat: solid deck, pressure walls, roof and collision-safe rails.
+        for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+            level.setBlock(center.offset(dx, 0, dz),
+                (Math.abs(dx) == 8 || Math.abs(dz) == 8)
+                    ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+            if (Math.abs(dx) == 8 || Math.abs(dz) == 8)
+                level.setBlock(center.offset(dx, 1, dz), Blocks.IRON_BARS.defaultBlockState(), 3);
+        }
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++) {
+            boolean wall = Math.abs(dx) == 3 || Math.abs(dz) == 2;
+            if (!wall) continue;
+            for (int dy = 1; dy <= 4; dy++) {
+                // Keep a two-block airlock opening on the south wall; the roof still seals the habitat.
+                if (dz == 2 && dx == 0 && dy <= 2) continue;
+                level.setBlock(center.offset(dx, dy, dz),
+                    dy == 4 ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            }
+        }
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++)
+            level.setBlock(center.offset(dx, 5, dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        level.setBlock(center.offset(0, 1, -1), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
+        level.setBlock(center.offset(1, 1, -1), Blocks.BARREL.defaultBlockState(), 3);
+        level.setBlock(center.offset(-1, 1, -1), Blocks.LANTERN.defaultBlockState(), 3);
+        level.setBlock(center.offset(2, 1, 1), Blocks.LECTERN.defaultBlockState(), 3);
+        // Four blue solar wings are visible from the arrival windows.
+        for (int side : new int[]{-1, 1}) for (int dz = -2; dz <= 2; dz++)
+            for (int dx = 9; dx <= 13; dx++) {
+                boolean frame = dx == 9 || dx == 13 || dz == -2 || dz == 2;
+                level.setBlock(center.offset(side * dx, 0, dz),
+                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.BLUE_STAINED_GLASS.defaultBlockState(), 3);
+            }
+        level.setBlock(center.offset(0, 6, 0), Blocks.END_ROD.defaultBlockState(), 3);
+        level.setBlock(center.offset(-3, 2, 0), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        level.setBlock(center.offset(3, 2, 0), Blocks.SEA_LANTERN.defaultBlockState(), 3);
     }
 
     private static void tickEndingDialogue(ServerPlayer player) {
