@@ -2,6 +2,7 @@ package com.nexor.watcher.item;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.events.SpaceDimensionEvents;
+import com.nexor.watcher.item.OxygenCanisterItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -44,6 +45,10 @@ public class SpaceNavigatorItem extends Item {
             SpaceDimensionEvents.ensureSpaceWorld(space);
             serverPlayer.getPersistentData().putInt(DESTINATION, 0);
             serverPlayer.getPersistentData().putBoolean(FLIGHT, false);
+            if (!serverPlayer.getPersistentData().contains(OxygenCanisterItem.OXYGEN_KEY)) {
+                serverPlayer.getPersistentData().putInt(OxygenCanisterItem.OXYGEN_KEY, OxygenCanisterItem.OXYGEN_CAPACITY);
+                serverPlayer.displayClientMessage(Component.literal("§bСИСТЕМА ЖИЗНЕОБЕСПЕЧЕНИЯ: НАЧАЛЬНЫЙ ЗАПАС КИСЛОРОДА — 5 МИНУТ."), false);
+            }
             serverPlayer.teleportTo(space, 0.5D, 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
             serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fЧЕЛНОК ПРИБЫЛ НА ПЛАНЕТУ АСТРА. ПРАВЫЙ КЛИК — РУЧНОЕ УПРАВЛЕНИЕ ПОЛЁТОМ."), false);
             return InteractionResultHolder.success(stack);
