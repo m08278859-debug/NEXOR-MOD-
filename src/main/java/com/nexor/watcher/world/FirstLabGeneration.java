@@ -382,6 +382,7 @@ public final class FirstLabGeneration {
         // Survivor graffiti and a crude blue-eye mural on the laboratory walls.
         drawWallArt(level, x, y, z);
         buildVentMaze(level, x, y, z);
+        buildEarthServiceWing(level, x, y, z);
         buildUndergroundKeyVault(level, x, y, z);
         placeTerminal(level, new BlockPos(x - 7, y + 1, z + 1),
             "HELP ME", "HELP ME.\\n\\nIf you can read this, the lights have failed again.\\nIt watches from behind the glass.\\nDo not stay here after dark.");
@@ -471,11 +472,17 @@ public final class FirstLabGeneration {
     }
 
     private static void buildVentMaze(ServerLevel level, int x, int y, int z) {
-        // Low, one-block-wide maintenance passages branch behind wall-mounted vent grilles.
-        BlockPos grille = new BlockPos(x + 8, y + 3, z + 4);
-        place(level, grille, Blocks.IRON_TRAPDOOR.defaultBlockState()
-            .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.WEST)
+        // Main entrance vent: the grille replaces a block in the outer wall and opens into a one-block-high duct.
+        BlockPos entranceGrille = new BlockPos(x - 9, y + 2, z + 4);
+        place(level, entranceGrille, Blocks.IRON_TRAPDOOR.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.EAST)
             .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 3);
+        for (int i = 0; i <= 16; i++) ventCell(level, x - 8 + i, y + 2, z + 4);
+        for (int i = 0; i <= 16; i++) {
+            place(level, new BlockPos(x - 8 + i, y + 2, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(x - 8 + i, y + 2, z + 5), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        // The duct continues through the side wall into the existing branching maintenance maze.
         for (int i = 0; i <= 12; i++) ventCell(level, x + 9 + i, y + 2, z + 4);
         for (int i = 1; i <= 4; i++) ventCell(level, x + 14, y + 2, z + 4 + i);
         for (int i = 1; i <= 4; i++) ventCell(level, x + 20, y + 2, z + 4 + i);
@@ -500,12 +507,119 @@ public final class FirstLabGeneration {
             .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 3);
     }
 
+    private static void buildEarthServiceWing(ServerLevel level, int x, int y, int z) {
+        // A connected security wing and maintenance workshop extend the first laboratory.
+        int securityX = x + 22;
+        int securityZ = z - 5;
+
+        // Two-block-high corridor from the main lab into the security room.
+        for (int cx = x + 10; cx <= securityX - 6; cx++) {
+            place(level, new BlockPos(cx, y, securityZ), ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
+            place(level, new BlockPos(cx, y + 4, securityZ), ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
+            for (int dy = 1; dy <= 3; dy++) {
+                place(level, new BlockPos(cx, y + dy, securityZ - 1), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
+                place(level, new BlockPos(cx, y + dy, securityZ + 1), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
+            }
+        }
+        placeDoor(level, new BlockPos(x + 9, y + 1, securityZ), Direction.EAST);
+        placeDoor(level, new BlockPos(securityX - 5, y + 1, securityZ), Direction.EAST);
+        buildRoomShell(level, securityX, y, securityZ, 5, 4, 5);
+
+        // Reinforced observation windows, security monitors and wall-mounted camera props.
+        for (int dy = 2; dy <= 3; dy++) {
+            place(level, new BlockPos(securityX + 5, y + dy, securityZ - 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            place(level, new BlockPos(securityX + 5, y + dy, securityZ + 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+        }
+        place(level, new BlockPos(securityX - 2, y + 1, securityZ - 3), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
+        place(level, new BlockPos(securityX + 2, y + 1, securityZ - 3), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
+        place(level, new BlockPos(securityX, y + 4, securityZ - 4),
+            Blocks.OBSERVER.defaultBlockState().setValue(net.minecraft.world.level.block.ObserverBlock.FACING, Direction.SOUTH), 3);
+        place(level, new BlockPos(securityX + 4, y + 3, securityZ + 4),
+            Blocks.LIGHTNING_ROD.defaultBlockState().setValue(net.minecraft.world.level.block.LightningRodBlock.FACING, Direction.NORTH), 3);
+        placeTerminal(level, new BlockPos(securityX, y + 1, securityZ - 2), "SECURITY NETWORK",
+            "SECURITY NETWORK / CAMERA GRID\n\nCamera feeds are unstable in the eastern corridor.\nOne maintenance route is hidden behind the entrance vent.\n\nThe repair workshop is north of this room. Restore the camera power there.");
+
+        BlockPos securityCrate = new BlockPos(securityX + 3, y + 1, securityZ + 1);
+        place(level, securityCrate, Blocks.CHEST.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(securityCrate) instanceof Container crate) {
+                crate.setItem(0, new ItemStack(ModItems.CAMERA_BATTERY.get(), 4));
+                crate.setItem(1, new ItemStack(Items.IRON_INGOT, 8));
+                crate.setItem(2, new ItemStack(Items.REDSTONE, 10));
+                crate.setItem(3, new ItemStack(Items.COOKED_BEEF, 4));
+            }
+        });
+
+        // Short north corridor connects security to the repair workshop.
+        int workshopZ = z - 17;
+        for (int cz = securityZ - 4; cz >= workshopZ + 4; cz--) {
+            place(level, new BlockPos(securityX, y, cz), ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
+            place(level, new BlockPos(securityX, y + 4, cz), ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
+            for (int dy = 1; dy <= 3; dy++) {
+                place(level, new BlockPos(securityX - 1, y + dy, cz), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
+                place(level, new BlockPos(securityX + 1, y + dy, cz), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
+            }
+        }
+        placeDoor(level, new BlockPos(securityX, y + 1, securityZ - 4), Direction.NORTH);
+        placeDoor(level, new BlockPos(securityX, y + 1, workshopZ + 4), Direction.NORTH);
+        buildRoomShell(level, securityX, y, workshopZ, 4, 4, 5);
+
+        place(level, new BlockPos(securityX - 2, y + 1, workshopZ - 2), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
+        place(level, new BlockPos(securityX + 2, y + 1, workshopZ - 2), Blocks.ANVIL.defaultBlockState(), 3);
+        placeTerminal(level, new BlockPos(securityX, y + 1, workshopZ - 3), "MAINTENANCE WORKSHOP",
+            "MAINTENANCE / SERVICE BAY\n\nScrewdrivers are stored in the marked tool cabinet.\nCamera batteries can be installed at the security console.\n\nVent panels must be opened from the service side.");
+        BlockPos toolBarrel = new BlockPos(securityX - 2, y + 1, workshopZ + 1);
+        place(level, toolBarrel, Blocks.BARREL.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(toolBarrel) instanceof Container tools) {
+                tools.setItem(0, new ItemStack(ModItems.SCREWDRIVER.get()));
+                tools.setItem(1, new ItemStack(ModItems.CAMERA_BATTERY.get(), 3));
+                tools.setItem(2, new ItemStack(Items.IRON_INGOT, 6));
+            }
+        });
+        BlockPos supplyCrate = new BlockPos(securityX + 2, y + 1, workshopZ + 1);
+        place(level, supplyCrate, Blocks.CHEST.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(supplyCrate) instanceof Container supplies) {
+                supplies.setItem(0, new ItemStack(Items.BREAD, 5));
+                supplies.setItem(1, new ItemStack(Items.COOKED_BEEF, 3));
+                supplies.setItem(2, new ItemStack(Items.TORCH, 8));
+            }
+        });
+    }
+
+    private static void buildRoomShell(ServerLevel level, int cx, int y, int cz,
+                                       int halfX, int halfZ, int height) {
+        for (int dx = -halfX; dx <= halfX; dx++) {
+            for (int dz = -halfZ; dz <= halfZ; dz++) {
+                boolean edge = Math.abs(dx) == halfX || Math.abs(dz) == halfZ;
+                place(level, new BlockPos(cx + dx, y, cz + dz), ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
+                place(level, new BlockPos(cx + dx, y + height, cz + dz), ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
+                for (int dy = 1; dy < height; dy++) {
+                    place(level, new BlockPos(cx + dx, y + dy, cz + dz),
+                        edge ? ModBlocks.CONTAINMENT_WALL.get().defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+    }
+
+    private static void placeDoor(ServerLevel level, BlockPos lower, Direction facing) {
+        place(level, lower, Blocks.IRON_DOOR.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.DoorBlock.FACING, facing)
+            .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 3);
+        place(level, lower.above(), Blocks.IRON_DOOR.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.DoorBlock.FACING, facing)
+            .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+    }
+
     private static void ventCell(ServerLevel level, int x, int y, int z) {
         BlockPos floor = new BlockPos(x, y - 1, z);
         place(level, floor, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        // One-block crawl clearance forces the player into Minecraft's crawl pose.
         place(level, new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
-        place(level, new BlockPos(x, y + 1, z), Blocks.AIR.defaultBlockState(), 3);
-        place(level, new BlockPos(x, y + 2, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        place(level, new BlockPos(x, y + 1, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         // Side walls are laid out by buildVentMaze after every junction has been carved.
     }
 
