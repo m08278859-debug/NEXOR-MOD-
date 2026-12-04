@@ -3,6 +3,7 @@ package com.nexor.watcher.events;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
+import com.nexor.watcher.network.ModNetwork;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -67,8 +68,9 @@ public final class WatcherCycleEvents {
 
 
     private static void triggerPhantomScare(ServerLevel level, ServerPlayer player) {
-        // A harmless fake scare: brief screen effects, eerie sound and particles.
-        // It never damages the player and runs on a six-minute per-player cooldown.
+        // A harmless fake scare: the same face overlay as a real scare, but no damage.
+        // It runs on a six-minute per-player cooldown.
+        ModNetwork.showJumpscare(player, 24);
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 18, 0, false, false, false));
