@@ -1,18 +1,16 @@
 package com.nexor.watcher.item;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -22,8 +20,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class OrbitalSurveyScannerItem extends Item {
     private static final String LAST_SCAN_KEY = "nexor_orbital_scanner_last";
     private static final long SCAN_COOLDOWN = 400L;
-    private static final TagKey<Block> IRON_ORES = TagKey.create(Registries.BLOCK, net.minecraft.resources.ResourceLocation.withDefaultNamespace("iron_ores"));
-    private static final TagKey<Block> COPPER_ORES = TagKey.create(Registries.BLOCK, net.minecraft.resources.ResourceLocation.withDefaultNamespace("copper_ores"));
 
     public OrbitalSurveyScannerItem() {
         super(new Item.Properties().stacksTo(1));
@@ -54,8 +50,8 @@ public final class OrbitalSurveyScannerItem extends Item {
             for (int dy = -3; dy <= 3; dy++) {
                 for (int dz = -7; dz <= 7; dz++) {
                     BlockState state = level.getBlockState(origin.offset(dx, dy, dz));
-                    if (state.is(IRON_ORES) || state.is(Blocks.IRON_BLOCK) || state.is(Blocks.RAW_IRON_BLOCK)) iron++;
-                    if (state.is(COPPER_ORES) || state.is(Blocks.COPPER_BLOCK) || state.is(Blocks.RAW_COPPER_BLOCK)) copper++;
+                    if (state.is(BlockTags.IRON_ORES) || state.is(Blocks.IRON_BLOCK) || state.is(Blocks.RAW_IRON_BLOCK)) iron++;
+                    if (state.is(BlockTags.COPPER_ORES) || state.is(Blocks.COPPER_BLOCK) || state.is(Blocks.RAW_COPPER_BLOCK)) copper++;
                     if (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE)) ice++;
                     if (!state.getFluidState().isEmpty()) water++;
                     if (state.is(Blocks.REDSTONE_BLOCK) || state.is(Blocks.OBSERVER)
