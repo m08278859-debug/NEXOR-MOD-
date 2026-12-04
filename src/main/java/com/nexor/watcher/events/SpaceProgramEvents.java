@@ -228,7 +228,7 @@ public final class SpaceProgramEvents {
         }
         // The impact blooms into a visible expanding cloud before the display planet is removed.
         if (scene >= 146 && scene <= 166 && scene % 2 == 0) {
-            int cx = spawn.getX() - 12, cy = y + 25, cz = spawn.getZ() + 6;
+            int cx = spawn.getX() - 12, cy = launchBaseY + 25, cz = spawn.getZ() + 6;
             double radius = 1.0D + (scene - 146) * 0.34D;
             level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 24,
                 radius, radius * 0.7D, radius, 0.035D);
@@ -240,7 +240,7 @@ public final class SpaceProgramEvents {
         // Remove the display Earth in small horizontal slices instead of thousands of
         // block updates in one server tick. This keeps the cinematic from freezing the world.
         if (scene >= 150 && scene <= 166) {
-            int cx = spawn.getX() - 12, cy = y + 25, cz = spawn.getZ() + 6;
+            int cx = spawn.getX() - 12, cy = launchBaseY + 25, cz = spawn.getZ() + 6;
             int dy = scene - 158;
             for (int dx = -8; dx <= 8; dx++) {
                 for (int dz = -8; dz <= 8; dz++) {
