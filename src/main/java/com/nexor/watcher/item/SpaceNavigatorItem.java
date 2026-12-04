@@ -89,6 +89,7 @@ public class SpaceNavigatorItem extends Item {
                 .stream()
                 .min(java.util.Comparator.comparingDouble(serverPlayer::distanceToSqr))
                 .orElse(null);
+            boolean spawnedForThisAttempt = shuttle == null;
             if (shuttle == null) {
                 shuttle = ModEntities.SPACE_SHUTTLE.get().create(space);
                 if (shuttle == null) return InteractionResultHolder.fail(stack);
@@ -104,7 +105,7 @@ public class SpaceNavigatorItem extends Item {
                 serverPlayer.getPersistentData().putBoolean("nexor_shuttle_descend", false);
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fТЫ В КАБИНЕ. ПОВОРАЧИВАЙ КАМЕРУ ДЛЯ УПРАВЛЕНИЯ ПОЛЁТОМ. ПОВТОРНЫЙ КЛИК — ПОСАДКА."), false);
             } else {
-                shuttle.discard();
+                if (spawnedForThisAttempt) shuttle.discard();
                 serverPlayer.displayClientMessage(Component.literal("§cНЕ УДАЛОСЬ ЗАПУСТИТЬ ЧЕЛНОК."), true);
             }
         }
