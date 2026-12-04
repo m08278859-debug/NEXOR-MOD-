@@ -28,6 +28,6 @@ public final class ModItems {
  public static final RegistryObject<Item> STATION_HULL=ITEMS.register("station_hull",()->new Item(new Item.Properties().stacksTo(64)));
  public static final RegistryObject<Item> STATION_KIT=ITEMS.register("station_kit",()->new StationKitItem());
  public static final RegistryObject<Item> ORBITAL_SURVEY_SCANNER=ITEMS.register("orbital_survey_scanner",()->new OrbitalSurveyScannerItem());
- public static final RegistryObject<Item> ORBITAL_DATA_LOG=ITEMS.register("orbital_data_log",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> ORBITAL_DATA_LOG=ITEMS.register("orbital_data_log",()->new Item(new Item.Properties().stacksTo(16)));\n public static final RegistryObject<Item> SPACE_NAVIGATOR=ITEMS.register("space_navigator",()->new SpaceNavigatorItem());
  private ModItems(){}
 }
