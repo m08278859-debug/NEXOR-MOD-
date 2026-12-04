@@ -76,7 +76,7 @@ public final class SpaceDimensionEvents {
     public static void onSatelliteRelayRepair(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
                 || !(event.getLevel() instanceof ServerLevel level)
-                || level.dimension() != SpaceNavigatorItem.SPACE_DIMENSION) return;
+                || !level.dimension().equals(SpaceNavigatorItem.SPACE_DIMENSION)) return;
         BlockPos pos = event.getPos();
         int index = -1;
         for (int i = 0; i < PLANET_X.length; i++) {
