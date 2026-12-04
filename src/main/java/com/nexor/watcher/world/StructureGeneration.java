@@ -181,7 +181,7 @@ public final class StructureGeneration {
         int sz = z + 4;
 
         // Carve a narrow 1x1 access shaft from the hidden hatch down to the lab roof.
-        for (int yy = y + 7; yy < surface - 1; yy++) {
+        for (int yy = y + 1; yy < surface - 1; yy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     BlockPos p = new BlockPos(sx + dx, yy, sz + dz);
