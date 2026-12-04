@@ -71,6 +71,40 @@ public final class SpaceProgramEvents {
         }
         if (console == null || !event.getPos().equals(console)) return;
         event.setCanceled(true);
+        advanceRocketConsole(player, level, console);
+    }
+
+    @SubscribeEvent
+    public static void onRocketPanelButton(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(event.getLevel() instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD
+                || !level.getBlockState(event.getPos()).is(Blocks.STONE_BUTTON)) return;
+        BlockPos spawn = level.getSharedSpawnPos();
+        int rocketX = spawn.getX() + 52;
+        int rocketZ = spawn.getZ();
+        int padY = findLaunchPadY(level, rocketX, rocketZ);
+        if (padY < 0) return;
+        BlockPos buttonBase = new BlockPos(rocketX + 2, padY + 1, rocketZ + 5);
+        int requestedStage = -1;
+        for (int i = 0; i < 3; i++) {
+            if (event.getPos().equals(buttonBase.above(i))) { requestedStage = i; break; }
+        }
+        if (requestedStage < 0) return;
+        event.setCanceled(true);
+        int currentStage = player.getPersistentData().getInt(STAGE);
+        if (currentStage != requestedStage) {
+            message(player, requestedStage == 0
+                ? "ЭТА КНОПКА ЗАПУСКАЕТ МОНТАЖ. СНАЧАЛА ВЫПОЛНИ ПРЕДЫДУЩИЙ ЭТАП."
+                : requestedStage == 1
+                    ? "АВТОРИЗАЦИЯ ДОСТУПНА ПОСЛЕ УСТАНОВКИ ДВИГАТЕЛЯ И СТАБИЛИЗАТОРОВ."
+                    : "КНОПКА ЗАПУСКА ЗАБЛОКИРОВАНА: СНАЧАЛА НУЖНО ВВЕСТИ КЛЮЧ.");
+            return;
+        }
+        advanceRocketConsole(player, level, new BlockPos(rocketX, padY + 1, rocketZ + 5));
+    }
+
+    private static void advanceRocketConsole(ServerPlayer player, ServerLevel level, BlockPos console) {
         int stage = player.getPersistentData().getInt(STAGE);
         if (stage == 0) {
             if (countItem(player, ModItems.FUEL_CELL.get()) < 3
