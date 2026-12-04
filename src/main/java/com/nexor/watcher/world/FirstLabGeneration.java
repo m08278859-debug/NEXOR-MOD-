@@ -83,8 +83,9 @@ public final class FirstLabGeneration {
                     BlockPos worldSpawn = PENDING_LEVEL.getSharedSpawnPos();
                     int labX = worldSpawn.getX() + 14;
                     int labZ = worldSpawn.getZ();
-                    int labY = PENDING_LEVEL.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, labX, labZ);
-                    joining.teleportTo(PENDING_LEVEL, labX + 0.5D, labY + 1.0D, labZ + 0.5D,
+                    int roofY = PENDING_LEVEL.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, labX, labZ);
+                    int interiorY = roofY - 6;
+                    joining.teleportTo(PENDING_LEVEL, labX + 0.5D, interiorY, labZ + 0.5D,
                         joining.getYRot(), joining.getXRot());
                 }
             }
