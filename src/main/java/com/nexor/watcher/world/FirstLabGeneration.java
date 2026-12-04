@@ -234,6 +234,17 @@ public final class FirstLabGeneration {
                 place(level, new BlockPos(x + dx, y + dy, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         placeTerminal(level, new BlockPos(x, y + 1, z + 5), "ROCKET CONTROL",
             "NEXOR LAUNCH CONTROL\\n\\n1. Insert three fuel cells.\\n2. Authenticate with the launch key.\\n3. Start launch sequence.\\n\\nAfter reaching orbit, the orbital laser system can be activated.");
+        // Three physical launch-panel buttons: assembly, key authorization, ignition.
+        // Buttons face west and are mounted on a reinforced iron control column.
+        for (int dy = 1; dy <= 3; dy++) {
+            place(level, new BlockPos(x + 3, y + dy, z + 5), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(x + 2, y + dy, z + 5),
+                Blocks.STONE_BUTTON.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.ButtonBlock.FACE,
+                        net.minecraft.world.level.block.state.properties.AttachFace.WALL)
+                    .setValue(net.minecraft.world.level.block.ButtonBlock.FACING, Direction.WEST), 3);
+        }
+        place(level, new BlockPos(x + 3, y + 4, z + 5), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         // The launch key is deliberately not stored at the launch pad.
         // Players must discover the sealed underground research vault first.
         BlockPos fuelBarrel = new BlockPos(x + 4, y + 1, z + 4);
