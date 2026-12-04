@@ -219,22 +219,22 @@ public final class SpaceProgramEvents {
                 double px = sx + (tx - sx) * f;
                 double py = sy + (ty - sy) * f;
                 double pz = sz + (tz - sz) * f;
-                level.sendParticles(laserGlow, px, py, pz, 2, 0.035D, 0.035D, 0.035D, 0.0D);
-                level.sendParticles(laserCore, px, py, pz, 1, 0.012D, 0.012D, 0.012D, 0.0D);
-                if (i % 3 == 0) level.sendParticles(ParticleTypes.END_ROD, px, py, pz, 1, 0.025D, 0.025D, 0.025D, 0.0D);
+                level.sendParticles(player, laserGlow, true, px, py, pz, 2, 0.035D, 0.035D, 0.035D, 0.0D);
+                level.sendParticles(player, laserCore, true, px, py, pz, 1, 0.012D, 0.012D, 0.012D, 0.0D);
+                if (i % 3 == 0) level.sendParticles(player, ParticleTypes.END_ROD, true, px, py, pz, 1, 0.025D, 0.025D, 0.025D, 0.0D);
             }
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tx, ty, tz, 28, 1.8D, 1.8D, 1.8D, 0.12D);
-            level.sendParticles(ParticleTypes.FLAME, tx, ty, tz, 18, 1.1D, 1.1D, 1.1D, 0.06D);
+            level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, true, tx, ty, tz, 28, 1.8D, 1.8D, 1.8D, 0.12D);
+            level.sendParticles(player, ParticleTypes.FLAME, true, tx, ty, tz, 18, 1.1D, 1.1D, 1.1D, 0.06D);
         }
         // The impact blooms into a visible expanding cloud before the display planet is removed.
         if (scene >= 146 && scene <= 166 && scene % 2 == 0) {
             int cx = spawn.getX() - 12, cy = launchBaseY + 25, cz = spawn.getZ() + 6;
             double radius = 1.0D + (scene - 146) * 0.34D;
-            level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 24,
+            level.sendParticles(player, ParticleTypes.CLOUD, true, cx, cy, cz, 24,
                 radius, radius * 0.7D, radius, 0.035D);
-            level.sendParticles(ParticleTypes.SMOKE, cx, cy, cz, 12,
+            level.sendParticles(player, ParticleTypes.SMOKE, true, cx, cy, cz, 12,
                 radius * 0.65D, radius * 0.55D, radius * 0.65D, 0.018D);
-            level.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 8,
+            level.sendParticles(player, ParticleTypes.FLAME, true, cx, cy, cz, 8,
                 radius * 0.45D, radius * 0.4D, radius * 0.45D, 0.025D);
         }
         // Remove the display Earth in small horizontal slices instead of thousands of
@@ -251,9 +251,9 @@ public final class SpaceProgramEvents {
                 }
             }
             if (scene == 150) {
-                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy, cz, 1, 0, 0, 0, 0);
-                level.sendParticles(ParticleTypes.FLASH, cx, cy, cz, 30, 7, 7, 7, 0.2D);
-                level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 180, 9, 9, 9, 0.15D);
+                level.sendParticles(player, ParticleTypes.EXPLOSION_EMITTER, true, cx, cy, cz, 1, 0, 0, 0, 0);
+                level.sendParticles(player, ParticleTypes.FLASH, true, cx, cy, cz, 30, 7, 7, 7, 0.2D);
+                level.sendParticles(player, ParticleTypes.CLOUD, true, cx, cy, cz, 180, 9, 9, 9, 0.15D);
                 level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 3.0F, 0.45F);
                 player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0, false, false, false));
                 player.displayClientMessage(Component.literal("§4§lЗЕМЛЯ УНИЧТОЖЕНА"), false);
