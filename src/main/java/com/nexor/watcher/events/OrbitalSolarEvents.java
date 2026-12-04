@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import com.nexor.watcher.block.ModBlocks;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -26,7 +26,7 @@ public final class OrbitalSolarEvents {
     public static void onSolarPanelUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
                 || event.getLevel().isClientSide
-                || !event.getLevel().getBlockState(event.getPos()).is(Blocks.BLUE_STAINED_GLASS)
+                || !event.getLevel().getBlockState(event.getPos()).is(ModBlocks.SOLAR_PANEL_SURFACE.get())
                 || event.getPos().getY() < 180
                 || player.getY() < 180) {
             return;
