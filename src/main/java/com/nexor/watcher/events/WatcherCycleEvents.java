@@ -211,7 +211,7 @@ public final class WatcherCycleEvents {
                 }
             }
             if (watcher.tickCount % 5 == 0) {
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, watcher.getX(), watcher.getY() + 1.0D,
+                serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, watcher.getX(), watcher.getY() + 1.0D,
                     watcher.getZ(), 3, 0.45D, 0.65D, 0.45D, 0.015D);
                 level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.7D,
                     watcher.getZ(), 2, 0.35D, 0.45D, 0.35D, 0.01D);
