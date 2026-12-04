@@ -23,6 +23,13 @@ This document is the implementation brief for the next content branch. It is not
 - Deep-space outdoor areas use the existing oxygen reserve. The first visit initializes five minutes of oxygen, and satellite solar panels can recharge it.
 - These are a functional first pass, not a finished high-detail spacecraft or realistic planetary terrain. Planet surfaces are currently compact block-built spheres; the shuttle is player-controlled movement rather than a separate animated vehicle entity. The new dimension and gameplay still need a successful Forge build and in-game testing.
 
+## Second four cosmic expansion tasks — first implementation pass
+- Added a dedicated research computer to each planet landing platform. It offers a two-stage mission chain: restore all three satellite relays, then scan all four cosmic resource categories. Rewards are anomaly shards and a data log; completion grants a research advancement.
+- Added two peaceful space species, the Void Drifter and Crystal Crawler. They can appear occasionally near explored planet surfaces and wander without attacking the player.
+- Added a rare spatial anomaly event with portal/end-rod particles, a short slow-fall pulse, and an audio cue. It is intentionally harmless and infrequent so space remains exploration-focused.
+- Added a shared custom 3D creature model with animated fins, tail, head tracking, and a pulsing core; each species has a distinct model scale and existing mod skin. This is a first animation/model pass, not final bespoke high-resolution creature texturing.
+- Static checks and the build/test queue are in progress. A successful Forge build and actual client/server playtest are still required; do not label the cosmic chapter release-ready until those pass.
+
 ## Cosmic exploration
 - Add a separate parallel-reality dimension with procedurally generated terrain and exploration in all directions within Minecraft's world-height and world-border limits. Truly infinite vertical height is not supported by vanilla Minecraft's world format.
 - Add new original cosmic creatures with individual models, textures, sounds, and AI.
