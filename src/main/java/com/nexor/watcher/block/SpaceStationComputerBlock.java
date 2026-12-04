@@ -32,8 +32,8 @@ public class SpaceStationComputerBlock extends Block {
         if (stage == 0) {
             serverPlayer.getPersistentData().putInt(STAGE, 1);
             serverPlayer.displayClientMessage(Component.literal("§b§lNEXOR / КОСМИЧЕСКИЙ ЦЕНТР ИССЛЕДОВАНИЙ"), false);
-            serverPlayer.displayClientMessage(Component.literal("§fЗАДАНИЕ 1: восстанови три спутниковых ретранслятора. Для каждого нужны 3 медных слитка и 2 редстоуна."), false);
-            serverPlayer.displayClientMessage(Component.literal("§7Вернись к этому компьютеру после ремонта всех трёх ретрансляторов."), false);
+            serverPlayer.displayClientMessage(Component.literal("§fМИССИЯ 1: восстанови три неподвижных спутниковых ретранслятора. Для каждого нужны 3 медных слитка и 2 редстоуна."), false);
+            serverPlayer.displayClientMessage(Component.literal("§7Спутники закреплены на своих позициях. После ремонта вернись к компьютеру."), false);
             return InteractionResult.CONSUME;
         }
 
@@ -45,13 +45,13 @@ public class SpaceStationComputerBlock extends Block {
                 int repaired = 0;
                 for (int i = 0; i < 3; i++)
                     if (serverPlayer.getPersistentData().getBoolean("nexor_satellite_relay_" + i)) repaired++;
-                serverPlayer.displayClientMessage(Component.literal("§eЗАДАНИЕ 1: ретрансляторы восстановлены — " + repaired + "/3."), true);
+                serverPlayer.displayClientMessage(Component.literal("§eМИССИЯ 1: ретрансляторы восстановлены — " + repaired + "/3."), true);
                 return InteractionResult.CONSUME;
             }
             give(serverPlayer, new ItemStack(ModItems.ANOMALY_SHARD.get()));
             serverPlayer.getPersistentData().putInt(STAGE, 2);
-            serverPlayer.displayClientMessage(Component.literal("§aЗАДАНИЕ 1 ВЫПОЛНЕНО. Награда: осколок аномалии."), false);
-            serverPlayer.displayClientMessage(Component.literal("§bЗАДАНИЕ 2: изучи четыре типа космических объектов с помощью орбитального сканера."), false);
+            serverPlayer.displayClientMessage(Component.literal("§aМИССИЯ 1 ВЫПОЛНЕНА. Награда: осколок аномалии."), false);
+            serverPlayer.displayClientMessage(Component.literal("§bМИССИЯ 2: изучи четыре типа космических объектов с помощью орбитального сканера."), false);
             return InteractionResult.CONSUME;
         }
 
@@ -59,21 +59,47 @@ public class SpaceStationComputerBlock extends Block {
             int mask = serverPlayer.getPersistentData().getInt("nexor_orbital_discovery_mask");
             int found = Integer.bitCount(mask & 15);
             if ((mask & 15) != 15) {
-                serverPlayer.displayClientMessage(Component.literal("§eЗАДАНИЕ 2: исследовано " + found + "/4 типов объектов. Используй орбитальный сканер."), true);
+                serverPlayer.displayClientMessage(Component.literal("§eМИССИЯ 2: исследовано " + found + "/4 типов объектов. Используй орбитальный сканер."), true);
                 return InteractionResult.CONSUME;
             }
             give(serverPlayer, new ItemStack(ModItems.ANOMALY_SHARD.get(), 2));
             give(serverPlayer, new ItemStack(ModItems.ORBITAL_DATA_LOG.get()));
             serverPlayer.getPersistentData().putInt(STAGE, 3);
-            serverPlayer.displayClientMessage(Component.literal("§a§lКОСМИЧЕСКАЯ ИССЛЕДОВАТЕЛЬСКАЯ ПРОГРАММА ЗАВЕРШЕНА!"), false);
-            serverPlayer.displayClientMessage(Component.literal("§fНаграда: 2 осколка аномалии и архивный журнал данных."), false);
+            serverPlayer.displayClientMessage(Component.literal("§aМИССИЯ 2 ВЫПОЛНЕНА. Данные четырёх типов астероидов сохранены."), false);
+            serverPlayer.displayClientMessage(Component.literal("§bМИССИЯ 3: разверни собственную орбитальную базу с помощью кнопки в кабине шаттла."), false);
+            serverPlayer.displayClientMessage(Component.literal("§7Понадобятся: 1 ядро станции, 4 солнечные панели и 24 секции корпуса."), false);
+            return InteractionResult.CONSUME;
+        }
+
+        if (stage == 3) {
+            if (!serverPlayer.getPersistentData().getBoolean("nexor_shuttle_base_built")
+                    && !serverPlayer.getPersistentData().getBoolean("nexor_kit_station_built")) {
+                serverPlayer.displayClientMessage(Component.literal("§eМИССИЯ 3: база ещё не развёрнута. Используй управление шаттлом."), true);
+                return InteractionResult.CONSUME;
+            }
+            serverPlayer.getPersistentData().putInt(STAGE, 4);
+            give(serverPlayer, new ItemStack(ModItems.ANOMALY_SHARD.get(), 2));
+            serverPlayer.displayClientMessage(Component.literal("§aМИССИЯ 3 ВЫПОЛНЕНА. Орбитальная база зарегистрирована в сети NEXOR."), false);
+            serverPlayer.displayClientMessage(Component.literal("§bМИССИЯ 4: проверь терминал возврата у выхода из жилого модуля и вернись на орбитальный модуль Земли."), false);
+            return InteractionResult.CONSUME;
+        }
+
+        if (stage == 4) {
+            if (!serverPlayer.getPersistentData().getBoolean("nexor_base_return_used")) {
+                serverPlayer.displayClientMessage(Component.literal("§eМИССИЯ 4: используй терминал возврата на орбитальной базе."), true);
+                return InteractionResult.CONSUME;
+            }
+            serverPlayer.getPersistentData().putInt(STAGE, 5);
+            give(serverPlayer, new ItemStack(ModItems.ORBITAL_DATA_LOG.get()));
+            serverPlayer.displayClientMessage(Component.literal("§a§lМИССИЯ 4 ВЫПОЛНЕНА. МАРШРУТ БАЗА — ОРБИТА ЗЕМЛИ ПРОВЕРЕН."), false);
+            serverPlayer.displayClientMessage(Component.literal("§fНаграда: архивный журнал NEXOR. Основная исследовательская программа завершена."), false);
             var advancement = serverPlayer.getServer().getAdvancements().getAdvancement(
                 new ResourceLocation(NexorWatcher.MODID, "space_research_complete"));
             if (advancement != null) serverPlayer.getAdvancements().award(advancement, "research_complete");
             return InteractionResult.CONSUME;
         }
 
-        serverPlayer.displayClientMessage(Component.literal("§bNEXOR: все доступные космические исследовательские задания выполнены. Новые миссии появятся позже."), true);
+        serverPlayer.displayClientMessage(Component.literal("§bNEXOR: все текущие космические исследовательские миссии выполнены. Следующие миссии добавятся вместе с новыми планетами и объектами."), true);
         return InteractionResult.CONSUME;
     }
 
