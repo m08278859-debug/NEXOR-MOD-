@@ -24,7 +24,7 @@ public final class ModItems {
  public static final RegistryObject<Item> ANOMALY_SHARD=ITEMS.register("anomaly_shard",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> STATION_CORE=ITEMS.register("station_core",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> SOLAR_PANEL=ITEMS.register("solar_panel",()->new Item(new Item.Properties().stacksTo(16)));
- public static final RegistryObject<Item> OXYGEN_CANISTER=ITEMS.register("oxygen_canister",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> OXYGEN_CANISTER=ITEMS.register("oxygen_canister",()->new OxygenCanisterItem());
  public static final RegistryObject<Item> STATION_HULL=ITEMS.register("station_hull",()->new Item(new Item.Properties().stacksTo(64)));
  public static final RegistryObject<Item> STATION_KIT=ITEMS.register("station_kit",()->new StationKitItem());
  private ModItems(){}
