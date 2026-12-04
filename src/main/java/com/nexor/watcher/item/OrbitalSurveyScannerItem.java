@@ -8,6 +8,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import com.nexor.watcher.item.ModItems;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.BlockTags;
@@ -51,6 +52,8 @@ public final class OrbitalSurveyScannerItem extends Item {
         int ice = 0;
         int water = 0;
         int machinery = 0;
+        int amethyst = 0;
+        int meteorite = 0;
         BlockPos origin = serverPlayer.blockPosition();
         for (int dx = -7; dx <= 7; dx++) {
             for (int dy = -3; dy <= 3; dy++) {
@@ -59,6 +62,9 @@ public final class OrbitalSurveyScannerItem extends Item {
                     if (state.is(BlockTags.IRON_ORES) || state.is(Blocks.IRON_BLOCK) || state.is(Blocks.RAW_IRON_BLOCK)) iron++;
                     if (state.is(BlockTags.COPPER_ORES) || state.is(Blocks.COPPER_BLOCK) || state.is(Blocks.RAW_COPPER_BLOCK)) copper++;
                     if (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE)) ice++;
+                    if (state.is(Blocks.AMETHYST_BLOCK)) amethyst++;
+                    if (state.is(Blocks.BASALT) || state.is(Blocks.TUFF)
+                            || state.is(Blocks.CALCITE) || state.is(Blocks.END_STONE)) meteorite++;
                     if (!state.getFluidState().isEmpty()) water++;
                     if (state.is(Blocks.REDSTONE_BLOCK) || state.is(Blocks.OBSERVER)
                             || state.is(Blocks.PISTON) || state.is(Blocks.IRON_BARS)) machinery++;
@@ -66,6 +72,16 @@ public final class OrbitalSurveyScannerItem extends Item {
             }
         }
 
+        int oldMask = serverPlayer.getPersistentData().getInt("nexor_orbital_discovery_mask");
+        int newMask = oldMask;
+        if (iron > 0) newMask |= 1;
+        if (copper > 0) newMask |= 2;
+        if (amethyst > 0 || meteorite > 0) newMask |= 4;
+        int newlyFound = newMask & ~oldMask;
+        if ((newlyFound & 1) != 0) grantSurveyLog(serverPlayer, "Железный метеорит");
+        if ((newlyFound & 2) != 0) grantSurveyLog(serverPlayer, "Медный метеорит");
+        if ((newlyFound & 4) != 0) grantSurveyLog(serverPlayer, "Кристаллический астероид");
+        serverPlayer.getPersistentData().putInt("nexor_orbital_discovery_mask", newMask);
         serverPlayer.getPersistentData().putLong(LAST_SCAN_KEY, now);
         serverPlayer.getPersistentData().putBoolean(HAS_SCANNED_KEY, true);
         serverPlayer.displayClientMessage(Component.literal("§b§lNEXOR — ГЕОЛОГИЧЕСКОЕ СКАНИРОВАНИЕ"), false);
@@ -75,5 +91,12 @@ public final class OrbitalSurveyScannerItem extends Item {
                 + " §8| §fЖидкости: §3" + water + " §8| §fТех. конструкции: §a" + machinery), false);
         serverPlayer.displayClientMessage(Component.literal("§7Зона анализа: 15 × 7 × 15 блоков. Следующее сканирование через 20 секунд."), false);
         return InteractionResultHolder.consume(stack);
+    }
+
+    private static void grantSurveyLog(ServerPlayer player, String discovery) {
+        ItemStack report = new ItemStack(ModItems.ORBITAL_DATA_LOG.get());
+        report.setHoverName(Component.literal("§bОтчёт: " + discovery));
+        if (!player.getInventory().add(report)) player.drop(report, false);
+        player.displayClientMessage(Component.literal("§aНОВОЕ ОТКРЫТИЕ: §f" + discovery + " §7— данные сохранены."), false);
     }
 }
