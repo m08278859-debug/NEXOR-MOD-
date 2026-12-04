@@ -151,7 +151,7 @@ public final class WatcherCycleEvents {
         double yaw = Math.toRadians(player.getYRot());
         double forwardX = -Math.sin(yaw);
         double forwardZ = Math.cos(yaw);
-        double side = level.random.nextBoolean() ? 1.4D : -1.4D;
+        double side = serverLevel.random.nextBoolean() ? 1.4D : -1.4D;
         double x = player.getX() + forwardX * 5.0D + Math.cos(yaw) * side;
         double z = player.getZ() + forwardZ * 5.0D + Math.sin(yaw) * side;
         watcher.moveTo(x, player.getY(), z, player.getYRot() + 180.0F, 0.0F);
@@ -181,15 +181,15 @@ public final class WatcherCycleEvents {
                 boolean moved = false;
                 for (int attempt = 0; attempt < 12 && !moved; attempt++) {
                     double angle = serverLevel.random.nextDouble() * Math.PI * 2.0D;
-                    double distance = 8.0D + level.random.nextDouble() * 7.0D;
+                    double distance = 8.0D + serverLevel.random.nextDouble() * 7.0D;
                     int tx = net.minecraft.util.Mth.floor(target.getX() + Math.cos(angle) * distance);
                     int tz = net.minecraft.util.Mth.floor(target.getZ() + Math.sin(angle) * distance);
                     int ty = serverLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
                     net.minecraft.core.BlockPos feet = new net.minecraft.core.BlockPos(tx, ty, tz);
                     net.minecraft.core.BlockPos head = feet.above(), floor = feet.below();
-                    if (!serverLevel.getBlockState(floor).isSolidRender(level, floor)
-                            || !level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                            || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) continue;
+                    if (!serverLevel.getBlockState(floor).isSolidRender(serverLevel, floor)
+                            || !level.getBlockState(feet).getCollisionShape(serverLevel, feet).isEmpty()
+                            || !level.getBlockState(head).getCollisionShape(serverLevel, head).isEmpty()) continue;
                     net.minecraft.world.phys.AABB destination = watcher.getBoundingBox().move(
                         tx + 0.5D - watcher.getX(), ty - watcher.getY(), tz + 0.5D - watcher.getZ());
                     if (!serverLevel.noCollision(watcher, destination)) continue;
@@ -198,26 +198,16 @@ public final class WatcherCycleEvents {
                     moved = true;
                 }
                 watcher.getPersistentData().putLong("nexor_next_teleport",
-                    now + (moved ? 240L + level.random.nextInt(240) : 60L));
+                    now + (moved ? 240L + serverLevel.random.nextInt(240) : 60L));
             }
 
-            ServerLevel level = (ServerLevel) watcher.level();
+            // Keep the real hunter committed to its target. Losing line of sight
+            // must not make it vanish or permanently abandon the chase.
             if (watcher.tickCount % 20 == 0) {
                 LivingEntity current = watcher.getTarget();
-                int hiddenTicks = watcher.getPersistentData().getInt("nexor_hidden_ticks");
-                if (current != null && current.isAlive()) {
-                    if (!watcher.hasLineOfSight(current)) hiddenTicks++; else hiddenTicks = 0;
-                    watcher.getPersistentData().putInt("nexor_hidden_ticks", hiddenTicks);
-                    // After losing sight for five seconds, the hunter gives the player a chance to hide.
-                    if (hiddenTicks >= 100) {
-                        watcher.setTarget(null);
-                        watcher.getPersistentData().putInt("nexor_hidden_ticks", 0);
-                    }
-                }
-                if (watcher.getTarget() == null) {
-                    Player nearest = level.getNearestPlayer(watcher, 96.0D);
-                    if (nearest != null && nearest.isAlive() && watcher.hasLineOfSight(nearest))
-                        watcher.setTarget(nearest);
+                if (current == null || !current.isAlive()) {
+                    Player nearest = serverLevel.getNearestPlayer(watcher, 112.0D);
+                    if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
                 }
             }
             if (watcher.tickCount % 5 == 0) {
