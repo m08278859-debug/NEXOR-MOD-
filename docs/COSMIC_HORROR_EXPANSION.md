@@ -25,6 +25,8 @@ This document is the implementation brief for the next content branch. It is not
 
 ## Second four cosmic expansion tasks — first implementation pass
 - Added a dedicated research computer to each planet landing platform. It offers a two-stage mission chain: restore all three satellite relays, then scan all four cosmic resource categories. Rewards are anomaly shards and a data log; completion grants a research advancement.
+- Visual-detail pass: the space-station computer now has a multi-part 3D console silhouette instead of a plain cube; the solar-panel block has a raised frame and cell dividers.
+- Planet pass: Astra, Cryon, and Ferrum now receive distinct surface landmarks and small impact-crater rims using planet-appropriate materials. This adds local points of interest, but does not yet replace the compact spherical terrain with full biome-based planetary generation.
 - Added two peaceful space species, the Void Drifter and Crystal Crawler. They can appear occasionally near explored planet surfaces and wander without attacking the player.
 - Added a rare spatial anomaly event with portal/end-rod particles, a short slow-fall pulse, and an audio cue. It is intentionally harmless and infrequent so space remains exploration-focused.
 - Added a shared custom 3D creature model with animated fins, tail, head tracking, and a pulsing core; each species has a distinct model scale and existing mod skin. This is a first animation/model pass, not final bespoke high-resolution creature texturing.
