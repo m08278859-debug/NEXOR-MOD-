@@ -53,6 +53,7 @@ public final class SpaceDimensionEvents {
             }
         }
         level.setBlock(new BlockPos(cx, cy, cz), Blocks.BEDROCK.defaultBlockState(), 3);
+        addPlanetSurfaceDetails(level, index, cx, cy, cz, radius);
         // Landing pad and a small habitat marker on each world.
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
@@ -76,6 +77,58 @@ public final class SpaceDimensionEvents {
         level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx - 5, sy, sz), com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx + 5, sy, sz), com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
+    }
+
+    private static void addPlanetSurfaceDetails(ServerLevel level, int index, int cx, int cy, int cz, int radius) {
+        // Decorative landmarks are placed on the existing spherical surface, away from the landing pad.
+        int[][] sites = {{11, 7}, {-12, 5}, {2, -14}, {-10, -11}};
+        for (int i = 0; i < sites.length; i++) {
+            int dx = sites[i][0];
+            int dz = sites[i][1];
+            int surfaceY = cy + (int) Math.floor(Math.sqrt(Math.max(0, radius * radius - dx * dx - dz * dz)));
+            BlockPos base = new BlockPos(cx + dx, surfaceY + 1, cz + dz);
+
+            if (index == 0) {
+                // Astra: moss-covered mineral outcrops and a softly lit survey marker.
+                level.setBlock(base, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 3);
+                level.setBlock(base.above(), Blocks.MOSS_BLOCK.defaultBlockState(), 3);
+                level.setBlock(base.east(), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 3);
+                level.setBlock(base.west(), Blocks.END_STONE_BRICKS.defaultBlockState(), 3);
+                if (i == 0 || i == 3) level.setBlock(base.above(2), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+            } else if (index == 1) {
+                // Cryon: layered ice ridges with blue-ice tips.
+                level.setBlock(base, Blocks.PACKED_ICE.defaultBlockState(), 3);
+                level.setBlock(base.above(), Blocks.BLUE_ICE.defaultBlockState(), 3);
+                level.setBlock(base.east(), Blocks.ICE.defaultBlockState(), 3);
+                level.setBlock(base.west(), Blocks.PACKED_ICE.defaultBlockState(), 3);
+                if (i % 2 == 0) level.setBlock(base.above(2), Blocks.BLUE_ICE.defaultBlockState(), 3);
+            } else {
+                // Ferrum: volcanic basalt deposits with exposed metal ore.
+                level.setBlock(base, Blocks.POLISHED_BASALT.defaultBlockState(), 3);
+                level.setBlock(base.above(), Blocks.TUFF.defaultBlockState(), 3);
+                level.setBlock(base.east(), Blocks.IRON_ORE.defaultBlockState(), 3);
+                level.setBlock(base.west(), Blocks.COPPER_ORE.defaultBlockState(), 3);
+                if (i == 1 || i == 3) level.setBlock(base.above(2), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+            }
+        }
+
+        // Small impact craters: a broken mineral rim and a darker centre on each world.
+        int[][] craters = {{8, -9}, {-8, 10}, {15, 1}};
+        for (int[] crater : craters) {
+            int dx = crater[0];
+            int dz = crater[1];
+            for (int ox = -2; ox <= 2; ox++) {
+                for (int oz = -2; oz <= 2; oz++) {
+                    int distanceSq = ox * ox + oz * oz;
+                    if (distanceSq < 3 || distanceSq > 6) continue;
+                    int px = dx + ox;
+                    int pz = dz + oz;
+                    int surfaceY = cy + (int) Math.floor(Math.sqrt(Math.max(0, radius * radius - px * px - pz * pz)));
+                    var rim = index == 1 ? Blocks.BLUE_ICE : index == 2 ? Blocks.BLACKSTONE : Blocks.TUFF;
+                    level.setBlock(new BlockPos(cx + px, surfaceY + 1, cz + pz), rim.defaultBlockState(), 3);
+                }
+            }
+        }
     }
 
     @SubscribeEvent
