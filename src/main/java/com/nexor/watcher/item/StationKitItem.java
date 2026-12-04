@@ -69,6 +69,11 @@ public class StationKitItem extends Item {
             }
         }
 
+        // Pressure-sealed roof: the habitat must count as a safe oxygen zone.
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++)
+            serverLevel.setBlock(center.offset(dx, 5, dz),
+                (dx == 0 && dz == 0) ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.IRON_BLOCK.defaultBlockState(), 3);
+
         // Reinforced observation window and interior equipment.
         serverLevel.setBlock(center.offset(0, 2, -2), Blocks.GLASS.defaultBlockState(), 3);
         serverLevel.setBlock(center.offset(0, 1, -1), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
