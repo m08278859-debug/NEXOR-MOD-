@@ -66,7 +66,8 @@ public final class SpaceProgramEvents {
             // Physically install the engine and four stabilizer blocks around the hull.
             int rocketX = spawn.getX() + 52;
             int rocketZ = spawn.getZ();
-            int rocketY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rocketX, rocketZ);
+            int rocketY = findLaunchPadY(level, rocketX, rocketZ);
+            if (rocketY < 0) { message(player, "СТАРТОВАЯ ПЛОЩАДКА НЕ НАЙДЕНА."); return; }
             level.setBlock(new BlockPos(rocketX, rocketY + 1, rocketZ),
                 ModBlocks.ROCKET_ENGINE_BLOCK.get().defaultBlockState(), 3);
             level.setBlock(new BlockPos(rocketX - 2, rocketY + 1, rocketZ),
@@ -89,8 +90,8 @@ public final class SpaceProgramEvents {
             if (player.getPersistentData().getInt("nexor_rocket_countdown") > 0 || player.getPersistentData().getInt("nexor_rocket_flight") > 0) { message(player, "ЗАПУСК УЖЕ ВЫПОЛНЯЕТСЯ."); return; }
             int rocketX = spawn.getX() + 52;
             int rocketZ = spawn.getZ();
-            int rocketY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rocketX, rocketZ);
-            if (!isAssembledRocket(level, rocketX, rocketY, rocketZ)) {
+            int rocketY = findLaunchPadY(level, rocketX, rocketZ);
+            if (rocketY < 0 || !isAssembledRocket(level, rocketX, rocketY, rocketZ)) {
                 message(player, "ПРЕДПОЛЁТНАЯ ПРОВЕРКА: КОРПУС, ДВИГАТЕЛЬ И 4 СТАБИЛИЗАТОРА ДОЛЖНЫ БЫТЬ УСТАНОВЛЕНЫ.");
                 return;
             }
@@ -114,7 +115,9 @@ public final class SpaceProgramEvents {
         BlockPos spawn = level.getSharedSpawnPos();
         int bx = spawn.getX() + 66;
         int bz = spawn.getZ() + 6;
-        int by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ()) + 2;
+        int launchBaseY = findLaunchPadY(level, spawn.getX() + 52, spawn.getZ());
+        if (launchBaseY < 0) return;
+        int by = launchBaseY + 2;
         if (!event.getPos().equals(new BlockPos(bx, by, bz))) return;
         event.setCanceled(true);
         if (player.getPersistentData().getInt(STAGE) < 3) {
@@ -253,6 +256,18 @@ public final class SpaceProgramEvents {
             if (advancement != null) player.getAdvancements().award(advancement, "earth_destroyed");
             player.displayClientMessage(Component.literal("§8§lРЕАЛЬНОСТЬ НЕРЕАЛЬНА"), false);
         }
+    }
+
+    private static int findLaunchPadY(ServerLevel level, int x, int z) {
+        // The rocket tip raises the heightmap by ten blocks; locate the actual pad floor
+        // instead of mistaking the top of the rocket for its launch-base Y coordinate.
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        for (int offset = 0; offset <= 24; offset++) {
+            int candidateY = top - offset;
+            if (level.getBlockState(new BlockPos(x, candidateY, z)).is(Blocks.POLISHED_BLACKSTONE))
+                return candidateY;
+        }
+        return -1;
     }
 
     private static boolean isAssembledRocket(ServerLevel level, int x, int y, int z) {
