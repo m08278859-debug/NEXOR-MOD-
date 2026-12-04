@@ -28,9 +28,9 @@ public final class ModBlocks {
     // Full-cube collision keeps the installed flight hardware physically solid in the world;
     // the block models provide the visible stepped 3D nozzle and aerodynamic fins.
     public static final RegistryObject<Block> ROCKET_ENGINE_BLOCK = BLOCKS.register("rocket_engine_block",
-        () -> new Block(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).requiresCorrectToolForDrops()));
+        () -> new RocketEngineBlock(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).noOcclusion().requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> ROCKET_FIN_BLOCK = BLOCKS.register("rocket_fin_block",
-        () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).requiresCorrectToolForDrops()));
+        () -> new RocketFinBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> LOCATION_COMPUTER = BLOCKS.register("location_computer",
         () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
 
