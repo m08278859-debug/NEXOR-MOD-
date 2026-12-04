@@ -5,6 +5,8 @@ import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
+import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -153,13 +155,31 @@ public final class SpaceProgramEvents {
         if (scene == 20 || scene == 40 || scene == 60)
             message(player, scene == 20 ? "СИСТЕМА: НАВЕДЕНИЕ..." : scene == 40 ? "ЦЕЛЬ ЗАХВАЧЕНА." : "ОРБИТАЛЬНЫЙ ЛАЗЕР: ОГОНЬ.");
         if (scene >= 60 && scene <= 145 && scene % 2 == 0) {
-            for (int i = 0; i <= 48; i++) {
-                double f = i / 48.0D;
-                level.sendParticles(ParticleTypes.END_ROD,
-                    sx + (tx - sx) * f, sy + (ty - sy) * f, sz + (tz - sz) * f,
-                    1, 0.02D, 0.02D, 0.02D, 0.0D);
+            // Dense red beam with a hot inner core and a softer crimson halo.
+            DustParticleOptions laserCore = new DustParticleOptions(new Vector3f(1.0F, 0.025F, 0.015F), 2.4F);
+            DustParticleOptions laserGlow = new DustParticleOptions(new Vector3f(0.72F, 0.0F, 0.01F), 1.55F);
+            for (int i = 0; i <= 72; i++) {
+                double f = i / 72.0D;
+                double px = sx + (tx - sx) * f;
+                double py = sy + (ty - sy) * f;
+                double pz = sz + (tz - sz) * f;
+                level.sendParticles(laserGlow, px, py, pz, 2, 0.035D, 0.035D, 0.035D, 0.0D);
+                level.sendParticles(laserCore, px, py, pz, 1, 0.012D, 0.012D, 0.012D, 0.0D);
+                if (i % 3 == 0) level.sendParticles(ParticleTypes.END_ROD, px, py, pz, 1, 0.025D, 0.025D, 0.025D, 0.0D);
             }
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tx, ty, tz, 12, 1.5D, 1.5D, 1.5D, 0.08D);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tx, ty, tz, 28, 1.8D, 1.8D, 1.8D, 0.12D);
+            level.sendParticles(ParticleTypes.FLAME, tx, ty, tz, 18, 1.1D, 1.1D, 1.1D, 0.06D);
+        }
+        // The impact blooms into a visible expanding cloud before the display planet is removed.
+        if (scene >= 146 && scene <= 166 && scene % 2 == 0) {
+            int cx = spawn.getX() - 12, cy = y + 25, cz = spawn.getZ() + 6;
+            double radius = 1.0D + (scene - 146) * 0.34D;
+            level.sendParticles(ParticleTypes.CLOUD, cx, cy, cz, 24,
+                radius, radius * 0.7D, radius, 0.035D);
+            level.sendParticles(ParticleTypes.SMOKE, cx, cy, cz, 12,
+                radius * 0.65D, radius * 0.55D, radius * 0.65D, 0.018D);
+            level.sendParticles(ParticleTypes.FLAME, cx, cy, cz, 8,
+                radius * 0.45D, radius * 0.4D, radius * 0.45D, 0.025D);
         }
         // Remove the display Earth in small horizontal slices instead of thousands of
         // block updates in one server tick. This keeps the cinematic from freezing the world.
