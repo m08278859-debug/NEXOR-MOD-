@@ -76,7 +76,7 @@ public final class OrbitalSurveyScannerItem extends Item {
         int newMask = oldMask;
         if (iron > 0) newMask |= 1;
         if (copper > 0) newMask |= 2;
-        if (amethyst > 0 || meteorite > 0) newMask |= 4;
+        if (amethyst > 0) newMask |= 4;
         int newlyFound = newMask & ~oldMask;
         if ((newlyFound & 1) != 0) grantSurveyLog(serverPlayer, "Железный метеорит");
         if ((newlyFound & 2) != 0) grantSurveyLog(serverPlayer, "Медный метеорит");
