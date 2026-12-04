@@ -77,12 +77,14 @@ public final class OrbitalSurveyScannerItem extends Item {
         if (iron > 0) newMask |= 1;
         if (copper > 0) newMask |= 2;
         if (amethyst > 0) newMask |= 4;
+        if (ice > 0) newMask |= 8;
         int newlyFound = newMask & ~oldMask;
         if ((newlyFound & 1) != 0) grantSurveyLog(serverPlayer, "Железный метеорит");
         if ((newlyFound & 2) != 0) grantSurveyLog(serverPlayer, "Медный метеорит");
         if ((newlyFound & 4) != 0) grantSurveyLog(serverPlayer, "Кристаллический астероид");
+        if ((newlyFound & 8) != 0) grantSurveyLog(serverPlayer, "Полярный ледяной астероид");
         serverPlayer.getPersistentData().putInt("nexor_orbital_discovery_mask", newMask);
-        if (newMask == 7 && oldMask != 7) {
+        if (newMask == 15 && oldMask != 15) {
             var advancement = serverPlayer.getServer().getAdvancements().getAdvancement(
                     new ResourceLocation("nexorwatcher", "complete_orbital_survey"));
             if (advancement != null) serverPlayer.getAdvancements().award(advancement, "survey_complete");
@@ -98,7 +100,7 @@ public final class OrbitalSurveyScannerItem extends Item {
         serverPlayer.displayClientMessage(Component.literal("§fЛёд: §b" + ice
                 + " §8| §fЖидкости: §3" + water + " §8| §fТех. конструкции: §a" + machinery), false);
         serverPlayer.displayClientMessage(Component.literal("§bНовые типы объектов: §f" + Integer.bitCount(newlyFound)
-                + " §8| §fВсего открыто: §a" + Integer.bitCount(newMask) + "/3"), false);
+                + " §8| §fВсего открыто: §a" + Integer.bitCount(newMask) + "/4"), false);
         serverPlayer.displayClientMessage(Component.literal("§7Зона анализа: 15 × 7 × 15 блоков. Следующее сканирование через 20 секунд."), false);
         return InteractionResultHolder.consume(stack);
     }
