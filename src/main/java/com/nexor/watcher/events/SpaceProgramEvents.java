@@ -338,6 +338,33 @@ public final class SpaceProgramEvents {
         level.setBlock(center.offset(0, 6, 0), Blocks.END_ROD.defaultBlockState(), 3);
         level.setBlock(center.offset(-3, 2, 0), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         level.setBlock(center.offset(3, 2, 0), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+
+        // Three compact meteorite outcrops make the first orbital survey a real activity.
+        // They sit on the habitat deck, within the scanner's initial sample radius.
+        buildAsteroidOutcrop(level, center, -6, -6, 0);
+        buildAsteroidOutcrop(level, center, 6, -6, 1);
+        buildAsteroidOutcrop(level, center, 0, 6, 2);
+    }
+
+    private static void buildAsteroidOutcrop(ServerLevel level, BlockPos center, int x, int z, int type) {
+        level.setBlock(center.offset(x, 1, z), Blocks.BASALT.defaultBlockState(), 3);
+        level.setBlock(center.offset(x + 1, 1, z), Blocks.TUFF.defaultBlockState(), 3);
+        level.setBlock(center.offset(x - 1, 1, z), Blocks.TUFF.defaultBlockState(), 3);
+        level.setBlock(center.offset(x, 1, z + 1), Blocks.CALCITE.defaultBlockState(), 3);
+        level.setBlock(center.offset(x, 1, z - 1), Blocks.END_STONE.defaultBlockState(), 3);
+        if (type == 0) {
+            level.setBlock(center.offset(x, 2, z), Blocks.COPPER_ORE.defaultBlockState(), 3);
+            level.setBlock(center.offset(x + 1, 2, z), Blocks.RAW_COPPER_BLOCK.defaultBlockState(), 3);
+            level.setBlock(center.offset(x - 1, 2, z), Blocks.COPPER_ORE.defaultBlockState(), 3);
+        } else if (type == 1) {
+            level.setBlock(center.offset(x, 2, z), Blocks.IRON_ORE.defaultBlockState(), 3);
+            level.setBlock(center.offset(x + 1, 2, z), Blocks.RAW_IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(center.offset(x - 1, 2, z), Blocks.IRON_ORE.defaultBlockState(), 3);
+        } else {
+            level.setBlock(center.offset(x, 2, z), Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
+            level.setBlock(center.offset(x + 1, 2, z), Blocks.CALCITE.defaultBlockState(), 3);
+            level.setBlock(center.offset(x - 1, 2, z), Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
+        }
     }
 
     private static void tickEndingDialogue(ServerPlayer player) {
