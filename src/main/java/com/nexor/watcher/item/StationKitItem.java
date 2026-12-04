@@ -38,6 +38,11 @@ public class StationKitItem extends Item {
             serverPlayer.sendSystemMessage(Component.literal("§cКОМПЛЕКТ ДОСТУПЕН ТОЛЬКО ПОСЛЕ ВЫХОДА НА ОРБИТУ."));
             return InteractionResultHolder.fail(kit);
         }
+        if (serverPlayer.getPersistentData().getBoolean("nexor_kit_station_built")) {
+            serverPlayer.sendSystemMessage(Component.literal("§eОРБИТАЛЬНЫЙ АВАНПОСТ УЖЕ РАЗВЁРНУТ. Используй его терминал возврата."));
+            return InteractionResultHolder.fail(kit);
+        }
+
         if (!level.canSeeSky(player.blockPosition())) {
             serverPlayer.sendSystemMessage(Component.literal("§cВыйди на открытую площадку станции, чтобы развернуть модуль."));
             return InteractionResultHolder.fail(kit);
