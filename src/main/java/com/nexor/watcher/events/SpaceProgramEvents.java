@@ -126,7 +126,10 @@ public final class SpaceProgramEvents {
         int launchBaseY = findLaunchPadY(level, spawn.getX() + 52, spawn.getZ());
         if (launchBaseY < 0) return;
         int by = launchBaseY + 2;
-        if (!event.getPos().equals(new BlockPos(bx, by, bz))) return;
+        BlockPos originalControl = new BlockPos(bx, by, bz);
+        BlockPos orbitalCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
+        BlockPos orbitalControl = orbitalCenter.offset(1, 1, 1);
+        if (!event.getPos().equals(originalControl) && !event.getPos().equals(orbitalControl)) return;
         event.setCanceled(true);
         if (player.getPersistentData().getInt(STAGE) < 3) {
             message(player, "ОРБИТАЛЬНЫЙ ЛАЗЕР ЗАБЛОКИРОВАН. СНАЧАЛА ЗАПУСТИ РАКЕТУ.");
@@ -201,8 +204,10 @@ public final class SpaceProgramEvents {
         ServerLevel level = player.serverLevel();
         BlockPos spawn = level.getSharedSpawnPos();
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ());
-        double sx = spawn.getX() + 66.0D, sy = y + 4.0D, sz = spawn.getZ() + 6.0D;
-        double tx = spawn.getX() - 12.0D, ty = y + 25.0D, tz = spawn.getZ() + 6.0D;
+        int launchBaseY = findLaunchPadY(level, spawn.getX() + 52, spawn.getZ());
+        if (launchBaseY < 0) launchBaseY = y - 10;
+        double sx = spawn.getX() + 120.5D, sy = 226.0D, sz = spawn.getZ() + 120.5D;
+        double tx = spawn.getX() - 12.0D, ty = launchBaseY + 25.0D, tz = spawn.getZ() + 6.0D;
         if (scene == 20 || scene == 40 || scene == 60)
             message(player, scene == 20 ? "СИСТЕМА: НАВЕДЕНИЕ..." : scene == 40 ? "ЦЕЛЬ ЗАХВАЧЕНА." : "ОРБИТАЛЬНЫЙ ЛАЗЕР: ОГОНЬ.");
         if (scene >= 60 && scene <= 145 && scene % 2 == 0) {
@@ -320,6 +325,9 @@ public final class SpaceProgramEvents {
         level.setBlock(center.offset(1, 1, -1), Blocks.BARREL.defaultBlockState(), 3);
         level.setBlock(center.offset(-1, 1, -1), Blocks.LANTERN.defaultBlockState(), 3);
         level.setBlock(center.offset(2, 1, 1), Blocks.LECTERN.defaultBlockState(), 3);
+        level.setBlock(center.offset(1, 1, 1), Blocks.STONE_BUTTON.defaultBlockState()
+            .setValue(ButtonBlock.FACE, AttachFace.FLOOR)
+            .setValue(ButtonBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
         // Four blue solar wings are visible from the arrival windows.
         for (int side : new int[]{-1, 1}) for (int dz = -2; dz <= 2; dz++)
             for (int dx = 9; dx <= 13; dx++) {
