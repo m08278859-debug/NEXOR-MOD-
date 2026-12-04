@@ -73,7 +73,7 @@ public final class WatcherCycleEvents {
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 18, 0, false, false, false));
         player.displayClientMessage(Component.literal("§5§l...ТЕБЕ ПОКАЗАЛОСЬ."), true);
-        level.playSound(player, player.blockPosition(), SoundEvents.AMBIENT_CAVE,
+        level.playSound(player, player.blockPosition(), SoundEvents.AMBIENT_CAVE.value(),
             SoundSource.AMBIENT, 1.5F, 0.62F);
         level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D,
             player.getZ(), 48, 0.8D, 0.9D, 0.8D, 0.12D);
