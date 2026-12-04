@@ -29,8 +29,13 @@ public class StationKitItem extends Item {
             return InteractionResultHolder.fail(kit);
         }
 
+        if (serverPlayer.getY() < 180.0D
+                || serverPlayer.getPersistentData().getInt("nexor_space_program_stage") < 3) {
+            serverPlayer.sendSystemMessage(Component.literal("§cКОМПЛЕКТ ДОСТУПЕН ТОЛЬКО ПОСЛЕ ВЫХОДА НА ОРБИТУ."));
+            return InteractionResultHolder.fail(kit);
+        }
         if (!level.canSeeSky(player.blockPosition())) {
-            serverPlayer.sendSystemMessage(Component.literal("§cДля сборки станции нужна открытая стартовая площадка."));
+            serverPlayer.sendSystemMessage(Component.literal("§cВыйди на открытую площадку станции, чтобы развернуть модуль."));
             return InteractionResultHolder.fail(kit);
         }
 
@@ -41,13 +46,15 @@ public class StationKitItem extends Item {
             return InteractionResultHolder.fail(kit);
         }
 
-        int y = Math.max(player.getBlockY() + 28, 190);
-        if (y + 12 >= level.getMaxBuildHeight()) {
-            serverPlayer.sendSystemMessage(Component.literal("§cНедостаточно высоты для орбитальной станции."));
+        int y = player.getBlockY() - 1;
+        if (y < level.getMinBuildHeight() || y + 12 >= level.getMaxBuildHeight()) {
+            serverPlayer.sendSystemMessage(Component.literal("§cНедостаточно высоты для орбитального модуля."));
             return InteractionResultHolder.fail(kit);
         }
 
-        BlockPos center = new BlockPos(player.getBlockX(), y, player.getBlockZ());
+        // Build a separate outpost nearby at the same orbital altitude and load its chunk.
+        BlockPos center = new BlockPos(player.getBlockX() + 32, y, player.getBlockZ() + 32);
+        serverLevel.getChunkAt(center);
 
         // Main pressure-deck footprint.
         for (int dx = -6; dx <= 6; dx++) {
@@ -80,6 +87,7 @@ public class StationKitItem extends Item {
         serverLevel.setBlock(center.offset(0, 1, -1), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
         serverLevel.setBlock(center.offset(1, 1, -1), Blocks.BARREL.defaultBlockState(), 3);
         serverLevel.setBlock(center.offset(-1, 1, -1), Blocks.LANTERN.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(2, 1, 1), Blocks.LECTERN.defaultBlockState(), 3);
 
         // Four deployable solar wings with reinforced outer rails.
         for (int side : new int[]{-1, 1}) {
@@ -116,8 +124,14 @@ public class StationKitItem extends Item {
             consume(serverPlayer, ModItems.SOLAR_PANEL.get(), REQUIRED_SOLAR);
             consume(serverPlayer, ModItems.STATION_HULL.get(), REQUIRED_HULL);
         }
-        serverPlayer.sendSystemMessage(Component.literal("§b§lNEXOR ORBITAL STATION"));
-        serverPlayer.sendSystemMessage(Component.literal("§fСтанция собрана на высоте " + y + ". Ядро и четыре солнечных крыла установлены."));
+        serverPlayer.getPersistentData().putBoolean("nexor_kit_station_built", true);
+        serverPlayer.getPersistentData().putInt("nexor_kit_station_x", center.getX());
+        serverPlayer.getPersistentData().putInt("nexor_kit_station_y", center.getY());
+        serverPlayer.getPersistentData().putInt("nexor_kit_station_z", center.getZ());
+        serverPlayer.teleportTo(serverLevel, center.getX() + 0.5D, center.getY() + 1.1D, center.getZ() + 0.5D,
+                serverPlayer.getYRot(), serverPlayer.getXRot());
+        serverPlayer.sendSystemMessage(Component.literal("§b§lNEXOR ORBITAL OUTPOST"));
+        serverPlayer.sendSystemMessage(Component.literal("§fВторой модуль собран на высоте " + y + ". Терминал на кафедре вернёт тебя на космодром."));
         if (!serverPlayer.getAbilities().instabuild) kit.shrink(1);
         return InteractionResultHolder.consume(kit);
     }
