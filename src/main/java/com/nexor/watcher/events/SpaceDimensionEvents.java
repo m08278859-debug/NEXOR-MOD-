@@ -55,6 +55,7 @@ public final class SpaceDimensionEvents {
         }
         level.setBlock(new BlockPos(cx, cy, cz), Blocks.BEDROCK.defaultBlockState(), 3);
         addPlanetSurfaceDetails(level, index, cx, cy, cz, radius);
+        addMountainRanges(level, index, cx, cy, cz, radius);
         // Landing pad and a small habitat marker on each world.
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
@@ -78,6 +79,47 @@ public final class SpaceDimensionEvents {
         level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx - 5, sy, sz), com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx + 5, sy, sz), com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
+    }
+
+    private static void addMountainRanges(ServerLevel level, int index, int cx, int cy, int cz, int radius) {
+        // Three jagged mountain formations per planet, fitted to the upper spherical surface.
+        // Their footprints stay away from the central landing pad.
+        int[][] peaks = {{-13, -3, 8}, {13, 4, 10}, {1, 15, 7}};
+        for (int[] peak : peaks) {
+            int px = peak[0];
+            int pz = peak[1];
+            int height = peak[2] + index * 2;
+            int baseY = cy + (int) Math.floor(Math.sqrt(Math.max(0,
+                radius * radius - px * px - pz * pz)));
+            for (int layer = 0; layer < height; layer++) {
+                int spread = Math.max(1, 5 - layer / 2);
+                for (int dx = -spread; dx <= spread; dx++) {
+                    for (int dz = -spread; dz <= spread; dz++) {
+                        double roughness = ((Math.abs(dx * 3 + dz * 5 + index * 7) % 4) * 0.18D);
+                        if (dx * dx + dz * dz > (spread + roughness) * (spread + roughness)) continue;
+                        int sx = px + dx;
+                        int sz = pz + dz;
+                        int surfaceY = cy + (int) Math.floor(Math.sqrt(Math.max(0,
+                            radius * radius - sx * sx - sz * sz)));
+                        BlockPos pos = new BlockPos(cx + sx, surfaceY + 1 + layer, cz + sz);
+                        var material = index == 0
+                            ? (layer > height - 3 ? Blocks.MOSS_BLOCK : Blocks.MOSSY_COBBLESTONE)
+                            : index == 1
+                                ? (layer > height - 3 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE)
+                                : (layer > height - 3 ? Blocks.BLACKSTONE : Blocks.BASALT);
+                        level.setBlock(pos, material.defaultBlockState(), 3);
+                    }
+                }
+            }
+            // Distinct summit marker makes each ridge recognizable from a distance.
+            int summitX = cx + px;
+            int summitZ = cz + pz;
+            int summitY = cy + (int) Math.floor(Math.sqrt(Math.max(0,
+                radius * radius - px * px - pz * pz))) + height;
+            if (index == 0) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 3);
+            else if (index == 1) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.BLUE_ICE.defaultBlockState(), 3);
+            else level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+        }
     }
 
     private static void addPlanetSurfaceDetails(ServerLevel level, int index, int cx, int cy, int cz, int radius) {
