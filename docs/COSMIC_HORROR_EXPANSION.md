@@ -41,3 +41,22 @@ When the player completes the orbital Earth-destruction sequence:
 
 ## Release gate
 Do not call the expansion complete until the Java code, registries, models, textures, sounds, loot, recipes, advancement trigger, and world generation are implemented; the JAR builds in CI; and the mod is tested in an actual Forge 1.20.1 client and dedicated/integrated server.
+
+## Tone separation — important production rule
+- The cosmic chapter is exploration/adventure science fiction, not the main horror chapter. Space should feel vast, quiet, beautiful, and occasionally dangerous because of environmental systems (oxygen, navigation, power), but it must not constantly attack or frighten the player.
+- Do not add routine jumpscares, stalking monsters, oppressive horror fog, or constant threat music to the ordinary space-exploration section.
+- The horror identity belongs to the mod as a whole and should become strongest in the Earth laboratory, containment areas, abandoned corridors, ventilation routes, and the parallel-reality horror chapter.
+- Horror must be built from readable original creature silhouettes, detailed custom textures, convincing movement/animation, sound design, lighting, pacing, and story clues—not from random loud flashes alone.
+- Space visuals should use clean functional sci-fi materials, readable control panels, realistic-looking equipment textures, and restrained cinematic lighting. The orbital station should be a safe staging point.
+
+## Cosmic chapter completion checklist (not yet complete)
+- [ ] Replace the current inventory-only rocket parts check and block-stack lift with a real assembled rocket structure: hull pieces placed in a defined layout, engine mounted at the base, stabilizers attached at the lower sides, fuel loaded into a tank, and a launch console that validates every component in-world.
+- [ ] Make the rocket visually identifiable as one coherent craft with a custom model/texture set; do not pass off a moving stack of vanilla blocks as the final rocket.
+- [ ] Add a multi-step preflight sequence with clear system readouts, fuel/engine/stabilizer checks, countdown, exhaust effects, and a controlled transition to the orbital destination.
+- [ ] Complete orbital exploration: station interior/exterior, solar power interaction, oxygen-safe areas, equipment storage, and a clear return/exit route.
+- [ ] Verify oxygen behavior in exposed space versus sealed station interiors; show a readable oxygen status and avoid damaging players in protected interiors.
+- [ ] Add space-specific ambient audio and visual polish without turning routine space travel into a horror sequence.
+- [ ] Check all cosmic item models, block textures, recipes, loot placement, translations, and creative inventory entries; no missing texture placeholders.
+- [ ] Run the Forge 1.20.1 build and server smoke test, then test the actual client gameplay before calling the chapter finished.
+
+The checklist is a work queue, not a statement that these features are already present.
