@@ -1,6 +1,5 @@
 package com.nexor.watcher.entity;
 
-import com.nexor.watcher.item.SpaceNavigatorItem;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
