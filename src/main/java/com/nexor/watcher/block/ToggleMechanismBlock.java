@@ -37,7 +37,7 @@ public class ToggleMechanismBlock extends Block {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         boolean next = !state.getValue(POWERED);
         level.setBlock(pos, state.setValue(POWERED, next), 3);
-        level.playSound(null, pos, alarm ? SoundEvents.NOTE_BLOCK_BELL : SoundEvents.LEVER_CLICK,
+        level.playSound(null, pos, (alarm ? SoundEvents.NOTE_BLOCK_BELL : SoundEvents.LEVER_CLICK).get(),
                 SoundSource.BLOCKS, 0.8F, next ? 1.15F : 0.8F);
         return InteractionResult.CONSUME;
     }
