@@ -2,7 +2,6 @@ package com.nexor.watcher.item;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.events.SpaceDimensionEvents;
-import com.nexor.watcher.item.OxygenCanisterItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
