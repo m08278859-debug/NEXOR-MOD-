@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import com.nexor.watcher.item.SpaceNavigatorItem;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,8 +34,9 @@ public final class OrbitalSurveyScannerItem extends Item {
         if (level.isClientSide) return InteractionResultHolder.success(stack);
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResultHolder.pass(stack);
 
-        if (serverPlayer.getY() < 180.0D) {
-            serverPlayer.displayClientMessage(Component.literal("§cОРБИТАЛЬНЫЙ СКАНЕР РАБОТАЕТ ТОЛЬКО НА ВЫСОТЕ ОРБИТАЛЬНОЙ СТАНЦИИ."), true);
+        boolean inDeepSpace = serverPlayer.serverLevel().dimension().equals(SpaceNavigatorItem.SPACE_DIMENSION);
+        if (serverPlayer.getY() < 180.0D && !inDeepSpace) {
+            serverPlayer.displayClientMessage(Component.literal("§cСКАНЕР РАБОТАЕТ ТОЛЬКО НА ОРБИТАЛЬНОЙ СТАНЦИИ ИЛИ НА ПЛАНЕТАХ ГЛУБОКОГО КОСМОСА."), true);
             return InteractionResultHolder.consume(stack);
         }
 
