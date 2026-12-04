@@ -5,6 +5,7 @@ import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -14,8 +15,30 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class ClientModEvents {
+ private static int jumpscareTicks;
  private ClientModEvents(){}
+ public static void triggerJumpscare(int durationTicks){
+  jumpscareTicks=Math.max(jumpscareTicks,Math.min(80,durationTicks));
+  var mc=Minecraft.getInstance();
+  if(mc.player!=null) mc.player.playSound(SoundEvents.ELDER_GUARDIAN_CURSE,1.7F,0.72F);
+ }
  @SubscribeEvent public static void registerOverlays(RegisterGuiOverlaysEvent event){
+  event.registerAboveAll("nexor_face_jumpscare",(gui,graphics,partialTick,width,height)->{
+   if(jumpscareTicks<=0)return;
+   jumpscareTicks--;
+   long tick=Minecraft.getInstance().level==null?0L:Minecraft.getInstance().level.getGameTime();
+   int flash=(tick%2L==0L)?0xD0100000:0xB0000000;
+   graphics.fill(0,0,width,height,flash);
+   int faceSize=Math.min(Math.min(width,height)*3/4,300);
+   int x=(width-faceSize)/2;
+   int y=(height-faceSize)/2;
+   ResourceLocation face=new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher_super.png");
+   // Crop the model's head-front UV from the 64x64 entity skin and enlarge it.
+   graphics.blit(face,x,y,0,8.0F,8.0F,9,9,64,64);
+   graphics.fill(0,0,width,Math.max(5,height/36),0xA0A00000);
+   graphics.fill(0,height-Math.max(5,height/36),width,height,0xA0A00000);
+   if(jumpscareTicks<8)graphics.fill(0,0,width,height,0x60FFFFFF);
+  });
   event.registerAboveAll("nexor_lives",(gui,graphics,partialTick,width,height)->{
    var player=Minecraft.getInstance().player;if(player==null)return;
    int lives=player.getPersistentData().contains("nexor_watcher_lives")?player.getPersistentData().getInt("nexor_watcher_lives"):3;
