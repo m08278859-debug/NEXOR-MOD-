@@ -171,8 +171,8 @@ public final class WatcherCycleEvents {
             return;
         }
         if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
-            ServerLevel level = (ServerLevel) watcher.level();
-            long now = level.getGameTime();
+            ServerLevel serverLevel = (ServerLevel) watcher.level();
+            long now = serverLevel.getGameTime();
             long nextTeleport = watcher.getPersistentData().getLong("nexor_next_teleport");
             if (nextTeleport == 0L) watcher.getPersistentData().putLong("nexor_next_teleport", now + 240L);
             else if (now >= nextTeleport && watcher.getTarget() instanceof Player target
@@ -180,19 +180,19 @@ public final class WatcherCycleEvents {
                     && watcher.distanceToSqr(target) <= 2304.0D) {
                 boolean moved = false;
                 for (int attempt = 0; attempt < 12 && !moved; attempt++) {
-                    double angle = level.random.nextDouble() * Math.PI * 2.0D;
+                    double angle = serverLevel.random.nextDouble() * Math.PI * 2.0D;
                     double distance = 8.0D + level.random.nextDouble() * 7.0D;
                     int tx = net.minecraft.util.Mth.floor(target.getX() + Math.cos(angle) * distance);
                     int tz = net.minecraft.util.Mth.floor(target.getZ() + Math.sin(angle) * distance);
-                    int ty = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
+                    int ty = serverLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
                     net.minecraft.core.BlockPos feet = new net.minecraft.core.BlockPos(tx, ty, tz);
                     net.minecraft.core.BlockPos head = feet.above(), floor = feet.below();
-                    if (!level.getBlockState(floor).isSolidRender(level, floor)
+                    if (!serverLevel.getBlockState(floor).isSolidRender(level, floor)
                             || !level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
                             || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) continue;
                     net.minecraft.world.phys.AABB destination = watcher.getBoundingBox().move(
                         tx + 0.5D - watcher.getX(), ty - watcher.getY(), tz + 0.5D - watcher.getZ());
-                    if (!level.noCollision(watcher, destination)) continue;
+                    if (!serverLevel.noCollision(watcher, destination)) continue;
                     watcher.teleportTo(tx + 0.5D, ty, tz + 0.5D);
                     watcher.setTarget(target);
                     moved = true;
