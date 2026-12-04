@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "nexorwatcher:white_eye"
+    },
+    "title": {
+      "translate": "advancements.nexorwatcher.destroy_parallel_earth.title"
+    },
+    "description": {
+      "translate": "advancements.nexorwatcher.destroy_parallel_earth.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "earth_destroyed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
