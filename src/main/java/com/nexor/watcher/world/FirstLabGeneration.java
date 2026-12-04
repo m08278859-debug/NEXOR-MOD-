@@ -272,9 +272,9 @@ public final class FirstLabGeneration {
                     boolean edge = Math.abs(dx) == 9 || Math.abs(dz) == 7;
                     BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
                     if (dy == 0) {
-                        place(level, pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+                        place(level, pos, ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
                     } else if (dy == 7) {
-                        place(level, pos, Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+                        place(level, pos, ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
                     } else if (edge) {
                         if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
                             place(level, pos, Blocks.TINTED_GLASS.defaultBlockState(), 3);
@@ -290,7 +290,7 @@ public final class FirstLabGeneration {
                                     .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
                                         net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
                             } else {
-                                place(level, pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                                place(level, pos, ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
                             }
                         } else {
                             place(level, pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
@@ -312,7 +312,7 @@ public final class FirstLabGeneration {
         }
 
         // Manual floor button releases the reinforced entrance door.
-        place(level, new BlockPos(x - 10, y, z), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+        place(level, new BlockPos(x - 10, y, z), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
         place(level, new BlockPos(x - 10, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
             .setValue(net.minecraft.world.level.block.ButtonBlock.FACE,
                 net.minecraft.world.level.block.state.properties.AttachFace.FLOOR), 3);
