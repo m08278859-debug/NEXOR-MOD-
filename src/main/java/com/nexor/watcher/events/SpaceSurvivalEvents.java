@@ -4,6 +4,7 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.OxygenCanisterItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -28,6 +29,16 @@ public final class SpaceSurvivalEvents {
             player.getPersistentData().putInt(DAMAGE_TICK_KEY, 0);
             player.getPersistentData().putBoolean(WARNING_KEY, false);
             return;
+        }
+
+        // Reduced gravity outside the habitat: jumps carry a little farther and falls
+        // reach a lower terminal speed, giving the orbital deck a distinct movement feel.
+        if (!player.onGround() && !player.isInWaterOrBubble()) {
+            Vec3 motion = player.getDeltaMovement();
+            double vertical = motion.y;
+            if (vertical < 0.0D) vertical = Math.max(vertical * 0.92D, -0.42D);
+            else if (vertical > 0.0D) vertical *= 0.985D;
+            player.setDeltaMovement(motion.x, vertical, motion.z);
         }
 
         int oxygen = player.getPersistentData().getInt(OxygenCanisterItem.OXYGEN_KEY);
