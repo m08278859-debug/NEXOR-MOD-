@@ -31,6 +31,8 @@ public final class ModBlocks {
         () -> new RocketEngineBlock(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).noOcclusion().requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> ROCKET_FIN_BLOCK = BLOCKS.register("rocket_fin_block",
         () -> new RocketFinBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> SOLAR_PANEL_SURFACE = BLOCKS.register("solar_panel_surface",
+        () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).noOcclusion().lightLevel(s -> 2)));
     public static final RegistryObject<Block> LOCATION_COMPUTER = BLOCKS.register("location_computer",
         () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
 
@@ -48,6 +50,8 @@ public final class ModBlocks {
         () -> new BlockItem(ROCKET_ENGINE_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> ROCKET_FIN_BLOCK_ITEM = BLOCK_ITEMS.register("rocket_fin_block",
         () -> new BlockItem(ROCKET_FIN_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SOLAR_PANEL_SURFACE_ITEM = BLOCK_ITEMS.register("solar_panel_surface",
+        () -> new BlockItem(SOLAR_PANEL_SURFACE.get(), new Item.Properties()));
     public static final RegistryObject<Item> LOCATION_COMPUTER_ITEM = BLOCK_ITEMS.register("location_computer",
         () -> new BlockItem(LOCATION_COMPUTER.get(), new Item.Properties()));
 
