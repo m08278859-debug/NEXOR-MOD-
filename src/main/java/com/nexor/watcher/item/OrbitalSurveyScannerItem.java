@@ -8,7 +8,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import com.nexor.watcher.item.ModItems;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.BlockTags;
@@ -87,8 +86,12 @@ public final class OrbitalSurveyScannerItem extends Item {
         serverPlayer.displayClientMessage(Component.literal("§b§lNEXOR — ГЕОЛОГИЧЕСКОЕ СКАНИРОВАНИЕ"), false);
         serverPlayer.displayClientMessage(Component.literal("§fЖелезо/железная руда: §e" + iron
                 + " §8| §fМедь/медная руда: §6" + copper), false);
+        serverPlayer.displayClientMessage(Component.literal("§fАметист: §d" + amethyst
+                + " §8| §fМетеоритная порода: §7" + meteorite), false);
         serverPlayer.displayClientMessage(Component.literal("§fЛёд: §b" + ice
                 + " §8| §fЖидкости: §3" + water + " §8| §fТех. конструкции: §a" + machinery), false);
+        serverPlayer.displayClientMessage(Component.literal("§bНовые типы объектов: §f" + Integer.bitCount(newlyFound)
+                + " §8| §fВсего открыто: §a" + Integer.bitCount(newMask) + "/3"), false);
         serverPlayer.displayClientMessage(Component.literal("§7Зона анализа: 15 × 7 × 15 блоков. Следующее сканирование через 20 секунд."), false);
         return InteractionResultHolder.consume(stack);
     }
