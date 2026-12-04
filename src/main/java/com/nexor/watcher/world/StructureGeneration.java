@@ -158,8 +158,60 @@ public final class StructureGeneration {
         if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
             chest.setItem(1, new ItemStack(Items.REDSTONE, 12));
+            // The launch key is deliberately placed only in the hidden underground lab.
+            chest.setItem(2, new ItemStack(ModItems.LAUNCH_KEY.get()));
             chest.setChanged();
         }
+
+        // Add a concealed surface hatch and a ladder shaft leading into the lab.
+        buildLaboratoryEntrance(level, x, y, z);
+        // Small environmental details make the room feel like an abandoned research site.
+        for (int i = -2; i <= 2; i++) {
+            level.setBlock(new BlockPos(x + i, y + 5, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x - 4, y + 1, z + 2), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 4, y + 1, z - 2), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 2, y + 1, z + 3), Blocks.IRON_BARS.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 2, y + 1, z + 3), Blocks.IRON_BARS.defaultBlockState(), 3);
+    }
+
+    private static void buildLaboratoryEntrance(ServerLevel level, int x, int y, int z) {
+        int surface = y + 24;
+        int sx = x - 7;
+        int sz = z + 4;
+
+        // Carve a narrow 1x1 access shaft from the hidden hatch down to the lab roof.
+        for (int yy = y + 1; yy < surface - 1; yy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos p = new BlockPos(sx + dx, yy, sz + dz);
+                    if (dx == 0 && dz == 0) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+                    } else {
+                        level.setBlock(p, Blocks.DEEPSLATE_BRICKS.defaultBlockState(), 3);
+                    }
+                }
+            }
+            BlockPos ladder = new BlockPos(sx - 1, yy, sz);
+            level.setBlock(ladder, Blocks.LADDER.defaultBlockState()
+                .setValue(LadderBlock.FACING, Direction.EAST), 3);
+        }
+
+        // A dark iron hatch marks the otherwise concealed entrance at ground level.
+        BlockPos hatch = new BlockPos(sx, surface - 1, sz);
+        level.setBlock(hatch, Blocks.IRON_TRAPDOOR.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, surface, sz), Blocks.AIR.defaultBlockState(), 3);
+
+        // A short, low corridor connects the shaft to the lab's western wall.
+        for (int xx = sx; xx <= x - 5; xx++) {
+            level.setBlock(new BlockPos(xx, y + 1, sz), Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(xx, y + 2, sz), Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(xx, y, sz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(x - 5, y + 1, sz), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 5, y + 2, sz), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 5, y + 3, sz), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x - 6, y + 1, sz + 1), Blocks.REDSTONE_TORCH.defaultBlockState(), 3);
     }
 
     private static void buildBuriedDungeon(ServerLevel level, int x, int y, int z) {

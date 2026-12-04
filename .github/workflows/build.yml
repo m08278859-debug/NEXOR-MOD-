@@ -2,6 +2,8 @@ name: Build NEXOR THE WATCHER
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,6 +26,7 @@ jobs:
       - name: Build Forge mod
         run: gradle build --no-daemon
       - name: Publish JAR as GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: watcher-build-${{ github.run_number }}

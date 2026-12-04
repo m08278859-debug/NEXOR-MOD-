@@ -27,5 +27,11 @@ public final class ModItems {
  public static final RegistryObject<Item> OXYGEN_CANISTER=ITEMS.register("oxygen_canister",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> STATION_HULL=ITEMS.register("station_hull",()->new Item(new Item.Properties().stacksTo(64)));
  public static final RegistryObject<Item> STATION_KIT=ITEMS.register("station_kit",()->new StationKitItem());
+ // New maintenance and power components.
+ public static final RegistryObject<Item> ACCESS_CARD=ITEMS.register("access_card",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> FUSE=ITEMS.register("fuse",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> CABLE_SPOOL=ITEMS.register("cable_spool",()->new Item(new Item.Properties().stacksTo(8)));
+ public static final RegistryObject<Item> REPAIR_KIT=ITEMS.register("repair_kit",()->new Item(new Item.Properties().stacksTo(4)));
+ public static final RegistryObject<Item> POWER_CELL=ITEMS.register("power_cell",()->new Item(new Item.Properties().stacksTo(8)));
  private ModItems(){}
 }
