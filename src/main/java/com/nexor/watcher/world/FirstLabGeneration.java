@@ -311,6 +311,12 @@ public final class FirstLabGeneration {
             place(level, new BlockPos(x + dx, y + 6, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
 
+        // Manual floor button releases the reinforced entrance door.
+        place(level, new BlockPos(x - 10, y, z), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+        place(level, new BlockPos(x - 10, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
+            .setValue(net.minecraft.world.level.block.ButtonBlock.FACE,
+                net.minecraft.world.level.block.state.properties.AttachFace.FLOOR), 3);
+
         // Console banks: lecterns act as readable terminals with incident reports.
         place(level, new BlockPos(x + 7, y + 1, z - 4), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
         placeTerminal(level, new BlockPos(x - 4, y + 1, z - 4),
