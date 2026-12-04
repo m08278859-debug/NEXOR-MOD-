@@ -22,6 +22,10 @@ public class SpaceCreatureModel extends HierarchicalModel<SpaceCreatureEntity> {
     private final ModelPart rightFin;
     private final ModelPart tail;
     private final ModelPart crystal;
+    private final ModelPart leftPlate;
+    private final ModelPart rightPlate;
+    private final ModelPart tailFin;
+    private final ModelPart dorsalSpines;
 
     public SpaceCreatureModel(ModelPart root) {
         this.root = root;
@@ -31,6 +35,10 @@ public class SpaceCreatureModel extends HierarchicalModel<SpaceCreatureEntity> {
         this.rightFin = root.getChild("right_fin");
         this.tail = root.getChild("tail");
         this.crystal = root.getChild("crystal");
+        this.leftPlate = root.getChild("left_plate");
+        this.rightPlate = root.getChild("right_plate");
+        this.tailFin = root.getChild("tail_fin");
+        this.dorsalSpines = root.getChild("dorsal_spines");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -56,6 +64,20 @@ public class SpaceCreatureModel extends HierarchicalModel<SpaceCreatureEntity> {
         root.addOrReplaceChild("crystal", CubeListBuilder.create()
             .texOffs(44, 20).addBox(-2.0F, -7.0F, -2.0F, 4.0F, 7.0F, 4.0F),
             PartPose.offset(0.0F, 7.0F, 0.0F));
+        root.addOrReplaceChild("left_plate", CubeListBuilder.create()
+            .texOffs(0, 42).addBox(-3.0F, -2.0F, -3.0F, 4.0F, 5.0F, 7.0F),
+            PartPose.offset(5.0F, 12.0F, 0.0F));
+        root.addOrReplaceChild("right_plate", CubeListBuilder.create()
+            .texOffs(0, 42).mirror().addBox(-1.0F, -2.0F, -3.0F, 4.0F, 5.0F, 7.0F),
+            PartPose.offset(-5.0F, 12.0F, 0.0F));
+        root.addOrReplaceChild("tail_fin", CubeListBuilder.create()
+            .texOffs(22, 42).addBox(-4.0F, 0.0F, 0.0F, 8.0F, 5.0F, 2.0F),
+            PartPose.offset(0.0F, 24.0F, 14.0F));
+        root.addOrReplaceChild("dorsal_spines", CubeListBuilder.create()
+            .texOffs(44, 34).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F)
+            .addBox(-6.0F, -2.0F, -1.0F, 2.0F, 3.0F, 2.0F)
+            .addBox(4.0F, -2.0F, -1.0F, 2.0F, 3.0F, 2.0F),
+            PartPose.offset(0.0F, 8.0F, 0.0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -72,6 +94,11 @@ public class SpaceCreatureModel extends HierarchicalModel<SpaceCreatureEntity> {
         rightFin.zRot = -leftFin.zRot;
         tail.xRot = 0.18F + Mth.sin(ageInTicks * 0.14F) * 0.22F;
         crystal.visible = entity.isCrystalVariant();
+        dorsalSpines.visible = entity.isCrystalVariant();
+        leftPlate.zRot = Mth.sin(ageInTicks * 0.15F + 0.4F) * 0.10F;
+        rightPlate.zRot = -leftPlate.zRot;
+        tailFin.yRot = Mth.sin(ageInTicks * 0.11F) * 0.24F;
+        tailFin.xRot = 0.12F + Mth.sin(ageInTicks * 0.16F) * 0.12F;
         leftFin.yRot = entity.isCrystalVariant() ? 0.12F : -0.08F;
         rightFin.yRot = entity.isCrystalVariant() ? -0.12F : 0.08F;
     }
