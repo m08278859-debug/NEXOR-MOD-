@@ -188,7 +188,7 @@ public final class SpaceProgramEvents {
             player.getPersistentData().putInt(SCENE_TIMER, 0);
             player.getPersistentData().putBoolean("nexor_earth_destroyed_story", true);
             player.getPersistentData().putInt("nexor_ending_dialogue_tick", 1);
-            var advancement = player.server.getAdvancements().getAdvancement(
+            var advancement = player.getServer().getAdvancements().getAdvancement(
                 new ResourceLocation(NexorWatcher.MODID, "destroy_parallel_earth"));
             if (advancement != null) player.getAdvancements().award(advancement, "earth_destroyed");
             player.displayClientMessage(Component.literal("§8§lРЕАЛЬНОСТЬ НЕРЕАЛЬНА"), false);
