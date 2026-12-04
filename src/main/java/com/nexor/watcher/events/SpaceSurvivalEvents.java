@@ -22,18 +22,27 @@ public final class SpaceSurvivalEvents {
         // High-altitude, open-sky areas are treated as the exposed near-space zone.
         // The station interior is deliberately exempt while it is below the threshold.
         boolean exposed = player.getY() >= 180.0D && player.level().canSeeSky(player.blockPosition());
-        if (!exposed) return;
+        if (!exposed) {
+            // Sealed habitats and underground areas are safe: stop suffocation cadence
+            // and allow the warning to be shown again if the player exits without oxygen.
+            player.getPersistentData().putInt(DAMAGE_TICK_KEY, 0);
+            player.getPersistentData().putBoolean(WARNING_KEY, false);
+            return;
+        }
 
         int oxygen = player.getPersistentData().getInt(OxygenCanisterItem.OXYGEN_KEY);
         if (oxygen > 0) {
             oxygen--;
             player.getPersistentData().putInt(OxygenCanisterItem.OXYGEN_KEY, oxygen);
-            if (oxygen == 3000 || oxygen == 1200 || oxygen == 600) {
-                player.displayClientMessage(Component.literal("§bКИСЛОРОД: " + (oxygen / 20 / 60) + " мин."), true);
+            if (oxygen % 20 == 0) {
+                int seconds = oxygen / 20;
+                int filled = Math.max(0, Math.min(10, (oxygen * 10) / OxygenCanisterItem.OXYGEN_CAPACITY));
+                String bar = "▰".repeat(filled) + "▱".repeat(10 - filled);
+                player.displayClientMessage(Component.literal("§bO₂  " + bar + "  " + (seconds / 60) + ":" + String.format("%02d", seconds % 60)), true);
             }
             if (oxygen == 0) {
                 player.getPersistentData().putBoolean(WARNING_KEY, true);
-                player.displayClientMessage(Component.literal("§cКИСЛОРОД ЗАКОНЧИЛСЯ! СРОЧНО ВОССТАНОВИ ЗАПАС."), false);
+                player.displayClientMessage(Component.literal("§cКИСЛОРОД ЗАКОНЧИЛСЯ! СРОЧНО ВЕРНИСЬ В ГЕРМЕТИЧНЫЙ МОДУЛЬ."), false);
             }
             return;
         }
