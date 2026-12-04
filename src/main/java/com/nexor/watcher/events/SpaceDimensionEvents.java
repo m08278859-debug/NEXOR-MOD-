@@ -205,7 +205,7 @@ public final class SpaceDimensionEvents {
             var type = player.getRandom().nextBoolean() ? ModEntities.VOID_DRIFTER.get() : ModEntities.CRYSTAL_MITE.get();
             SpaceCreatureEntity creature = type.create(level);
             if (creature != null && y > level.getMinBuildHeight()) {
-                creature.moveTo(x + 0.5D, y + 0.1D, z + 0.5D, player.getRandom().nextFloat() * 360.0F, 0.0F);
+                creature.moveTo(x + 0.5D, y + 1.4D, z + 0.5D, player.getRandom().nextFloat() * 360.0F, 0.0F);
                 level.addFreshEntity(creature);
                 player.playSound(ModSounds.SPACE_CREATURE_IDLE.get(), 0.55F, creature.isCrystalVariant() ? 1.18F : 0.92F);
             }
