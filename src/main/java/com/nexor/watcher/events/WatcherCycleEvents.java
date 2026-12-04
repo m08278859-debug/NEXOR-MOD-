@@ -95,11 +95,12 @@ public final class WatcherCycleEvents {
                 break;
             }
         }
+        final WatcherEntity currentHunter = existing;
         ServerPlayer target = level.players().stream().filter(Player::isAlive)
             .min(java.util.Comparator.comparingDouble(p ->
-                existing == null ? 0.0D : p.distanceToSqr(existing))).orElse(null);
-        if (existing != null) {
-            if (target != null) existing.setTarget(target);
+                currentHunter == null ? 0.0D : p.distanceToSqr(currentHunter))).orElse(null);
+        if (currentHunter != null) {
+            if (target != null) currentHunter.setTarget(target);
             return;
         }
         if (target == null) return;
