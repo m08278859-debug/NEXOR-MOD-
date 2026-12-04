@@ -47,11 +47,17 @@ public final class SpaceProgramEvents {
         event.setCanceled(true);
         int stage = player.getPersistentData().getInt(STAGE);
         if (stage == 0) {
-            if (!consume(player, ModItems.FUEL_CELL.get(), 3)) {
-                message(player, "НУЖНО 3 ТОПЛИВНЫХ МОДУЛЯ. ИЩИ ИХ В БОЧКАХ И НА ЗАПРАВКАХ."); return;
+            if (countItem(player, ModItems.FUEL_CELL.get()) < 3
+                    || countItem(player, ModItems.ROCKET_ENGINE.get()) < 1
+                    || countItem(player, ModItems.ROCKET_FINS.get()) < 4) {
+                message(player, "СБОРКА НЕ ЗАВЕРШЕНА: НУЖНЫ 3 ТОПЛИВНЫХ МОДУЛЯ, 1 ДВИГАТЕЛЬ И 4 СТАБИЛИЗАТОРА.");
+                return;
             }
+            consume(player, ModItems.FUEL_CELL.get(), 3);
+            consume(player, ModItems.ROCKET_ENGINE.get(), 1);
+            consume(player, ModItems.ROCKET_FINS.get(), 4);
             player.getPersistentData().putInt(STAGE, 1);
-            message(player, "ТОПЛИВО ПОДКЛЮЧЕНО. ТЕПЕРЬ НУЖЕН КЛЮЧ ЗАПУСКА.");
+            message(player, "ДВИГАТЕЛЬ, СТАБИЛИЗАТОРЫ И ТОПЛИВО УСТАНОВЛЕНЫ. ТЕПЕРЬ НУЖЕН КЛЮЧ ЗАПУСКА.");
         } else if (stage == 1) {
             if (!consume(player, ModItems.LAUNCH_KEY.get(), 1)) {
                 message(player, "ДОСТУП ЗАКРЫТ. НАЙДИ КЛЮЧ ЗАПУСКА В КОМПЛЕКСЕ."); return;
@@ -204,6 +210,13 @@ public final class SpaceProgramEvents {
                 level.setBlock(from, Blocks.AIR.defaultBlockState(), 3);
             }
         }
+    }
+
+    private static int countItem(ServerPlayer player, Item item) {
+        int found = 0;
+        for (ItemStack stack : player.getInventory().items)
+            if (stack.is(item)) found += stack.getCount();
+        return found;
     }
 
     private static boolean consume(ServerPlayer player, Item item, int amount) {
