@@ -23,6 +23,29 @@ jobs:
           gradle-version: '8.8'
       - name: Build Forge mod
         run: gradle build --no-daemon
+      - name: Smoke-test Forge server world creation
+        run: |
+          mkdir -p run
+          printf 'eula=true\\n' > run/eula.txt
+          set +e
+          timeout 180s gradle runServer --no-daemon
+          status=$?
+          set -e
+          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
+            echo "Forge server exited unexpectedly with status $status"
+            tail -n 200 run/logs/latest.log || true
+            exit 1
+          fi
+          if ! grep -q "Done (" run/logs/latest.log; then
+            echo "Forge server did not finish loading the world"
+            tail -n 200 run/logs/latest.log || true
+            exit 1
+          fi
+          if grep -Eq "Failed to load|Errors in currently selected datapacks|Failed to parse|Couldn't load" run/logs/latest.log; then
+            echo "World/datapack loading reported an error"
+            tail -n 200 run/logs/latest.log || true
+            exit 1
+          fi
       - name: Publish JAR as GitHub Release
         uses: softprops/action-gh-release@v2
         with:
