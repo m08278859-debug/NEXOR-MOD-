@@ -33,5 +33,8 @@
   "advancements.nexorwatcher.destroy_parallel_earth.title": "Параллельная Земля уничтожена",
   "advancements.nexorwatcher.destroy_parallel_earth.description": "Активируй орбитальный лазер и стань свидетелем уничтожения параллельной Земли.",
   "advancements.nexorwatcher.complete_orbital_survey.title": "Картограф космоса",
-  "advancements.nexorwatcher.complete_orbital_survey.description": "Найди и изучи четыре типа астероидов на орбитальной станции, включая ледяной."
+  "advancements.nexorwatcher.complete_orbital_survey.description": "Найди и изучи четыре типа астероидов на орбитальной станции, включая ледяной.",
+  "item.nexorwatcher.space_navigator": "Навигатор космического челнока",
+  "advancements.nexorwatcher.satellite_network.title": "Связь между мирами",
+  "advancements.nexorwatcher.satellite_network.description": "Восстанови связь на трёх спутниковых ретрансляторах."
 }
