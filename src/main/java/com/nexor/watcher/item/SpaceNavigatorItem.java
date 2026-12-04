@@ -50,13 +50,21 @@ public class SpaceNavigatorItem extends Item {
         }
 
         if (serverPlayer.isShiftKeyDown()) {
-            int next = (serverPlayer.getPersistentData().getInt(DESTINATION) + 1) % 3;
+            int next = (serverPlayer.getPersistentData().getInt(DESTINATION) + 1) % 4;
             serverPlayer.getPersistentData().putInt(DESTINATION, next);
             serverPlayer.getPersistentData().putBoolean(FLIGHT, false);
-            double[] xs = {0.5D, 500.5D, 1000.5D};
-            String[] names = {"АСТРА", "КРИОН", "ФЕРРУМ"};
-            serverPlayer.teleportTo(space, xs[next], 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
-            serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: " + names[next] + ". ПЕРЕМЕЩЕНИЕ ЗАВЕРШЕНО."), false);
+            if (next == 3) {
+                ServerLevel overworld = serverPlayer.getServer().overworld();
+                var spawn = overworld.getSharedSpawnPos();
+                serverPlayer.teleportTo(overworld, spawn.getX() + 120.5D, 221.2D,
+                    spawn.getZ() + 120.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
+                serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: ВОЗВРАТ НА ОРБИТАЛЬНУЮ СТАНЦИЮ."), false);
+            } else {
+                double[] xs = {0.5D, 500.5D, 1000.5D};
+                String[] names = {"АСТРА", "КРИОН", "ФЕРРУМ"};
+                serverPlayer.teleportTo(space, xs[next], 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
+                serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: " + names[next] + ". ПЕРЕМЕЩЕНИЕ ЗАВЕРШЕНО."), false);
+            }
         } else {
             boolean active = !serverPlayer.getPersistentData().getBoolean(FLIGHT);
             serverPlayer.getPersistentData().putBoolean(FLIGHT, active);
