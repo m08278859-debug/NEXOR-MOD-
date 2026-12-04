@@ -4,6 +4,7 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.SpaceNavigatorItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
@@ -103,6 +104,9 @@ public final class SpaceDimensionEvents {
                 && player.getPersistentData().getBoolean("nexor_satellite_relay_2")) {
             player.getPersistentData().putBoolean("nexor_satellite_network_online", true);
             player.displayClientMessage(Component.literal("§a§lСПУТНИКОВАЯ СЕТЬ NEXOR ВОССТАНОВЛЕНА. СВЯЗЬ МЕЖДУ ТРЕМЯ ПЛАНЕТАМИ УСТАНОВЛЕНА."), false);
+            var advancement = player.getServer().getAdvancements().getAdvancement(
+                new ResourceLocation(NexorWatcher.MODID, "satellite_network"));
+            if (advancement != null) player.getAdvancements().award(advancement, "network_online");
         }
     }
 
