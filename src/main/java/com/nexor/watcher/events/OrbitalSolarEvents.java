@@ -18,6 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class OrbitalSolarEvents {
     private static final String LAST_CHARGE_KEY = "nexor_solar_last_charge";
+    private static final String HAS_CHARGED_KEY = "nexor_solar_has_charged";
     private static final long CHARGE_COOLDOWN_TICKS = 1200L;
 
     private OrbitalSolarEvents() {}
@@ -36,7 +37,7 @@ public final class OrbitalSolarEvents {
         long now = event.getLevel().getGameTime();
         long last = player.getPersistentData().getLong(LAST_CHARGE_KEY);
         long remaining = CHARGE_COOLDOWN_TICKS - (now - last);
-        if (last > 0 && remaining > 0) {
+        if (player.getPersistentData().getBoolean(HAS_CHARGED_KEY) && remaining > 0) {
             player.displayClientMessage(Component.literal("§eСОЛНЕЧНАЯ СИСТЕМА ПЕРЕЗАРЯЖАЕТСЯ: "
                     + Math.max(1, (remaining + 19) / 20) + " сек."), true);
             return;
@@ -52,6 +53,7 @@ public final class OrbitalSolarEvents {
         player.getPersistentData().putBoolean("nexor_space_oxygen_warning", false);
         player.getPersistentData().putInt("nexor_space_oxygen_damage_tick", 0);
         player.getPersistentData().putLong(LAST_CHARGE_KEY, now);
+        player.getPersistentData().putBoolean(HAS_CHARGED_KEY, true);
         player.displayClientMessage(Component.literal("§bСОЛНЕЧНАЯ ПАНЕЛЬ ПОДКЛЮЧЕНА — КИСЛОРОД ВОССТАНОВЛЕН. ПОВТОРНАЯ ЗАРЯДКА ЧЕРЕЗ 60 СЕКУНД."), false);
     }
 }
