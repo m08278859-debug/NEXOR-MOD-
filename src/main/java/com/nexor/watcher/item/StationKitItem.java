@@ -98,6 +98,77 @@ public class StationKitItem extends Item {
         serverLevel.setBlock(center.offset(-1, 1, -1), Blocks.LANTERN.defaultBlockState(), 3);
         serverLevel.setBlock(center.offset(2, 1, 1), Blocks.LECTERN.defaultBlockState(), 3);
 
+        // Expand the outpost into a small functional orbital base: command wing to the
+        // north and crew/medical wing to the south, joined to the central habitat.
+        for (int dx = -15; dx <= 15; dx++) {
+            for (int dz = -12; dz <= 12; dz++) {
+                if (Math.abs(dx) > 6 || Math.abs(dz) > 6)
+                    serverLevel.setBlock(center.offset(dx, 0, dz),
+                        (Math.abs(dx) == 15 || Math.abs(dz) == 12)
+                            ? Blocks.IRON_BLOCK.defaultBlockState()
+                            : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+            }
+        }
+
+        // Pressurised command wing (north). Two-block doorway faces the central habitat.
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -12; dz <= -6; dz++) {
+            boolean wall = Math.abs(dx) == 4 || dz == -12 || dz == -6;
+            if (!wall) continue;
+            for (int dy = 1; dy <= 4; dy++) {
+                if (dz == -6 && dx == 0 && dy <= 2) continue;
+                serverLevel.setBlock(center.offset(dx, dy, dz),
+                    dy == 4 ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            }
+        }
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -12; dz <= -6; dz++)
+            serverLevel.setBlock(center.offset(dx, 5, dz),
+                (dx == 0 && dz == -9) ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 1, -10), ModBlocks.SPACE_STATION_COMPUTER.get().defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(-2, 1, -10), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(2, 1, -10), Blocks.BARREL.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 1, -8), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(-3, 2, -9), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(3, 2, -9), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+
+        // Crew and medical wing (south), with beds, storage and a recovery station.
+        for (int dx = -4; dx <= 4; dx++) for (int dz = 6; dz <= 12; dz++) {
+            boolean wall = Math.abs(dx) == 4 || dz == 6 || dz == 12;
+            if (!wall) continue;
+            for (int dy = 1; dy <= 4; dy++) {
+                if (dz == 6 && dx == 0 && dy <= 2) continue;
+                serverLevel.setBlock(center.offset(dx, dy, dz),
+                    dy == 4 ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            }
+        }
+        for (int dx = -4; dx <= 4; dx++) for (int dz = 6; dz <= 12; dz++)
+            serverLevel.setBlock(center.offset(dx, 5, dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(-2, 1, 9), Blocks.WHITE_BED.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(2, 1, 9), Blocks.WHITE_BED.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(-2, 1, 11), Blocks.BARREL.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(2, 1, 11), Blocks.BREWING_STAND.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 1, 11), Blocks.CHEST.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(-3, 2, 9), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(3, 2, 9), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+
+        // Corridors connect both wings to the original airlock without leaving gaps.
+        for (int dz = -6; dz <= 6; dz++) {
+            if (dz < -2 || dz > 2) continue;
+            serverLevel.setBlock(center.offset(0, 0, dz), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+        }
+        for (int dz = -6; dz <= -3; dz++) for (int dx = -1; dx <= 1; dx++)
+            serverLevel.setBlock(center.offset(dx, 0, dz), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+        for (int dz = 3; dz <= 6; dz++) for (int dx = -1; dx <= 1; dx++)
+            serverLevel.setBlock(center.offset(dx, 0, dz), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+
+        // Fixed orbital relay beacons: deliberately stationary, with no orbit animation.
+        for (int[] relay : new int[][]{{-14, -10}, {14, -10}, {-14, 10}, {14, 10}}) {
+            BlockPos relayBase = center.offset(relay[0], 1, relay[1]);
+            serverLevel.setBlock(relayBase, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            serverLevel.setBlock(relayBase.above(), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+            serverLevel.setBlock(relayBase.above(2), Blocks.END_ROD.defaultBlockState(), 3);
+            serverLevel.setBlock(relayBase.east(), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        }
+
         // Four deployable solar wings with reinforced outer rails.
         for (int side : new int[]{-1, 1}) {
             for (int offset = -2; offset <= 2; offset++) {
