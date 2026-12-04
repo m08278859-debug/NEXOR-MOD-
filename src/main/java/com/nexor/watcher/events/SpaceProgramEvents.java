@@ -105,6 +105,7 @@ public final class SpaceProgramEvents {
     }
 
     private static void advanceRocketConsole(ServerPlayer player, ServerLevel level, BlockPos console) {
+        BlockPos spawn = level.getSharedSpawnPos();
         int stage = player.getPersistentData().getInt(STAGE);
         if (stage == 0) {
             if (countItem(player, ModItems.FUEL_CELL.get()) < 3
