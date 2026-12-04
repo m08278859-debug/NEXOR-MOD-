@@ -223,12 +223,8 @@ public final class FirstLabGeneration {
                 place(level, new BlockPos(x + dx, y + dy, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         placeTerminal(level, new BlockPos(x, y + 1, z + 5), "ROCKET CONTROL",
             "NEXOR LAUNCH CONTROL\\n\\n1. Insert three fuel cells.\\n2. Authenticate with the launch key.\\n3. Start launch sequence.\\n\\nAfter reaching orbit, the orbital laser system can be activated.");
-        BlockPos keyChest = new BlockPos(x - 4, y + 1, z + 4);
-        place(level, keyChest, Blocks.CHEST.defaultBlockState(), 3);
-        afterPlacement(() -> {
-            if (level.getBlockEntity(keyChest) instanceof Container chest)
-                chest.setItem(0, new ItemStack(ModItems.LAUNCH_KEY.get()));
-        });
+        // The launch key is deliberately not stored at the launch pad.
+        // Players must discover the sealed underground research vault first.
         BlockPos fuelBarrel = new BlockPos(x + 4, y + 1, z + 4);
         place(level, fuelBarrel, Blocks.BARREL.defaultBlockState(), 3);
         afterPlacement(() -> {
@@ -341,6 +337,7 @@ public final class FirstLabGeneration {
         // Survivor graffiti and a crude blue-eye mural on the laboratory walls.
         drawWallArt(level, x, y, z);
         buildVentMaze(level, x, y, z);
+        buildUndergroundKeyVault(level, x, y, z);
         placeTerminal(level, new BlockPos(x - 7, y + 1, z + 1),
             "HELP ME", "HELP ME.\\n\\nIf you can read this, the lights have failed again.\\nIt watches from behind the glass.\\nDo not stay here after dark.");
     }
@@ -465,6 +462,66 @@ public final class FirstLabGeneration {
         place(level, new BlockPos(x, y + 1, z), Blocks.AIR.defaultBlockState(), 3);
         place(level, new BlockPos(x, y + 2, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         // Side walls are laid out by buildVentMaze after every junction has been carved.
+    }
+
+
+    private static void buildUndergroundKeyVault(ServerLevel level, int x, int y, int z) {
+        // Hidden research vault beneath the first laboratory. The ladder shaft starts
+        // behind the service area; the launch key is only placed in the vault chest.
+        int shaftX = x + 7;
+        int shaftZ = z + 5;
+        int vaultY = y - 17;
+        for (int dy = -16; dy <= -1; dy++) {
+            place(level, new BlockPos(shaftX, y + dy, shaftZ), Blocks.AIR.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX + 1, y + dy, shaftZ), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX, y + dy, shaftZ + 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX + 1, y + dy, shaftZ + 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX, y + dy, shaftZ - 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX + 1, y + dy, shaftZ - 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX + 1, y + dy, shaftZ + 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX, y + dy, shaftZ + 2),
+                Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.WEST), 3);
+        }
+        place(level, new BlockPos(shaftX, y, shaftZ), Blocks.AIR.defaultBlockState(), 3);
+        place(level, new BlockPos(shaftX, y + 1, shaftZ),
+            Blocks.IRON_TRAPDOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.WEST)
+                .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 3);
+
+        // Reinforced 11x9x5 underground chamber.
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -4; dz <= 4; dz++) {
+            place(level, new BlockPos(shaftX + dx, vaultY, shaftZ + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+            place(level, new BlockPos(shaftX + dx, vaultY + 5, shaftZ + dz), Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+        }
+        for (int dy = 1; dy <= 4; dy++) {
+            for (int dx = -5; dx <= 5; dx++) {
+                place(level, new BlockPos(shaftX + dx, vaultY + dy, shaftZ - 4), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                place(level, new BlockPos(shaftX + dx, vaultY + dy, shaftZ + 4), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+            for (int dz = -3; dz <= 3; dz++) {
+                place(level, new BlockPos(shaftX - 5, vaultY + dy, shaftZ + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                place(level, new BlockPos(shaftX + 5, vaultY + dy, shaftZ + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -3; dz <= 3; dz++)
+            for (int dy = 1; dy <= 4; dy++)
+                place(level, new BlockPos(shaftX + dx, vaultY + dy, shaftZ + dz), Blocks.AIR.defaultBlockState(), 3);
+
+        place(level, new BlockPos(shaftX - 3, vaultY + 1, shaftZ - 2), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        place(level, new BlockPos(shaftX + 3, vaultY + 1, shaftZ - 2), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        place(level, new BlockPos(shaftX - 3, vaultY + 1, shaftZ + 2), Blocks.REDSTONE_TORCH.defaultBlockState(), 3);
+        place(level, new BlockPos(shaftX + 3, vaultY + 1, shaftZ + 2), Blocks.REDSTONE_TORCH.defaultBlockState(), 3);
+
+        BlockPos keyChest = new BlockPos(shaftX + 3, vaultY + 1, shaftZ + 1);
+        place(level, keyChest, Blocks.CHEST.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(keyChest) instanceof Container chest)
+                chest.setItem(0, new ItemStack(ModItems.LAUNCH_KEY.get()));
+        });
+        placeTerminal(level, new BlockPos(shaftX - 3, vaultY + 1, shaftZ - 1),
+            "VAULT 872 — RESTRICTED",
+            "UNDERGROUND RESEARCH VAULT\n\nThe launch authorization key has been secured here.\nOnly the surface rocket console accepts it.\n\nIf you found this room, the evacuation plan is still possible. Return to the launch site.");
+        place(level, new BlockPos(shaftX, vaultY + 1, shaftZ - 3), Blocks.IRON_DOOR.defaultBlockState(), 3);
     }
 
     private static void placeTerminal(ServerLevel level, BlockPos pos, String title, String text) {
