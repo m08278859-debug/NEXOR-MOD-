@@ -24,6 +24,8 @@
   "block.nexorwatcher.lab_floor": "Laboratory Floor",
   "block.nexorwatcher.lab_ceiling": "Laboratory Ceiling",
   "block.nexorwatcher.rocket_hull": "Rocket Hull",
+  "block.nexorwatcher.rocket_engine_block": "Rocket Engine Assembly",
+  "block.nexorwatcher.rocket_fin_block": "Rocket Stabilizer",
   "block.nexorwatcher.location_computer": "Location Computer",
   "advancements.nexorwatcher.destroy_parallel_earth.title": "Parallel Earth Destroyed",
   "advancements.nexorwatcher.destroy_parallel_earth.description": "Activate the orbital laser and witness the destruction of a parallel Earth."
