@@ -44,7 +44,7 @@ public final class SpaceSurvivalEvents {
             player.getPersistentData().putInt(DAMAGE_TICK_KEY, 0);
             player.hurt(player.damageSources().drown(), 1.0F);
         }
-        if (damageTick == 1 && !player.getPersistentData().getBoolean(WARNING_KEY.equals("") ? "" : WARNING_KEY)) {
+        if (damageTick == 1 && !player.getPersistentData().getBoolean(WARNING_KEY)) {
             player.getPersistentData().putBoolean(WARNING_KEY, true);
             player.displayClientMessage(Component.literal("§cНЕТ КИСЛОРОДА — ИСПОЛЬЗУЙ КИСЛОРОДНЫЙ БАЛЛОН."), false);
         }
