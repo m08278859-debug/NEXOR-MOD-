@@ -60,6 +60,7 @@ public final class GameplayEvents {
 
     private static void triggerDeathScreamer(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
+        com.nexor.watcher.network.ModNetwork.showJumpscare(player, 32);
         double yaw = Math.toRadians(player.getYRot());
         WatcherEntity apparition = ModEntities.WATCHER.get().create(level);
         if (apparition != null) {
