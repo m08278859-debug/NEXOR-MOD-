@@ -521,9 +521,9 @@ public final class FirstLabGeneration {
                 place(level, new BlockPos(cx, y + dy, securityZ + 1), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
             }
         }
+        buildRoomShell(level, securityX, y, securityZ, 5, 4, 5);
         placeDoor(level, new BlockPos(x + 9, y + 1, securityZ), Direction.EAST);
         placeDoor(level, new BlockPos(securityX - 5, y + 1, securityZ), Direction.EAST);
-        buildRoomShell(level, securityX, y, securityZ, 5, 4, 5);
 
         // Reinforced observation windows, security monitors and wall-mounted camera props.
         for (int dy = 2; dy <= 3; dy++) {
@@ -560,9 +560,9 @@ public final class FirstLabGeneration {
                 place(level, new BlockPos(securityX + 1, y + dy, cz), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
             }
         }
+        buildRoomShell(level, securityX, y, workshopZ, 4, 4, 5);
         placeDoor(level, new BlockPos(securityX, y + 1, securityZ - 4), Direction.NORTH);
         placeDoor(level, new BlockPos(securityX, y + 1, workshopZ + 4), Direction.NORTH);
-        buildRoomShell(level, securityX, y, workshopZ, 4, 4, 5);
 
         place(level, new BlockPos(securityX - 2, y + 1, workshopZ - 2), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
         place(level, new BlockPos(securityX + 2, y + 1, workshopZ - 2), Blocks.ANVIL.defaultBlockState(), 3);
