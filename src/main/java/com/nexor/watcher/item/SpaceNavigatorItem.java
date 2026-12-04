@@ -34,7 +34,7 @@ public class SpaceNavigatorItem extends Item {
         if (level.isClientSide) return InteractionResultHolder.sidedSuccess(stack, true);
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResultHolder.fail(stack);
 
-        ServerLevel space = serverPlayer.server.getLevel(SPACE_DIMENSION);
+        ServerLevel space = serverPlayer.getServer().getLevel(SPACE_DIMENSION);
         if (space == null) {
             serverPlayer.displayClientMessage(Component.literal("§cКОСМИЧЕСКОЕ ИЗМЕРЕНИЕ НЕ ЗАГРУЖЕНО. ПЕРЕЗАПУСТИ МИР ПОСЛЕ УСТАНОВКИ МОДА."), true);
             return InteractionResultHolder.fail(stack);
