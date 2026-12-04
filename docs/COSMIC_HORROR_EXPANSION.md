@@ -85,3 +85,8 @@ Do not call the expansion complete until the Java code, registries, models, text
 - [ ] Run the Forge 1.20.1 build and server smoke test, then test the actual client gameplay before calling the chapter finished.
 
 The checklist is a work queue, not a statement that these features are already present.
+
+
+## Latest terrain pass
+- Added three jagged, planet-specific mountain formations to Astra, Cryon, and Ferrum, using distinct surface materials and summit details.
+- Still pending: real 3D shuttle entity/flight presentation, animated orbiting satellite entities, and a more cinematic Earth-destruction sequence. Build and in-game verification remain required.
