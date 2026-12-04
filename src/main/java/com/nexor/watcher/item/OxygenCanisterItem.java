@@ -24,6 +24,8 @@ public class OxygenCanisterItem extends Item {
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResultHolder.fail(stack);
 
         serverPlayer.getPersistentData().putInt(OXYGEN_KEY, OXYGEN_CAPACITY);
+        serverPlayer.getPersistentData().putBoolean("nexor_space_oxygen_warning", false);
+        serverPlayer.getPersistentData().putInt("nexor_space_oxygen_damage_tick", 0);
         serverPlayer.displayClientMessage(Component.literal("§bКИСЛОРОДНЫЙ БАЛЛОН ПОДКЛЮЧЁН — ЗАПАС: 5 МИНУТ"), true);
         if (!serverPlayer.getAbilities().instabuild) stack.shrink(1);
         return InteractionResultHolder.consume(stack);
