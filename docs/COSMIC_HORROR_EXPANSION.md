@@ -15,6 +15,14 @@ This document is the implementation brief for the next content branch. It is not
 - Phantom scare events should visually resemble the game's ordinary scare presentation but must not deal damage or falsely report a death.
 - Add rare fog surges and environmental anomalies with cooldowns.
 
+## First four cosmic expansion tasks — current branch implementation
+- Added the `nexorwatcher:deep_space` dimension and its dimension type, using a void/flat base so the cosmic map is separate from the Overworld.
+- First-entry world setup creates three small spherical, block-built worlds: Astra (rock/moss), Cryon (ice), and Ferrum (red sandstone). Each has a landing pad.
+- Added the Space Shuttle Navigator item. Normal use toggles a simple look-directed flight mode; sneak-use runs an autopilot hop between the three landing pads and back to the orbital station.
+- Added one block-built relay satellite beside each planet, with solar-panel wings and a repairable antenna. Each relay costs 3 copper ingots and 2 redstone; restoring all three completes the communications advancement.
+- Deep-space outdoor areas use the existing oxygen reserve. The first visit initializes five minutes of oxygen, and satellite solar panels can recharge it.
+- These are a functional first pass, not a finished high-detail spacecraft or realistic planetary terrain. Planet surfaces are currently compact block-built spheres; the shuttle is player-controlled movement rather than a separate animated vehicle entity. The new dimension and gameplay still need a successful Forge build and in-game testing.
+
 ## Cosmic exploration
 - Add a separate parallel-reality dimension with procedurally generated terrain and exploration in all directions within Minecraft's world-height and world-border limits. Truly infinite vertical height is not supported by vanilla Minecraft's world format.
 - Add new original cosmic creatures with individual models, textures, sounds, and AI.
