@@ -101,9 +101,10 @@ public class StationKitItem extends Item {
                 serverLevel.setBlock(center.offset(dx, 0, dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         }
         // Antenna mast is mounted above the pressure roof, never through the habitat interior.
-        serverLevel.setBlock(center.offset(0, 6, 0), Blocks.BEACON.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 1, 0), Blocks.BEACON.defaultBlockState(), 3);
         for (int dy = 7; dy <= 10; dy++)
             serverLevel.setBlock(center.offset(0, dy, 0), Blocks.IRON_BARS.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 6, 0), Blocks.END_ROD.defaultBlockState(), 3);
         serverLevel.setBlock(center.offset(0, 11, 0), Blocks.END_ROD.defaultBlockState(), 3);
         for (int side : new int[]{-1, 1}) {
             serverLevel.setBlock(center.offset(side * 7, 1, 0), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
