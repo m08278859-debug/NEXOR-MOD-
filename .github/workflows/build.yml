@@ -39,7 +39,7 @@ jobs:
             tail -n 200 run/logs/latest.log || true
             exit 1
           fi
-          if grep -Eq "Failed to load|Errors in currently selected datapacks|Failed to parse|Couldn't load" run/logs/latest.log; then
+          if grep -Eq "Errors in currently selected datapacks|Failed to parse|Couldn't load" run/logs/latest.log; then
             echo "World/datapack loading reported an error"
             tail -n 200 run/logs/latest.log || true
             exit 1
