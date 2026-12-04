@@ -263,6 +263,18 @@ public final class FirstLabGeneration {
             if (level.getBlockEntity(fuelBarrel) instanceof Container container)
                 container.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
         });
+        BlockPos partsBarrel = new BlockPos(x + 2, y + 1, z);
+        place(level, partsBarrel, Blocks.BARREL.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(partsBarrel) instanceof Container parts) {
+                if (x < level.getSharedSpawnPos().getX() + 52) {
+                    parts.setItem(0, new ItemStack(ModItems.ROCKET_ENGINE.get()));
+                    parts.setItem(1, new ItemStack(ModItems.ROCKET_FINS.get(), 2));
+                } else {
+                    parts.setItem(0, new ItemStack(ModItems.ROCKET_FINS.get(), 2));
+                }
+            }
+        });
     }
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
