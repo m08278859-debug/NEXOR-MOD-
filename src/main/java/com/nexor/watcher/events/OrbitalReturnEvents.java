@@ -28,10 +28,41 @@ public final class OrbitalReturnEvents {
     public static void onReturnTerminalUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
                 || !(event.getLevel() instanceof ServerLevel level)
-                || level.dimension() != Level.OVERWORLD
                 || !level.getBlockState(event.getPos()).is(Blocks.LECTERN)) {
             return;
         }
+
+        // The shuttle-deployed base lives in deep space. Its own lectern sends the
+        // player back to the fixed Earth-orbit arrival habitat; no satellite orbiting
+        // or moving platform logic is involved.
+        if (level.dimension().equals(com.nexor.watcher.item.SpaceNavigatorItem.SPACE_DIMENSION)) {
+            var data = player.getPersistentData();
+            if (!data.getBoolean("nexor_shuttle_base_built")) return;
+            BlockPos shuttleBase = new BlockPos(
+                    data.getInt("nexor_shuttle_base_x"),
+                    data.getInt("nexor_shuttle_base_y"),
+                    data.getInt("nexor_shuttle_base_z"));
+            if (!event.getPos().equals(shuttleBase.offset(0, 1, -2))) return;
+            event.setCanceled(true);
+            if (data.getInt(SPACE_STAGE) < 4) {
+                player.displayClientMessage(Component.literal("§cТЕРМИНАЛ ВОЗВРАТА: сначала заверши регистрацию базы на компьютере."), true);
+                return;
+            }
+            ServerLevel overworld = player.getServer().getLevel(Level.OVERWORLD);
+            if (overworld == null) return;
+            BlockPos earthOrbit = new BlockPos(
+                    overworld.getSharedSpawnPos().getX() + 120, 220,
+                    overworld.getSharedSpawnPos().getZ() + 120);
+            overworld.getChunkAt(earthOrbit);
+            player.teleportTo(overworld, earthOrbit.getX() + 0.5D, earthOrbit.getY() + 1.1D,
+                    earthOrbit.getZ() + 0.5D, player.getYRot(), player.getXRot());
+            data.putBoolean("nexor_base_return_used", true);
+            overworld.playSound(null, earthOrbit, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.15F);
+            player.displayClientMessage(Component.literal("§b[NEXOR SPACE PROGRAM] §fВОЗВРАТ С КОСМИЧЕСКОЙ БАЗЫ НА ОРБИТУ ЗЕМЛИ ЗАВЕРШЁН."), false);
+            return;
+        }
+
+        if (level.dimension() != Level.OVERWORLD) return;
 
         BlockPos spawn = level.getSharedSpawnPos();
         BlockPos orbitalCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
