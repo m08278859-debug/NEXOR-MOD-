@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class SpaceShuttleRenderer extends EntityRenderer<SpaceShuttleEntity> {
     private static final ResourceLocation TEXTURE =
-        new ResourceLocation("minecraft", "textures/block/iron_block.png");
+        new ResourceLocation("nexorwatcher", "textures/entity/heavy_rocket.png");
     private final HeavyRocketModel model;
 
     public SpaceShuttleRenderer(EntityRendererProvider.Context context) {
