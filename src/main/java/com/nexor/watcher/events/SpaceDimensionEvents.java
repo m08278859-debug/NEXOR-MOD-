@@ -4,6 +4,7 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.SpaceNavigatorItem;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.SpaceCreatureEntity;
+import com.nexor.watcher.sound.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.TickEvent;
@@ -136,6 +137,7 @@ public final class SpaceDimensionEvents {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
                 || !player.serverLevel().dimension().equals(SpaceNavigatorItem.SPACE_DIMENSION)) return;
         ServerLevel level = player.serverLevel();
+        if (level.getGameTime() % 240L == 0L) player.playSound(ModSounds.SPACE_AMBIENCE.get(), 0.16F, 1.0F);
 
         // Rare, harmless anomaly waves: a brief low-gravity pulse and visible spatial distortion.
         if (player.getRandom().nextInt(2400) == 0) {
@@ -163,6 +165,7 @@ public final class SpaceDimensionEvents {
             if (creature != null && y > level.getMinBuildHeight()) {
                 creature.moveTo(x + 0.5D, y + 0.1D, z + 0.5D, player.getRandom().nextFloat() * 360.0F, 0.0F);
                 level.addFreshEntity(creature);
+                player.playSound(ModSounds.SPACE_CREATURE_IDLE.get(), 0.55F, creature.isCrystalVariant() ? 1.18F : 0.92F);
             }
         }
     }
