@@ -71,6 +71,7 @@ public final class OrbitalReturnEvents {
         // Land beside the launch pad, not inside the rocket's vertical flight column.
         player.teleportTo(level, launchX + 3.5D, padY + 1.1D, launchZ + 3.5D,
                 player.getYRot(), player.getXRot());
+        player.getPersistentData().putBoolean("nexor_base_return_used", true);
         level.playSound(null, new BlockPos(launchX + 3, padY + 1, launchZ + 3),
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8F, 1.15F);
         player.displayClientMessage(Component.literal("§b[NEXOR SPACE PROGRAM] §fВОЗВРАТ ЗАВЕРШЁН. ТЫ СНОВА НА ЗЕМНОМ КОСМОДРОМЕ."), false);
