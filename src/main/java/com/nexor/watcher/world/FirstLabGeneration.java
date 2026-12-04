@@ -239,8 +239,10 @@ public final class FirstLabGeneration {
         BlockPos fuelBarrel = new BlockPos(x + 4, y + 1, z + 4);
         place(level, fuelBarrel, Blocks.BARREL.defaultBlockState(), 3);
         afterPlacement(() -> {
-            if (level.getBlockEntity(fuelBarrel) instanceof Container barrel)
+            if (level.getBlockEntity(fuelBarrel) instanceof Container barrel) {
                 barrel.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
+                barrel.setItem(1, new ItemStack(ModItems.OXYGEN_CANISTER.get(), 2));
+            }
         });
     }
 
@@ -258,8 +260,10 @@ public final class FirstLabGeneration {
         place(level, new BlockPos(x + 2, y + 1, z), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
         BlockPos fuelBarrel = new BlockPos(x, y + 1, z);
         afterPlacement(() -> {
-            if (level.getBlockEntity(fuelBarrel) instanceof Container container)
+            if (level.getBlockEntity(fuelBarrel) instanceof Container container) {
                 container.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
+                container.setItem(1, new ItemStack(ModItems.OXYGEN_CANISTER.get(), 2));
+            }
         });
         BlockPos partsBarrel = new BlockPos(x + 2, y + 1, z);
         place(level, partsBarrel, Blocks.BARREL.defaultBlockState(), 3);
