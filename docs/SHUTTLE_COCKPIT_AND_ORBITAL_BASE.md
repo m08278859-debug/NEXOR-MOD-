@@ -1,7 +1,23 @@
-# Shuttle cockpit and deployable orbital base
+# Shuttle cockpit, orbital base and research missions
 
-The controllable rocket now has a non-pausing cockpit screen that opens when the player mounts it. Mouse look continues to steer the craft; clickable cockpit controls toggle engines, adjust five throttle levels, and engage vertical ascent/descent. A deploy-base control is shown in the same panel.
+The rocket/shuttle model is already integrated; this change set does not replace it.
 
-The base deploy action is server-authoritative, restricted to the deep-space dimension and altitude above 130, and costs 1 station core, 4 solar panels, and 24 hull sections (creative mode is exempt). It creates a small pressurized habitat, docking deck and solar wings, then stores the base coordinates in player persistent data to prevent duplicate deployment. The stored coordinates are groundwork for future return/docking and launch routes; those future route features are not implemented yet.
+## Orbital base
+- The cockpit deploy action creates a fixed orbital base in the deep-space dimension.
+- The habitat has a sealed glass pressure shell, roof, interior lighting, storage, crafting station and a NEXOR research computer.
+- Four fixed solar-panel arrays provide the station silhouette.
+- A reinforced docking deck and fixed approach arm lead toward the parked shuttle. Nothing orbits or moves around the planets.
+- The base coordinates and parked-shuttle coordinates are saved to player persistent data.
+- The lectern at the habitat exit is the return terminal. It sends the player to the existing Earth orbital arrival module.
+- Shift-use of the space navigator from the Overworld returns the player to the saved base.
 
-Not yet verified in a Forge build or in-game session.
+## Research mission chain
+1. Repair the three stationary satellite relays.
+2. Scan the four currently implemented asteroid/resource categories.
+3. Deploy the orbital base from the shuttle cockpit.
+4. Use the base return terminal to verify the Earth-orbit route.
+
+The research computer checks each stage and grants the existing anomaly/data rewards. New planet models, creatures and asteroid models are intentionally deferred until the user supplies those assets and names.
+
+## Not verified
+The repository edits are committed, but a successful Forge build and an in-game test have not yet been confirmed. The latest GitHub Actions run is queued; earlier recent runs did not provide usable build-step logs.
