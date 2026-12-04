@@ -40,6 +40,17 @@ public class SpaceNavigatorItem extends Item {
         }
 
         if (!serverPlayer.serverLevel().dimension().equals(SPACE_DIMENSION)) {
+            if (serverPlayer.isShiftKeyDown()
+                    && serverPlayer.getPersistentData().getBoolean("nexor_shuttle_base_built")) {
+                var data = serverPlayer.getPersistentData();
+                serverPlayer.teleportTo(space,
+                    data.getInt("nexor_shuttle_base_x") + 0.5D,
+                    data.getInt("nexor_shuttle_base_y") + 1.1D,
+                    data.getInt("nexor_shuttle_base_z") + 0.5D,
+                    serverPlayer.getYRot(), serverPlayer.getXRot());
+                serverPlayer.displayClientMessage(Component.literal("§b[NEXOR NAV] §fАВТОПИЛОТ: ВОЗВРАТ НА СОБСТВЕННУЮ ОРБИТАЛЬНУЮ БАЗУ."), false);
+                return InteractionResultHolder.success(stack);
+            }
             SpaceDimensionEvents.ensureSpaceWorld(space);
             serverPlayer.getPersistentData().putInt(DESTINATION, 0);
             serverPlayer.getPersistentData().putBoolean(FLIGHT, false);
