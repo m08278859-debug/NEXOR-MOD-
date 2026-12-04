@@ -88,7 +88,7 @@ public final class OrbitalSurveyScannerItem extends Item {
             var advancement = serverPlayer.getServer().getAdvancements().getAdvancement(
                     new ResourceLocation("nexorwatcher", "complete_orbital_survey"));
             if (advancement != null) serverPlayer.getAdvancements().award(advancement, "survey_complete");
-            serverPlayer.displayClientMessage(Component.literal("§b§lОРБИТАЛЬНАЯ ЭКСПЕДИЦИЯ ЗАВЕРШЕНА! §fВсе три типа астероидов изучены."), false);
+            serverPlayer.displayClientMessage(Component.literal("§b§lОРБИТАЛЬНАЯ ЭКСПЕДИЦИЯ ЗАВЕРШЕНА! §fВсе четыре типа астероидов изучены."), false);
         }
         serverPlayer.getPersistentData().putLong(LAST_SCAN_KEY, now);
         serverPlayer.getPersistentData().putBoolean(HAS_SCANNED_KEY, true);
