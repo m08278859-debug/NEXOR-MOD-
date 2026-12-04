@@ -226,11 +226,9 @@ public final class FirstLabGeneration {
         }
         place(level, new BlockPos(x, y + 9, z), ModBlocks.ROCKET_HULL.get().defaultBlockState(), 3);
         place(level, new BlockPos(x, y + 10, z), Blocks.POINTED_DRIPSTONE.defaultBlockState(), 3);
-        place(level, new BlockPos(x, y + 1, z), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
-        for (int dy = 1; dy <= 4; dy++) {
-            place(level, new BlockPos(x - 2, y + dy, z), Blocks.RED_CONCRETE.defaultBlockState(), 3);
-            place(level, new BlockPos(x + 2, y + dy, z), Blocks.RED_CONCRETE.defaultBlockState(), 3);
-        }
+        // Engine and four stabilizers are installed only after the player brings the parts.
+        // Their block models have solid collision, so the assembled rocket is not decorative-only.
+        place(level, new BlockPos(x, y + 1, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         for (int dx : new int[]{-5, 5}) for (int dz : new int[]{-5, 5})
             for (int dy = 1; dy <= 4; dy++)
                 place(level, new BlockPos(x + dx, y + dy, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
