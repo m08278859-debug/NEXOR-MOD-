@@ -29,8 +29,16 @@ This document is the implementation brief for the next content branch. It is not
 - Planet pass: Astra, Cryon, and Ferrum now receive distinct surface landmarks and small impact-crater rims using planet-appropriate materials. This adds local points of interest, but does not yet replace the compact spherical terrain with full biome-based planetary generation.
 - Added two peaceful space species, the Void Drifter and Crystal Crawler. They can appear occasionally near explored planet surfaces and wander without attacking the player.
 - Added a rare spatial anomaly event with portal/end-rod particles, a short slow-fall pulse, and an audio cue. It is intentionally harmless and infrequent so space remains exploration-focused.
-- Added a shared custom 3D creature model with animated fins, tail, head tracking, and a pulsing core; each species has a distinct model scale and existing mod skin. This is a first animation/model pass, not final bespoke high-resolution creature texturing.
+- Added a layered 3D creature model with animated fins, side armour plates, tail fin, head tracking, pulsing core, and crystal dorsal spines for the crystal variant.
+- Added individual original pixel-art skins for the Void Drifter and Crystal Mite, a dedicated space-terminal screen texture, and a separate framed solar-panel texture.
+- Added three original synthesized OGG sounds: quiet deep-space ambience, an orbital scanner ping, and a soft creature call. The sounds are registered and connected to space exploration events. These are a first audio/texture pass, not a final high-resolution asset library.
 - Static checks and the build/test queue are in progress. A successful Forge build and actual client/server playtest are still required; do not label the cosmic chapter release-ready until those pass.
+
+## Earth chapter — first implementation pass
+- Extended the first laboratory with a connected security room and maintenance workshop, using reinforced wall/floor/ceiling blocks.
+- Added security consoles, camera props, a security network terminal, a storage crate with camera batteries and basic supplies, and a repair workshop with a screwdriver cabinet.
+- Added a vent entrance in the main laboratory's outer wall and connected it to the maintenance duct network. Duct clearance is now one block high so the player must crawl through it.
+- This is only the first Earth-area pass. The full three-location progression, 25/40/100 task sequence, all later vent routes, R9 story sequence, and complete enemy/boss content are still outstanding.
 
 ## Cosmic exploration
 - Add a separate parallel-reality dimension with procedurally generated terrain and exploration in all directions within Minecraft's world-height and world-border limits. Truly infinite vertical height is not supported by vanilla Minecraft's world format.
