@@ -25,8 +25,7 @@ public final class OrbitalSolarEvents {
     @SubscribeEvent
     public static void onSolarPanelUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-                || !(event.getLevel() instanceof Level level)
-                || level.isClientSide
+                || event.getLevel().isClientSide
                 || !event.getLevel().getBlockState(event.getPos()).is(Blocks.BLUE_STAINED_GLASS)
                 || event.getPos().getY() < 180
                 || player.getY() < 180) {
@@ -34,7 +33,7 @@ public final class OrbitalSolarEvents {
         }
 
         event.setCanceled(true);
-        long now = level.getGameTime();
+        long now = event.getLevel().getGameTime();
         long last = player.getPersistentData().getLong(LAST_CHARGE_KEY);
         long remaining = CHARGE_COOLDOWN_TICKS - (now - last);
         if (last > 0 && remaining > 0) {
