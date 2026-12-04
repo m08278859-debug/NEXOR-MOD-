@@ -87,9 +87,11 @@ public class StationKitItem extends Item {
             }
         }
 
-        consume(serverPlayer, ModItems.STATION_CORE.get(), 1);
-        consume(serverPlayer, ModItems.SOLAR_PANEL.get(), REQUIRED_SOLAR);
-        consume(serverPlayer, ModItems.STATION_HULL.get(), REQUIRED_HULL);
+        if (!serverPlayer.getAbilities().instabuild) {
+            consume(serverPlayer, ModItems.STATION_CORE.get(), 1);
+            consume(serverPlayer, ModItems.SOLAR_PANEL.get(), REQUIRED_SOLAR);
+            consume(serverPlayer, ModItems.STATION_HULL.get(), REQUIRED_HULL);
+        }
         serverPlayer.sendSystemMessage(Component.literal("§b§lNEXOR ORBITAL STATION"));
         serverPlayer.sendSystemMessage(Component.literal("§fСтанция собрана на высоте " + y + ". Ядро и четыре солнечных крыла установлены."));
         if (!serverPlayer.getAbilities().instabuild) kit.shrink(1);
