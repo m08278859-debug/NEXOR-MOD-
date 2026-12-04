@@ -26,7 +26,7 @@ jobs:
       - name: Smoke-test Forge server world creation
         run: |
           mkdir -p run
-          printf 'eula=true\\n' > run/eula.txt
+                    printf 'eula=true\n' > run/eula.txt
           set +e
           timeout 180s gradle runServer --no-daemon
           status=$?
