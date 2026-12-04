@@ -36,5 +36,10 @@
   "advancements.nexorwatcher.complete_orbital_survey.description": "Найди и изучи четыре типа астероидов на орбитальной станции, включая ледяной.",
   "item.nexorwatcher.space_navigator": "Навигатор космического челнока",
   "advancements.nexorwatcher.satellite_network.title": "Связь между мирами",
-  "advancements.nexorwatcher.satellite_network.description": "Восстанови связь на трёх спутниковых ретрансляторах."
+  "advancements.nexorwatcher.satellite_network.description": "Восстанови связь на трёх спутниковых ретрансляторах.",
+  "block.nexorwatcher.space_station_computer": "Компьютер космической станции",
+  "entity.nexorwatcher.void_drifter": "Пустотный скат",
+  "entity.nexorwatcher.crystal_mite": "Кристаллический ползун",
+  "advancements.nexorwatcher.space_research_complete.title": "Исследователь космоса",
+  "advancements.nexorwatcher.space_research_complete.description": "Восстанови спутниковую сеть и изучи четыре типа космических объектов."
 }
