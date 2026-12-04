@@ -25,7 +25,7 @@ public final class SpaceSurvivalEvents {
         // The station interior is deliberately exempt while it is below the threshold.
         boolean exposed = (player.getY() >= 180.0D && player.level().canSeeSky(player.blockPosition()))
             || (player.serverLevel().dimension() == SpaceNavigatorItem.SPACE_DIMENSION
-                && player.level().canSeeSky(player.blockPosition());
+                && player.level().canSeeSky(player.blockPosition()));
         if (!exposed) {
             // Sealed habitats and underground areas are safe: stop suffocation cadence
             // and allow the warning to be shown again if the player exits without oxygen.
