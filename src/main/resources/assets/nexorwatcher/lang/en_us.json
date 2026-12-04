@@ -41,5 +41,8 @@
   "entity.nexorwatcher.void_drifter": "Void Drifter",
   "entity.nexorwatcher.crystal_mite": "Crystal Crawler",
   "advancements.nexorwatcher.space_research_complete.title": "Cosmic Researcher",
-  "advancements.nexorwatcher.space_research_complete.description": "Restore the satellite network and survey four types of cosmic objects."
+  "advancements.nexorwatcher.space_research_complete.description": "Restore the satellite network and survey four types of cosmic objects.",
+  "subtitles.nexorwatcher.space_ambience": "Deep-space hum",
+  "subtitles.nexorwatcher.orbital_scan": "Orbital scanner ping",
+  "subtitles.nexorwatcher.space_creature_idle": "Space creature call"
 }
