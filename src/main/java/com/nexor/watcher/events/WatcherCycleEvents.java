@@ -151,7 +151,7 @@ public final class WatcherCycleEvents {
         double yaw = Math.toRadians(player.getYRot());
         double forwardX = -Math.sin(yaw);
         double forwardZ = Math.cos(yaw);
-        double side = serverLevel.random.nextBoolean() ? 1.4D : -1.4D;
+        double side = level.random.nextBoolean() ? 1.4D : -1.4D;
         double x = player.getX() + forwardX * 5.0D + Math.cos(yaw) * side;
         double z = player.getZ() + forwardZ * 5.0D + Math.sin(yaw) * side;
         watcher.moveTo(x, player.getY(), z, player.getYRot() + 180.0F, 0.0F);
@@ -188,8 +188,8 @@ public final class WatcherCycleEvents {
                     net.minecraft.core.BlockPos feet = new net.minecraft.core.BlockPos(tx, ty, tz);
                     net.minecraft.core.BlockPos head = feet.above(), floor = feet.below();
                     if (!serverLevel.getBlockState(floor).isSolidRender(serverLevel, floor)
-                            || !level.getBlockState(feet).getCollisionShape(serverLevel, feet).isEmpty()
-                            || !level.getBlockState(head).getCollisionShape(serverLevel, head).isEmpty()) continue;
+                            || !serverLevel.getBlockState(feet).getCollisionShape(serverLevel, feet).isEmpty()
+                            || !serverLevel.getBlockState(head).getCollisionShape(serverLevel, head).isEmpty()) continue;
                     net.minecraft.world.phys.AABB destination = watcher.getBoundingBox().move(
                         tx + 0.5D - watcher.getX(), ty - watcher.getY(), tz + 0.5D - watcher.getZ());
                     if (!serverLevel.noCollision(watcher, destination)) continue;
