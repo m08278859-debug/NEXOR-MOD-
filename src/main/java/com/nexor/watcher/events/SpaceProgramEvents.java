@@ -264,7 +264,7 @@ public final class SpaceProgramEvents {
             }
         }
         if (level.getBlockState(new BlockPos(x, y + 9, z)).is(ModBlocks.ROCKET_HULL.get())) hullPieces++;
-        if (hullPieces < 64) return false;
+        if (hullPieces < 63) return false; // one of the 64 hull positions is occupied by the installed engine.
         if (!level.getBlockState(new BlockPos(x, y + 1, z)).is(ModBlocks.ROCKET_ENGINE_BLOCK.get())) return false;
         return level.getBlockState(new BlockPos(x - 2, y + 1, z)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
             && level.getBlockState(new BlockPos(x + 2, y + 1, z)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
