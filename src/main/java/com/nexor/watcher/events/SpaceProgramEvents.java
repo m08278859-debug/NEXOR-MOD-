@@ -2,6 +2,7 @@ package com.nexor.watcher.events;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.item.OxygenCanisterItem;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -86,7 +87,18 @@ public final class SpaceProgramEvents {
             message(player, "АВТОРИЗАЦИЯ ПРИНЯТА. КОНСОЛЬ ГОТОВА К ПРЕДПУСКОВОЙ ПРОВЕРКЕ.");
         } else if (stage == 2) {
             if (player.getPersistentData().getInt("nexor_rocket_countdown") > 0 || player.getPersistentData().getInt("nexor_rocket_flight") > 0) { message(player, "ЗАПУСК УЖЕ ВЫПОЛНЯЕТСЯ."); return; }
-            player.getPersistentData().putInt("nexor_rocket_base_y", level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ()));
+            int rocketX = spawn.getX() + 52;
+            int rocketZ = spawn.getZ();
+            int rocketY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rocketX, rocketZ);
+            if (!isAssembledRocket(level, rocketX, rocketY, rocketZ)) {
+                message(player, "ПРЕДПОЛЁТНАЯ ПРОВЕРКА: КОРПУС, ДВИГАТЕЛЬ И 4 СТАБИЛИЗАТОРА ДОЛЖНЫ БЫТЬ УСТАНОВЛЕНЫ.");
+                return;
+            }
+            if (player.getPersistentData().getInt(OxygenCanisterItem.OXYGEN_KEY) <= 0) {
+                message(player, "ПРЕДПОЛЁТНАЯ ПРОВЕРКА: ПОДКЛЮЧИ КИСЛОРОДНЫЙ БАЛЛОН ПЕРЕД СТАРТОМ.");
+                return;
+            }
+            player.getPersistentData().putInt("nexor_rocket_base_y", rocketY);
             player.getPersistentData().putInt("nexor_rocket_countdown", 100);
             message(player, "ПРЕДПУСКОВАЯ ПРОВЕРКА ЗАВЕРШЕНА. ЗАПУСК ЧЕРЕЗ 5 СЕКУНД!");
             level.playSound(null, console, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 1.0F, 0.8F);
@@ -241,6 +253,23 @@ public final class SpaceProgramEvents {
             if (advancement != null) player.getAdvancements().award(advancement, "earth_destroyed");
             player.displayClientMessage(Component.literal("§8§lРЕАЛЬНОСТЬ НЕРЕАЛЬНА"), false);
         }
+    }
+
+    private static boolean isAssembledRocket(ServerLevel level, int x, int y, int z) {
+        int hullPieces = 0;
+        for (int dy = 1; dy <= 8; dy++) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                if (level.getBlockState(new BlockPos(x + dx, y + dy, z + dz)).is(ModBlocks.ROCKET_HULL.get()))
+                    hullPieces++;
+            }
+        }
+        if (level.getBlockState(new BlockPos(x, y + 9, z)).is(ModBlocks.ROCKET_HULL.get())) hullPieces++;
+        if (hullPieces < 64) return false;
+        if (!level.getBlockState(new BlockPos(x, y + 1, z)).is(ModBlocks.ROCKET_ENGINE_BLOCK.get())) return false;
+        return level.getBlockState(new BlockPos(x - 2, y + 1, z)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
+            && level.getBlockState(new BlockPos(x + 2, y + 1, z)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
+            && level.getBlockState(new BlockPos(x, y + 1, z - 2)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
+            && level.getBlockState(new BlockPos(x, y + 1, z + 2)).is(ModBlocks.ROCKET_FIN_BLOCK.get());
     }
 
     private static void buildOrbitalArrivalModule(ServerLevel level, BlockPos center) {
