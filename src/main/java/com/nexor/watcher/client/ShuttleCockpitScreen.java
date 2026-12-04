@@ -44,8 +44,12 @@ public class ShuttleCockpitScreen extends Screen {
         g.fill(cx-122,height/2-104,cx+122,height/2+140,0xE0101B2A);
         g.fill(cx-119,height/2-101,cx+119,height/2+137,0xFF263D50);
         g.drawCenteredString(font,"NEXOR // ПАНЕЛЬ УПРАВЛЕНИЯ",cx,height/2-95,0xFF75E6FF);
-        g.drawCenteredString(font,"Курс меняется движением мыши / обзором камеры",cx,height/2-82,0xFFE5F5FF);
+        g.drawCenteredString(font,"Зажми ПКМ и веди мышь — управление курсом",cx,height/2-82,0xFFE5F5FF);
         super.render(g,mouseX,mouseY,partialTick);
+    }
+    @Override public boolean mouseDragged(double mouseX,double mouseY,int button,double dragX,double dragY){
+        if(button==1 && Minecraft.getInstance().player!=null){Minecraft.getInstance().player.turn(dragX*3.2D,dragY*3.2D);return true;}
+        return super.mouseDragged(mouseX,mouseY,button,dragX,dragY);
     }
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){Minecraft.getInstance().setScreen(null);}
