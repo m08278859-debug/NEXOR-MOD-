@@ -79,6 +79,10 @@ public class SpaceNavigatorItem extends Item {
             space.addFreshEntity(shuttle);
             if (serverPlayer.startRiding(shuttle, true)) {
                 serverPlayer.getPersistentData().putBoolean(FLIGHT, true);
+                serverPlayer.getPersistentData().putBoolean("nexor_shuttle_engine", true);
+                serverPlayer.getPersistentData().putInt("nexor_shuttle_throttle", 2);
+                serverPlayer.getPersistentData().putBoolean("nexor_shuttle_ascend", false);
+                serverPlayer.getPersistentData().putBoolean("nexor_shuttle_descend", false);
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fТЫ В КАБИНЕ. ПОВОРАЧИВАЙ КАМЕРУ ДЛЯ УПРАВЛЕНИЯ ПОЛЁТОМ. ПОВТОРНЫЙ КЛИК — ПОСАДКА."), false);
             } else {
                 shuttle.discard();
