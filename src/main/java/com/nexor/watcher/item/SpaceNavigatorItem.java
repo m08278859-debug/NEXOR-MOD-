@@ -83,11 +83,19 @@ public class SpaceNavigatorItem extends Item {
             stopShuttle(serverPlayer);
             serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fПОСАДКА ЗАВЕРШЕНА. ЧЕЛНОК ОСТАЛСЯ РЯДОМ."), true);
         } else {
-            SpaceShuttleEntity shuttle = ModEntities.SPACE_SHUTTLE.get().create(space);
-            if (shuttle == null) return InteractionResultHolder.fail(stack);
-            shuttle.moveTo(serverPlayer.getX(), serverPlayer.getY() - 0.45D, serverPlayer.getZ(),
-                serverPlayer.getYRot(), serverPlayer.getXRot());
-            space.addFreshEntity(shuttle);
+            SpaceShuttleEntity shuttle = space.getEntitiesOfClass(
+                SpaceShuttleEntity.class, serverPlayer.getBoundingBox().inflate(8.0D),
+                candidate -> candidate.getPassengers().isEmpty())
+                .stream()
+                .min(java.util.Comparator.comparingDouble(serverPlayer::distanceToSqr))
+                .orElse(null);
+            if (shuttle == null) {
+                shuttle = ModEntities.SPACE_SHUTTLE.get().create(space);
+                if (shuttle == null) return InteractionResultHolder.fail(stack);
+                shuttle.moveTo(serverPlayer.getX(), serverPlayer.getY() - 0.45D, serverPlayer.getZ(),
+                    serverPlayer.getYRot(), serverPlayer.getXRot());
+                space.addFreshEntity(shuttle);
+            }
             if (serverPlayer.startRiding(shuttle, true)) {
                 serverPlayer.getPersistentData().putBoolean(FLIGHT, true);
                 serverPlayer.getPersistentData().putBoolean("nexor_shuttle_engine", true);
@@ -104,9 +112,9 @@ public class SpaceNavigatorItem extends Item {
     }
 
     private static void stopShuttle(ServerPlayer player) {
-        if (player.getVehicle() instanceof SpaceShuttleEntity shuttle) {
+        if (player.getVehicle() instanceof SpaceShuttleEntity) {
+            // Leave the shuttle parked at its current position so it can be boarded again.
             player.stopRiding();
-            shuttle.discard();
         }
         player.getPersistentData().putBoolean(FLIGHT, false);
     }
