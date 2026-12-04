@@ -40,7 +40,7 @@ public class SpaceNavigatorItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        if (serverPlayer.serverLevel().dimension() != SPACE_DIMENSION) {
+        if (!serverPlayer.serverLevel().dimension().equals(SPACE_DIMENSION)) {
             SpaceDimensionEvents.ensureSpaceWorld(space);
             serverPlayer.getPersistentData().putInt(DESTINATION, 0);
             serverPlayer.getPersistentData().putBoolean(FLIGHT, false);
@@ -86,7 +86,7 @@ public class SpaceNavigatorItem extends Item {
         public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
             if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
             if (!player.getPersistentData().getBoolean(FLIGHT)) return;
-            if (player.serverLevel().dimension() != SPACE_DIMENSION) {
+            if (!player.serverLevel().dimension().equals(SPACE_DIMENSION)) {
                 player.getPersistentData().putBoolean(FLIGHT, false);
                 return;
             }
