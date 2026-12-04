@@ -80,15 +80,16 @@ public class StationKitItem extends Item {
         serverLevel.setBlock(center.offset(0, 1, -1), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
         serverLevel.setBlock(center.offset(1, 1, -1), Blocks.BARREL.defaultBlockState(), 3);
         serverLevel.setBlock(center.offset(-1, 1, -1), Blocks.LANTERN.defaultBlockState(), 3);
-        serverLevel.setBlock(center.above(2), Blocks.BEACON.defaultBlockState(), 3);
 
         // Four deployable solar wings with reinforced outer rails.
         for (int side : new int[]{-1, 1}) {
-            for (int dz = -2; dz <= 2; dz++) {
-                for (int dx = 8; dx <= 12; dx++) {
-                    boolean frame = dx == 8 || dx == 12 || dz == -2 || dz == 2;
-                    serverLevel.setBlock(center.offset(dx * side, 0, dz),
-                        frame ? Blocks.IRON_BLOCK.defaultBlockState() : ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
+            for (int offset = -2; offset <= 2; offset++) {
+                for (int distance = 8; distance <= 12; distance++) {
+                    boolean frame = distance == 8 || distance == 12 || offset == -2 || offset == 2;
+                    var wingBlock = frame ? Blocks.IRON_BLOCK.defaultBlockState()
+                        : ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState();
+                    serverLevel.setBlock(center.offset(side * distance, 0, offset), wingBlock, 3);
+                    serverLevel.setBlock(center.offset(offset, 0, side * distance), wingBlock, 3);
                 }
             }
         }
@@ -99,9 +100,11 @@ public class StationKitItem extends Item {
             if (ring >= 49 && ring <= 64)
                 serverLevel.setBlock(center.offset(dx, 0, dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         }
-        for (int dy = 1; dy <= 5; dy++)
+        // Antenna mast is mounted above the pressure roof, never through the habitat interior.
+        serverLevel.setBlock(center.offset(0, 6, 0), Blocks.BEACON.defaultBlockState(), 3);
+        for (int dy = 7; dy <= 10; dy++)
             serverLevel.setBlock(center.offset(0, dy, 0), Blocks.IRON_BARS.defaultBlockState(), 3);
-        serverLevel.setBlock(center.offset(0, 6, 0), Blocks.END_ROD.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 11, 0), Blocks.END_ROD.defaultBlockState(), 3);
         for (int side : new int[]{-1, 1}) {
             serverLevel.setBlock(center.offset(side * 7, 1, 0), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
             serverLevel.setBlock(center.offset(side * 7, 2, 0), Blocks.SEA_LANTERN.defaultBlockState(), 3);
