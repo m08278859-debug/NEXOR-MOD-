@@ -18,6 +18,11 @@ public final class ModNetwork {
             LivesSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, JumpscarePacket.class, JumpscarePacket::encode, JumpscarePacket::decode,
             JumpscarePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, OpenLabComputerPacket.class, OpenLabComputerPacket::encode, OpenLabComputerPacket::decode,
+            OpenLabComputerPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+    public static void openLabComputer(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenLabComputerPacket());
     }
     public static void syncLives(ServerPlayer player, int lives) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LivesSyncPacket(lives));
