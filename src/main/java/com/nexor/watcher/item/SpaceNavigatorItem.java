@@ -1,6 +1,8 @@
 package com.nexor.watcher.item;
 
 import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.SpaceShuttleEntity;
 import com.nexor.watcher.events.SpaceDimensionEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -14,9 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 public class SpaceNavigatorItem extends Item {
     public static final ResourceKey<Level> SPACE_DIMENSION = ResourceKey.create(
@@ -49,14 +48,14 @@ public class SpaceNavigatorItem extends Item {
                 serverPlayer.displayClientMessage(Component.literal("§bСИСТЕМА ЖИЗНЕОБЕСПЕЧЕНИЯ: НАЧАЛЬНЫЙ ЗАПАС КИСЛОРОДА — 5 МИНУТ."), false);
             }
             serverPlayer.teleportTo(space, 0.5D, 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
-            serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fЧЕЛНОК ПРИБЫЛ НА ПЛАНЕТУ АСТРА. ПРАВЫЙ КЛИК — РУЧНОЕ УПРАВЛЕНИЕ ПОЛЁТОМ."), false);
+            serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fЧЕЛНОК ПРИБЫЛ НА ПЛАНЕТУ АСТРА. ПРАВЫЙ КЛИК — СЕСТЬ В КОСМИЧЕСКИЙ ЧЕЛНОК."), false);
             return InteractionResultHolder.success(stack);
         }
 
         if (serverPlayer.isShiftKeyDown()) {
+            stopShuttle(serverPlayer);
             int next = (serverPlayer.getPersistentData().getInt(DESTINATION) + 1) % 4;
             serverPlayer.getPersistentData().putInt(DESTINATION, next);
-            serverPlayer.getPersistentData().putBoolean(FLIGHT, false);
             if (next == 3) {
                 ServerLevel overworld = serverPlayer.getServer().overworld();
                 var spawn = overworld.getSharedSpawnPos();
@@ -69,33 +68,31 @@ public class SpaceNavigatorItem extends Item {
                 serverPlayer.teleportTo(space, xs[next], 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: " + names[next] + ". ПЕРЕМЕЩЕНИЕ ЗАВЕРШЕНО."), false);
             }
+        } else if (serverPlayer.getVehicle() instanceof SpaceShuttleEntity) {
+            stopShuttle(serverPlayer);
+            serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fПОСАДКА ЗАВЕРШЕНА. ЧЕЛНОК ОСТАЛСЯ РЯДОМ."), true);
         } else {
-            boolean active = !serverPlayer.getPersistentData().getBoolean(FLIGHT);
-            serverPlayer.getPersistentData().putBoolean(FLIGHT, active);
-            serverPlayer.displayClientMessage(Component.literal(active
-                ? "§b[NEXOR SHUTTLE] §fРУЧНОЙ ПОЛЁТ ВКЛЮЧЁН. НАПРАВЛЯЙ ЧЕЛНОК ПОВОРОТОМ КАМЕРЫ; ПОВТОРНЫЙ КЛИК — ПОСАДКА."
-                : "§b[NEXOR SHUTTLE] §fРЕЖИМ ПОЛЁТА ВЫКЛЮЧЕН."), true);
+            SpaceShuttleEntity shuttle = ModEntities.SPACE_SHUTTLE.get().create(space);
+            if (shuttle == null) return InteractionResultHolder.fail(stack);
+            shuttle.moveTo(serverPlayer.getX(), serverPlayer.getY() - 0.45D, serverPlayer.getZ(),
+                serverPlayer.getYRot(), serverPlayer.getXRot());
+            space.addFreshEntity(shuttle);
+            if (serverPlayer.startRiding(shuttle, true)) {
+                serverPlayer.getPersistentData().putBoolean(FLIGHT, true);
+                serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fТЫ В КАБИНЕ. ПОВОРАЧИВАЙ КАМЕРУ ДЛЯ УПРАВЛЕНИЯ ПОЛЁТОМ. ПОВТОРНЫЙ КЛИК — ПОСАДКА."), false);
+            } else {
+                shuttle.discard();
+                serverPlayer.displayClientMessage(Component.literal("§cНЕ УДАЛОСЬ ЗАПУСТИТЬ ЧЕЛНОК."), true);
+            }
         }
         return InteractionResultHolder.success(stack);
     }
 
-    @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
-    public static final class FlightEvents {
-        private FlightEvents() {}
-        @SubscribeEvent
-        public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-            if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
-            if (!player.getPersistentData().getBoolean(FLIGHT)) return;
-            if (!player.serverLevel().dimension().equals(SPACE_DIMENSION)) {
-                player.getPersistentData().putBoolean(FLIGHT, false);
-                return;
-            }
-            if (player.isPassenger() || player.isSleeping()) return;
-            var look = player.getLookAngle();
-            player.setDeltaMovement(look.x * 0.85D, look.y * 0.85D, look.z * 0.85D);
-            player.hurtMarked = true;
-            player.fallDistance = 0.0F;
-            player.resetFallDistance();
+    private static void stopShuttle(ServerPlayer player) {
+        if (player.getVehicle() instanceof SpaceShuttleEntity shuttle) {
+            player.stopRiding();
+            shuttle.discard();
         }
+        player.getPersistentData().putBoolean(FLIGHT, false);
     }
 }
