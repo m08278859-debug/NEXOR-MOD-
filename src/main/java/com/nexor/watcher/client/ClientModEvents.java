@@ -4,7 +4,6 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.entity.SpaceCreatureEntity;
-import com.nexor.watcher.entity.SpaceShuttleEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.sounds.SoundEvents;
@@ -35,7 +34,6 @@ public final class ClientModEvents {
    int x=(width-faceSize)/2;
    int y=(height-faceSize)/2;
    ResourceLocation face=new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher_super.png");
-   // Crop the model's head-front UV from the 64x64 entity skin and enlarge it.
    graphics.blit(face,x,y,0,8.0F,8.0F,9,9,64,64);
    graphics.fill(0,0,width,Math.max(5,height/36),0xA0A00000);
    graphics.fill(0,height-Math.max(5,height/36),width,height,0xA0A00000);
@@ -59,7 +57,12 @@ public final class ClientModEvents {
    }
   });
  }
- @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);event.registerLayerDefinition(SpaceCreatureModel.LAYER,SpaceCreatureModel::createBodyLayer);event.registerLayerDefinition(SpaceShuttleModel.LAYER,SpaceShuttleModel::createBodyLayer);}
+ @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){
+  event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);
+  event.registerLayerDefinition(SpaceCreatureModel.LAYER,SpaceCreatureModel::createBodyLayer);
+  event.registerLayerDefinition(SpaceShuttleModel.LAYER,SpaceShuttleModel::createBodyLayer);
+  event.registerLayerDefinition(HeavyRocketModel.LAYER,HeavyRocketModel::createBodyLayer);
+ }
  @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event){
   event.registerEntityRenderer(ModEntities.WATCHER.get(),context->new MobRenderer<WatcherEntity,WatcherModel>(context,new WatcherModel(context.bakeLayer(WatcherModel.LAYER)),0.72F){
    @Override public ResourceLocation getTextureLocation(WatcherEntity entity){return new ResourceLocation(NexorWatcher.MODID,entity.isSuperForm()?"textures/entity/watcher_super.png":"textures/entity/watcher.png");}
