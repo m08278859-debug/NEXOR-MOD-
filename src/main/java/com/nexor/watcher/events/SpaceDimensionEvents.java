@@ -1,15 +1,12 @@
 package com.nexor.watcher.events;
 
 import com.nexor.watcher.NexorWatcher;
-import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.item.SpaceNavigatorItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightningRodBlock;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -70,7 +67,7 @@ public final class SpaceDimensionEvents {
         level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx - 5, sy, sz), Blocks.SOLAR_PANEL.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx - 5, sy, sz), com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx + 5, sy, sz), Blocks.SOLAR_PANEL.defaultBlockState(), 3);
     }
 
