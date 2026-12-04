@@ -1,6 +1,7 @@
 package com.nexor.watcher.item;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -81,6 +82,12 @@ public final class OrbitalSurveyScannerItem extends Item {
         if ((newlyFound & 2) != 0) grantSurveyLog(serverPlayer, "Медный метеорит");
         if ((newlyFound & 4) != 0) grantSurveyLog(serverPlayer, "Кристаллический астероид");
         serverPlayer.getPersistentData().putInt("nexor_orbital_discovery_mask", newMask);
+        if (newMask == 7 && oldMask != 7) {
+            var advancement = serverPlayer.getServer().getAdvancements().getAdvancement(
+                    new ResourceLocation("nexorwatcher", "complete_orbital_survey"));
+            if (advancement != null) serverPlayer.getAdvancements().award(advancement, "survey_complete");
+            serverPlayer.displayClientMessage(Component.literal("§b§lОРБИТАЛЬНАЯ ЭКСПЕДИЦИЯ ЗАВЕРШЕНА! §fВсе три типа астероидов изучены."), false);
+        }
         serverPlayer.getPersistentData().putLong(LAST_SCAN_KEY, now);
         serverPlayer.getPersistentData().putBoolean(HAS_SCANNED_KEY, true);
         serverPlayer.displayClientMessage(Component.literal("§b§lNEXOR — ГЕОЛОГИЧЕСКОЕ СКАНИРОВАНИЕ"), false);
