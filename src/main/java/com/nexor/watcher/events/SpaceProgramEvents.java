@@ -2,6 +2,7 @@ package com.nexor.watcher.events;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.item.OtherSideKeyItem;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,6 +16,11 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.ITeleporter;
+import java.util.function.Function;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -124,7 +130,26 @@ public final class SpaceProgramEvents {
             if (flight == 0) {
                 player.getPersistentData().putInt(STAGE, 3);
                 player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
-                message(player, "РАКЕТА ДОСТИГЛА ОРБИТЫ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
+                if (!player.getInventory().contains(new ItemStack(ModItems.WHITE_EYE.get())))
+                    player.getInventory().add(new ItemStack(ModItems.WHITE_EYE.get()));
+                ServerLevel destination = player.server.getLevel(OtherSideKeyItem.OTHER_SIDE);
+                if (destination != null) {
+                    destination.getChunk(0, 0);
+                    int landingY = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0) + 2;
+                    BlockPos landing = new BlockPos(0, landingY, 0);
+                    player.changeDimension(destination, new ITeleporter() {
+                        @Override
+                        public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
+                                                        Function<ServerLevel, PortalInfo> defaultInfo) {
+                            return new PortalInfo(new Vec3(
+                                landing.getX() + 0.5D, landing.getY(), landing.getZ() + 0.5D),
+                                Vec3.ZERO, entity.getYRot(), entity.getXRot());
+                        }
+                    });
+                    player.displayClientMessage(Component.literal("§5РАКЕТА ДОСТИГЛА ДРУГОГО МИРА. ВЫСАДКА ЗАВЕРШЕНА."), false);
+                } else {
+                    message(player, "РАКЕТА ДОСТИГЛА ОРБИТЫ, НО СИСТЕМА ВЫСАДКИ НЕ ОТВЕЧАЕТ.");
+                }
             }
         }
         int scene = player.getPersistentData().getInt(SCENE_TIMER);
