@@ -32,7 +32,7 @@ public final class SpaceSurvivalEvents {
                 player.displayClientMessage(Component.literal("§bКИСЛОРОД: " + (oxygen / 20 / 60) + " мин."), true);
             }
             if (oxygen == 0) {
-                player.getPersistentData().putInt(WARNING_KEY, 1);
+                player.getPersistentData().putBoolean(WARNING_KEY, true);
                 player.displayClientMessage(Component.literal("§cКИСЛОРОД ЗАКОНЧИЛСЯ! СРОЧНО ВОССТАНОВИ ЗАПАС."), false);
             }
             return;
