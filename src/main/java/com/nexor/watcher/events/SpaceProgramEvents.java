@@ -333,7 +333,7 @@ public final class SpaceProgramEvents {
             for (int dx = 9; dx <= 13; dx++) {
                 boolean frame = dx == 9 || dx == 13 || dz == -2 || dz == 2;
                 level.setBlock(center.offset(side * dx, 0, dz),
-                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.BLUE_STAINED_GLASS.defaultBlockState(), 3);
+                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
             }
         level.setBlock(center.offset(0, 6, 0), Blocks.END_ROD.defaultBlockState(), 3);
         level.setBlock(center.offset(-3, 2, 0), Blocks.SEA_LANTERN.defaultBlockState(), 3);
