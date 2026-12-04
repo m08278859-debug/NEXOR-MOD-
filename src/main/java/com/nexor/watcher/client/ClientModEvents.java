@@ -3,6 +3,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
+import com.nexor.watcher.entity.SpaceCreatureEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.sounds.SoundEvents;
@@ -57,11 +58,17 @@ public final class ClientModEvents {
    }
   });
  }
- @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);}
+ @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);event.registerLayerDefinition(SpaceCreatureModel.LAYER,SpaceCreatureModel::createBodyLayer);}
  @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event){
   event.registerEntityRenderer(ModEntities.WATCHER.get(),context->new MobRenderer<WatcherEntity,WatcherModel>(context,new WatcherModel(context.bakeLayer(WatcherModel.LAYER)),0.72F){
    @Override public ResourceLocation getTextureLocation(WatcherEntity entity){return new ResourceLocation(NexorWatcher.MODID,entity.isSuperForm()?"textures/entity/watcher_super.png":"textures/entity/watcher.png");}
    @Override protected void scale(WatcherEntity entity,PoseStack poseStack,float partialTick){super.scale(entity,poseStack,partialTick);if(entity.isSuperForm())poseStack.scale(1.32F,1.32F,1.32F);}
+  });
+  event.registerEntityRenderer(ModEntities.VOID_DRIFTER.get(),context->new MobRenderer<SpaceCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.38F){
+   @Override public ResourceLocation getTextureLocation(SpaceCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher.png");}
+  });
+  event.registerEntityRenderer(ModEntities.CRYSTAL_MITE.get(),context->new MobRenderer<SpaceCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.34F){
+   @Override public ResourceLocation getTextureLocation(SpaceCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher_super.png");}
   });
  }
 }
