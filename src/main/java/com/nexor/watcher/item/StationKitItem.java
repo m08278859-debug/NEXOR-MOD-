@@ -40,7 +40,7 @@ public class StationKitItem extends Item {
             return InteractionResultHolder.fail(kit);
         }
 
-        int y = Math.max(player.getBlockY() + 28, 150);
+        int y = Math.max(player.getBlockY() + 28, 190);
         if (y + 12 >= level.getMaxBuildHeight()) {
             serverPlayer.sendSystemMessage(Component.literal("§cНедостаточно высоты для орбитальной станции."));
             return InteractionResultHolder.fail(kit);
@@ -76,7 +76,7 @@ public class StationKitItem extends Item {
         serverLevel.setBlock(center.offset(-1, 1, -1), Blocks.LANTERN.defaultBlockState(), 3);
         serverLevel.setBlock(center.above(2), Blocks.BEACON.defaultBlockState(), 3);
 
-        // Four deployable solar wings.
+        // Four deployable solar wings with reinforced outer rails.
         for (int side : new int[]{-1, 1}) {
             for (int dz = -2; dz <= 2; dz++) {
                 for (int dx = 8; dx <= 12; dx++) {
@@ -85,6 +85,20 @@ public class StationKitItem extends Item {
                         frame ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.BLUE_STAINED_GLASS.defaultBlockState(), 3);
                 }
             }
+        }
+        // Docking collar, antenna mast and external service lights make the station readable
+        // as a constructed orbital facility rather than a free-floating glass box.
+        for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+            int ring = dx * dx + dz * dz;
+            if (ring >= 49 && ring <= 64)
+                serverLevel.setBlock(center.offset(dx, 0, dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        for (int dy = 1; dy <= 5; dy++)
+            serverLevel.setBlock(center.offset(0, dy, 0), Blocks.IRON_BARS.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 6, 0), Blocks.END_ROD.defaultBlockState(), 3);
+        for (int side : new int[]{-1, 1}) {
+            serverLevel.setBlock(center.offset(side * 7, 1, 0), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            serverLevel.setBlock(center.offset(side * 7, 2, 0), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
 
         if (!serverPlayer.getAbilities().instabuild) {
