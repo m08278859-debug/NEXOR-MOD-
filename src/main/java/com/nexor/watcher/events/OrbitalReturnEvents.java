@@ -36,7 +36,15 @@ public final class OrbitalReturnEvents {
         BlockPos spawn = level.getSharedSpawnPos();
         BlockPos orbitalCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
         BlockPos returnTerminal = orbitalCenter.offset(2, 1, 1);
-        if (!event.getPos().equals(returnTerminal)) return;
+        boolean firstHabitatTerminal = event.getPos().equals(returnTerminal);
+
+        BlockPos kitCenter = new BlockPos(
+                player.getPersistentData().getInt("nexor_kit_station_x"),
+                player.getPersistentData().getInt("nexor_kit_station_y"),
+                player.getPersistentData().getInt("nexor_kit_station_z"));
+        boolean outpostTerminal = player.getPersistentData().getBoolean("nexor_kit_station_built")
+                && event.getPos().equals(kitCenter.offset(2, 1, 1));
+        if (!firstHabitatTerminal && !outpostTerminal) return;
 
         event.setCanceled(true);
         if (player.getPersistentData().getInt(SPACE_STAGE) < 3) {
