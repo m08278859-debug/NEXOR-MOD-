@@ -62,7 +62,7 @@ public final class SpaceDimensionEvents {
         for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++) {
             boolean frame = Math.abs(dx) == 3 || Math.abs(dz) == 2;
             level.setBlock(new BlockPos(sx + dx, sy, sz + dz),
-                frame ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
+                frame ? Blocks.IRON_BLOCK.defaultBlockState() : com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
         }
         level.setBlock(new BlockPos(sx, sy + 1, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
@@ -90,11 +90,13 @@ public final class SpaceDimensionEvents {
             player.displayClientMessage(Component.literal("§b[NEXOR COMMS] §fРЕТРАНСЛЯТОР " + PLANET_NAMES[index] + " УЖЕ РАБОТАЕТ."), true);
             return;
         }
-        if (!consume(player, net.minecraft.world.item.Items.COPPER_INGOT, 3)
-                || !consume(player, net.minecraft.world.item.Items.REDSTONE, 2)) {
+        if (countItem(player, net.minecraft.world.item.Items.COPPER_INGOT) < 3
+                || countItem(player, net.minecraft.world.item.Items.REDSTONE) < 2) {
             player.displayClientMessage(Component.literal("§cНУЖНО ДЛЯ РЕМОНТА: 3 МЕДНЫХ СЛИТКА И 2 РЕДСТОУНА."), true);
             return;
         }
+        consume(player, net.minecraft.world.item.Items.COPPER_INGOT, 3);
+        consume(player, net.minecraft.world.item.Items.REDSTONE, 2);
         player.getPersistentData().putBoolean(key, true);
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,
             net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.4F);
@@ -108,6 +110,12 @@ public final class SpaceDimensionEvents {
                 new ResourceLocation(NexorWatcher.MODID, "satellite_network"));
             if (advancement != null) player.getAdvancements().award(advancement, "network_online");
         }
+    }
+
+    private static int countItem(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int found = 0;
+        for (var stack : player.getInventory().items) if (stack.is(item)) found += stack.getCount();
+        return found;
     }
 
     private static boolean consume(ServerPlayer player, net.minecraft.world.item.Item item, int amount) {
