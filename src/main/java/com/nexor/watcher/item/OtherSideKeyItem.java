@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
@@ -36,7 +37,14 @@ public class OtherSideKeyItem extends Item {
                 serverPlayer.displayClientMessage(Component.literal("§cИЗМЕРЕНИЕ ДРУГОЙ СТОРОНЫ НЕ ЗАГРУЖЕНО. ПРОВЕРЬТЕ ВЕРСИЮ МОДА."), true);
                 return InteractionResultHolder.fail(stack);
             }
-            BlockPos target = returning ? destination.getSharedSpawnPos() : new BlockPos(0, 7, 0);
+            BlockPos target;
+            if (returning) {
+                target = destination.getSharedSpawnPos();
+            } else {
+                destination.getChunk(0, 0);
+                int surfaceY = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+                target = new BlockPos(0, surfaceY + 2, 0);
+            }
             serverPlayer.changeDimension(destination, new ITeleporter() {
                 @Override
                 public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
