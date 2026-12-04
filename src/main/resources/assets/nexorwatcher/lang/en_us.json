@@ -31,5 +31,7 @@
   "block.nexorwatcher.location_computer": "Location Computer",
   "block.nexorwatcher.solar_panel_surface": "Orbital Station Solar Panel",
   "advancements.nexorwatcher.destroy_parallel_earth.title": "Parallel Earth Destroyed",
-  "advancements.nexorwatcher.destroy_parallel_earth.description": "Activate the orbital laser and witness the destruction of a parallel Earth."
+  "advancements.nexorwatcher.destroy_parallel_earth.description": "Activate the orbital laser and witness the destruction of a parallel Earth.",
+  "advancements.nexorwatcher.complete_orbital_survey.title": "Cosmic Cartographer",
+  "advancements.nexorwatcher.complete_orbital_survey.description": "Find and study three asteroid types at the orbital station."
 }
