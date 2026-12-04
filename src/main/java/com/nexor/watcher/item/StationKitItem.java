@@ -1,4 +1,5 @@
 package com.nexor.watcher.item;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -10,19 +11,109 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+
 public class StationKitItem extends Item {
- public StationKitItem(){super(new Item.Properties().stacksTo(1));}
- @Override public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand h){
-  ItemStack stack=p.getItemInHand(h); if(l.isClientSide)return InteractionResultHolder.success(stack);
-  if(!(p instanceof ServerPlayer sp)||!(l instanceof ServerLevel sl))return InteractionResultHolder.fail(stack);
-  if(!l.canSeeSky(p.blockPosition())){sp.sendSystemMessage(Component.literal("§cДля сборки станции нужно открытое небо."));return InteractionResultHolder.fail(stack);}
-  int y=Math.max(p.getBlockY()+28,150); if(y+12>=l.getMaxBuildHeight()){sp.sendSystemMessage(Component.literal("§cНедостаточно высоты."));return InteractionResultHolder.fail(stack);}
-  BlockPos c=new BlockPos(p.getBlockX(),y,p.getBlockZ());
-  for(int dx=-6;dx<=6;dx++)for(int dz=-6;dz<=6;dz++){boolean edge=Math.abs(dx)==6||Math.abs(dz)==6;sl.setBlock(c.offset(dx,0,dz),edge?Blocks.IRON_BLOCK.defaultBlockState():Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(),3);}
-  for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int dy=1;dy<=4;dy++){boolean wall=Math.abs(dx)==2||Math.abs(dz)==2;if(wall&&!(dz==2&&dx==0&&dy<=2))sl.setBlock(c.offset(dx,dy,dz),dy==4?Blocks.IRON_BLOCK.defaultBlockState():Blocks.TINTED_GLASS.defaultBlockState(),3);}
-  sl.setBlock(c.above(2),Blocks.BEACON.defaultBlockState(),3);sl.setBlock(c.offset(0,1,-1),Blocks.CRAFTING_TABLE.defaultBlockState(),3);sl.setBlock(c.offset(1,1,-1),Blocks.BARREL.defaultBlockState(),3);sl.setBlock(c.offset(-1,1,-1),Blocks.LANTERN.defaultBlockState(),3);
-  for(int side:new int[]{-1,1}){for(int dx=8;dx<=12;dx++)for(int dz=-2;dz<=2;dz++){sl.setBlock(c.offset(dx*side,0,dz),Blocks.BLUE_STAINED_GLASS.defaultBlockState(),3);if(dx==8||dx==12||dz==-2||dz==2)sl.setBlock(c.offset(dx*side,0,dz),Blocks.IRON_BLOCK.defaultBlockState(),3);}}
-  sp.sendSystemMessage(Component.literal("§b§lNEXOR ORBITAL STATION"));sp.sendSystemMessage(Component.literal("§fСтанция собрана: X "+c.getX()+" Y "+y+" Z "+c.getZ()));
-  if(!sp.getAbilities().instabuild)stack.shrink(1);return InteractionResultHolder.consume(stack);
- }
+    private static final int REQUIRED_HULL = 24;
+    private static final int REQUIRED_SOLAR = 4;
+
+    public StationKitItem() {
+        super(new Item.Properties().stacksTo(1));
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack kit = player.getItemInHand(hand);
+        if (level.isClientSide) return InteractionResultHolder.success(kit);
+        if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
+            return InteractionResultHolder.fail(kit);
+        }
+
+        if (!level.canSeeSky(player.blockPosition())) {
+            serverPlayer.sendSystemMessage(Component.literal("§cДля сборки станции нужна открытая стартовая площадка."));
+            return InteractionResultHolder.fail(kit);
+        }
+
+        if (count(serverPlayer, ModItems.STATION_CORE.get()) < 1
+                || count(serverPlayer, ModItems.SOLAR_PANEL.get()) < REQUIRED_SOLAR
+                || count(serverPlayer, ModItems.STATION_HULL.get()) < REQUIRED_HULL) {
+            serverPlayer.sendSystemMessage(Component.literal("§cНЕ ХВАТАЕТ ДЕТАЛЕЙ: 1 ЯДРО, 4 СОЛНЕЧНЫЕ ПАНЕЛИ, 24 СЕКЦИИ КОРПУСА."));
+            return InteractionResultHolder.fail(kit);
+        }
+
+        int y = Math.max(player.getBlockY() + 28, 150);
+        if (y + 12 >= level.getMaxBuildHeight()) {
+            serverPlayer.sendSystemMessage(Component.literal("§cНедостаточно высоты для орбитальной станции."));
+            return InteractionResultHolder.fail(kit);
+        }
+
+        BlockPos center = new BlockPos(player.getBlockX(), y, player.getBlockZ());
+
+        // Main pressure-deck footprint.
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                boolean rim = Math.abs(dx) == 6 || Math.abs(dz) == 6;
+                serverLevel.setBlock(center.offset(dx, 0, dz),
+                    rim ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+            }
+        }
+
+        // Central habitat module with a visible airlock opening.
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean wall = Math.abs(dx) == 3 || Math.abs(dz) == 2;
+                for (int dy = 1; dy <= 4; dy++) {
+                    if (!wall || (dz == 2 && dx == 0 && dy <= 2)) continue;
+                    serverLevel.setBlock(center.offset(dx, dy, dz),
+                        dy == 4 ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.TINTED_GLASS.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        // Reinforced observation window and interior equipment.
+        serverLevel.setBlock(center.offset(0, 2, -2), Blocks.GLASS.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(0, 1, -1), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(1, 1, -1), Blocks.BARREL.defaultBlockState(), 3);
+        serverLevel.setBlock(center.offset(-1, 1, -1), Blocks.LANTERN.defaultBlockState(), 3);
+        serverLevel.setBlock(center.above(2), Blocks.BEACON.defaultBlockState(), 3);
+
+        // Four deployable solar wings.
+        for (int side : new int[]{-1, 1}) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dx = 8; dx <= 12; dx++) {
+                    boolean frame = dx == 8 || dx == 12 || dz == -2 || dz == 2;
+                    serverLevel.setBlock(center.offset(dx * side, 0, dz),
+                        frame ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.BLUE_STAINED_GLASS.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        consume(serverPlayer, ModItems.STATION_CORE.get(), 1);
+        consume(serverPlayer, ModItems.SOLAR_PANEL.get(), REQUIRED_SOLAR);
+        consume(serverPlayer, ModItems.STATION_HULL.get(), REQUIRED_HULL);
+        serverPlayer.sendSystemMessage(Component.literal("§b§lNEXOR ORBITAL STATION"));
+        serverPlayer.sendSystemMessage(Component.literal("§fСтанция собрана на высоте " + y + ". Ядро и четыре солнечных крыла установлены."));
+        if (!serverPlayer.getAbilities().instabuild) kit.shrink(1);
+        return InteractionResultHolder.consume(kit);
+    }
+
+    private static int count(ServerPlayer player, Item item) {
+        int total = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(item)) total += stack.getCount();
+        }
+        return total;
+    }
+
+    private static boolean consume(ServerPlayer player, Item item, int amount) {
+        if (count(player, item) < amount) return false;
+        int remaining = amount;
+        for (ItemStack stack : player.getInventory().items) {
+            if (remaining <= 0) break;
+            if (!stack.is(item)) continue;
+            int take = Math.min(remaining, stack.getCount());
+            stack.shrink(take);
+            remaining -= take;
+        }
+        return remaining == 0;
+    }
 }
