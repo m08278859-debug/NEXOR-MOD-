@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class OrbitalSurveyScannerItem extends Item {
     private static final String LAST_SCAN_KEY = "nexor_orbital_scanner_last";
+    private static final String HAS_SCANNED_KEY = "nexor_orbital_scanner_used";
     private static final long SCAN_COOLDOWN = 400L;
 
     public OrbitalSurveyScannerItem() {
@@ -31,10 +32,15 @@ public final class OrbitalSurveyScannerItem extends Item {
         if (level.isClientSide) return InteractionResultHolder.success(stack);
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResultHolder.pass(stack);
 
+        if (serverPlayer.getY() < 180.0D) {
+            serverPlayer.displayClientMessage(Component.literal("§cОРБИТАЛЬНЫЙ СКАНЕР РАБОТАЕТ ТОЛЬКО НА ВЫСОТЕ ОРБИТАЛЬНОЙ СТАНЦИИ."), true);
+            return InteractionResultHolder.consume(stack);
+        }
+
         long now = level.getGameTime();
         long last = serverPlayer.getPersistentData().getLong(LAST_SCAN_KEY);
         long remaining = SCAN_COOLDOWN - (now - last);
-        if (last > 0L && remaining > 0L) {
+        if (serverPlayer.getPersistentData().getBoolean(HAS_SCANNED_KEY) && remaining > 0L) {
             serverPlayer.displayClientMessage(Component.literal("§eСКАНЕР ПЕРЕЗАРЯЖАЕТСЯ: "
                     + Math.max(1, (remaining + 19) / 20) + " сек."), true);
             return InteractionResultHolder.consume(stack);
@@ -61,6 +67,7 @@ public final class OrbitalSurveyScannerItem extends Item {
         }
 
         serverPlayer.getPersistentData().putLong(LAST_SCAN_KEY, now);
+        serverPlayer.getPersistentData().putBoolean(HAS_SCANNED_KEY, true);
         serverPlayer.displayClientMessage(Component.literal("§b§lNEXOR — ГЕОЛОГИЧЕСКОЕ СКАНИРОВАНИЕ"), false);
         serverPlayer.displayClientMessage(Component.literal("§fЖелезо/железная руда: §e" + iron
                 + " §8| §fМедь/медная руда: §6" + copper), false);
