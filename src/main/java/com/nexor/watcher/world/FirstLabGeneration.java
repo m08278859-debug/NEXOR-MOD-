@@ -76,6 +76,18 @@ public final class FirstLabGeneration {
             processed++;
         }
         if (PENDING_BLOCKS.isEmpty()) {
+            // Place the first-time player inside the completed, sealed facility.
+            if (PENDING_LAB && PENDING_LEVEL != null && PENDING_PLAYER != null) {
+                ServerPlayer joining = PENDING_LEVEL.getServer().getPlayerList().getPlayer(PENDING_PLAYER);
+                if (joining != null) {
+                    BlockPos worldSpawn = PENDING_LEVEL.getSharedSpawnPos();
+                    int labX = worldSpawn.getX() + 14;
+                    int labZ = worldSpawn.getZ();
+                    int labY = PENDING_LEVEL.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, labX, labZ);
+                    joining.teleportTo(PENDING_LEVEL, labX + 0.5D, labY + 1.0D, labZ + 0.5D,
+                        joining.getYRot(), joining.getXRot());
+                }
+            }
             if (PENDING_LAB) PENDING_DATA.generated = true;
             if (PENDING_LAUNCH) PENDING_DATA.launchSiteGenerated = true;
             PENDING_DATA.setDirty();
@@ -267,7 +279,19 @@ public final class FirstLabGeneration {
                         if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
                             place(level, pos, Blocks.TINTED_GLASS.defaultBlockState(), 3);
                         } else if (dx == -9 && dz == 0 && dy <= 3) {
-                            place(level, pos, Blocks.AIR.defaultBlockState(), 3);
+                            if (dy == 1) {
+                                place(level, pos, Blocks.IRON_DOOR.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, Direction.EAST)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 3);
+                            } else if (dy == 2) {
+                                place(level, pos, Blocks.IRON_DOOR.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, Direction.EAST)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+                            } else {
+                                place(level, pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                            }
                         } else {
                             place(level, pos, Blocks.IRON_BLOCK.defaultBlockState(), 3);
                         }
