@@ -33,7 +33,7 @@ public final class OrbitalSolarEvents {
             return;
         }
         boolean deepSpace = event.getLevel() instanceof ServerLevel serverLevel
-                && serverLevel.dimension() == SpaceNavigatorItem.SPACE_DIMENSION;
+                && serverLevel.dimension().equals(SpaceNavigatorItem.SPACE_DIMENSION);
         if (!deepSpace && (event.getPos().getY() < 180 || player.getY() < 180)) return;
 
         event.setCanceled(true);
