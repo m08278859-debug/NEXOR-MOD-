@@ -344,6 +344,7 @@ public final class SpaceProgramEvents {
         buildAsteroidOutcrop(level, center, -6, -6, 0);
         buildAsteroidOutcrop(level, center, 6, -6, 1);
         buildAsteroidOutcrop(level, center, 0, 6, 2);
+        buildAsteroidOutcrop(level, center, -6, 6, 3);
     }
 
     private static void buildAsteroidOutcrop(ServerLevel level, BlockPos center, int x, int z, int type) {
@@ -360,10 +361,14 @@ public final class SpaceProgramEvents {
             level.setBlock(center.offset(x, 2, z), Blocks.IRON_ORE.defaultBlockState(), 3);
             level.setBlock(center.offset(x + 1, 2, z), Blocks.RAW_IRON_BLOCK.defaultBlockState(), 3);
             level.setBlock(center.offset(x - 1, 2, z), Blocks.IRON_ORE.defaultBlockState(), 3);
-        } else {
+        } else if (type == 2) {
             level.setBlock(center.offset(x, 2, z), Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
             level.setBlock(center.offset(x + 1, 2, z), Blocks.CALCITE.defaultBlockState(), 3);
             level.setBlock(center.offset(x - 1, 2, z), Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
+        } else {
+            level.setBlock(center.offset(x, 2, z), Blocks.BLUE_ICE.defaultBlockState(), 3);
+            level.setBlock(center.offset(x + 1, 2, z), Blocks.PACKED_ICE.defaultBlockState(), 3);
+            level.setBlock(center.offset(x - 1, 2, z), Blocks.ICE.defaultBlockState(), 3);
         }
     }
 
