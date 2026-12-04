@@ -1,6 +1,7 @@
 package com.nexor.watcher.item;
 
 import net.minecraft.core.BlockPos;
+import com.nexor.watcher.sound.ModSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,6 +49,8 @@ public final class OrbitalSurveyScannerItem extends Item {
                     + Math.max(1, (remaining + 19) / 20) + " сек."), true);
             return InteractionResultHolder.consume(stack);
         }
+
+        serverPlayer.playSound(ModSounds.ORBITAL_SCAN.get(), 0.75F, 1.0F);
 
         int iron = 0;
         int copper = 0;
