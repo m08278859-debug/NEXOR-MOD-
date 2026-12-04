@@ -90,3 +90,11 @@ The checklist is a work queue, not a statement that these features are already p
 ## Latest terrain pass
 - Added three jagged, planet-specific mountain formations to Astra, Cryon, and Ferrum, using distinct surface materials and summit details.
 - Still pending: real 3D shuttle entity/flight presentation, animated orbiting satellite entities, and a more cinematic Earth-destruction sequence. Build and in-game verification remain required.
+
+
+## Controllable 3D shuttle — first implementation
+- Added a dedicated `SpaceShuttleEntity` vehicle with a custom 3D mesh, fuselage, swept wings, cockpit canopy, twin rear thrusters and tail fins.
+- Registered the vehicle and its client renderer/model layer.
+- Space Navigator now spawns the shuttle, seats the player, and steers it using camera direction; using the navigator again dismounts and removes the shuttle. Shift-use keeps the existing autopilot destination selection.
+- The current renderer uses Minecraft's iron-block texture as a temporary metallic material. A dedicated bespoke shuttle texture and in-game validation are still outstanding.
+- Build and playtest are required before calling the vehicle complete.
