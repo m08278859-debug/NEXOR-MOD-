@@ -5,17 +5,18 @@ The rocket/shuttle model is already integrated; this change set does not replace
 ## Orbital base
 - The cockpit deploy action creates a fixed orbital base in the deep-space dimension.
 - The habitat has a sealed glass pressure shell, roof, interior lighting, storage, crafting station and a NEXOR research computer.
-- Four fixed solar-panel arrays provide the station silhouette.
-- A reinforced docking deck and fixed approach arm lead toward the parked shuttle. Nothing orbits or moves around the planets.
+- The expanded station-kit outpost also receives a command wing with its own research computer, plus a crew/medical wing with beds, storage and lighting.
+- Four fixed solar-panel arrays and fixed relay beacons are part of the station silhouette. They do not orbit or animate.
+- A reinforced docking deck and fixed approach arm lead toward the parked shuttle.
 - The base coordinates and parked-shuttle coordinates are saved to player persistent data.
-- The lectern at the habitat exit is the return terminal. It sends the player to the existing Earth orbital arrival module.
+- The lectern at the deep-space base exit is a working return terminal: it sends the player to the fixed Earth-orbit arrival habitat after base registration.
 - Shift-use of the space navigator from the Overworld returns the player to the saved base.
 
 ## Research mission chain
 1. Repair the three stationary satellite relays.
 2. Scan the four currently implemented asteroid/resource categories.
-3. Deploy the orbital base from the shuttle cockpit.
-4. Use the base return terminal to verify the Earth-orbit route.
+3. Deploy the orbital base from the shuttle cockpit and register it at the base research computer.
+4. Use the base return terminal to travel back to the fixed Earth-orbit arrival habitat.
 
 The research computer checks each stage and grants the existing anomaly/data rewards. New planet models, creatures and asteroid models are intentionally deferred until the user supplies those assets and names.
 
