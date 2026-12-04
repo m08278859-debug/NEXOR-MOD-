@@ -80,9 +80,4 @@ public class SpaceShuttleModel extends EntityModel<SpaceShuttleEntity> {
         leftWing.zRot = 0.015F;
         rightWing.zRot = -0.015F;
     }
-
-    @Override
-    public ModelPart root() {
-        return root;
-    }
 }
