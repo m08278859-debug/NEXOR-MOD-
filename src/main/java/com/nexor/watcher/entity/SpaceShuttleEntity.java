@@ -17,7 +17,7 @@ public class SpaceShuttleEntity extends Entity {
  @Override public void tick(){
   super.tick();this.setNoGravity(true);
   if(this.level().isClientSide)return;
-  if(this.getPassengers().isEmpty()){this.setDeltaMovement(Vec3.ZERO);this.discard();return;}
+  if(this.getPassengers().isEmpty()){this.setDeltaMovement(Vec3.ZERO);return;}
   Entity passenger=this.getFirstPassenger();
   if(passenger instanceof Player player){
    var data=player.getPersistentData();
