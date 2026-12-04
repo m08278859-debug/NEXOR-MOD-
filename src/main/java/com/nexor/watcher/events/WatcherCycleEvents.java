@@ -5,6 +5,10 @@ import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +27,9 @@ public final class WatcherCycleEvents {
     private static final String NEXT_SIGHTING = "nexor_next_sighting";
     private static final String ENTITY_REMOVE_AT = "nexor_remove_at";
     private static final String NIGHT_FORM = "nexor_super_night_form";
+    private static final String NEXT_PHANTOM = "nexor_next_phantom_scare";
     private static final long ONE_MINUTE = 20L * 60L;
+    private static final long SIX_MINUTES = 20L * 60L * 6L;
     private static final long SIGHTING_DURATION = 20L * 12L;
     private static final Map<ServerLevel, Boolean> NIGHT_STATES = new WeakHashMap<>();
     private WatcherCycleEvents() {}
@@ -45,6 +51,11 @@ public final class WatcherCycleEvents {
         }
         long now = level.getGameTime();
         var data = player.getPersistentData();
+        if (!data.contains(NEXT_PHANTOM)) data.putLong(NEXT_PHANTOM, now + SIX_MINUTES);
+        if (now >= data.getLong(NEXT_PHANTOM)) {
+            triggerPhantomScare(level, player);
+            data.putLong(NEXT_PHANTOM, now + SIX_MINUTES);
+        }
         if (!nightNow) {
             if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
             if (now >= data.getLong(NEXT_SIGHTING)) {
@@ -52,6 +63,22 @@ public final class WatcherCycleEvents {
                 data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
             }
         }
+    }
+
+
+    private static void triggerPhantomScare(ServerLevel level, ServerPlayer player) {
+        // A harmless fake scare: brief screen effects, eerie sound and particles.
+        // It never damages the player and runs on a six-minute per-player cooldown.
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 18, 0, false, false, false));
+        player.displayClientMessage(Component.literal("§5§l...ТЕБЕ ПОКАЗАЛОСЬ."), true);
+        level.playSound(player, player.blockPosition(), SoundEvents.AMBIENT_CAVE,
+            SoundSource.AMBIENT, 1.5F, 0.62F);
+        level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D,
+            player.getZ(), 48, 0.8D, 0.9D, 0.8D, 0.12D);
+        level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0D,
+            player.getZ(), 18, 0.55D, 0.7D, 0.55D, 0.025D);
     }
 
     public static void spawnIntroSighting(ServerPlayer player) {
