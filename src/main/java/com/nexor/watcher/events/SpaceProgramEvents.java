@@ -57,6 +57,18 @@ public final class SpaceProgramEvents {
                 message(player, "СБОРКА НЕ ЗАВЕРШЕНА: НУЖНЫ 3 ТОПЛИВНЫХ МОДУЛЯ, 1 ДВИГАТЕЛЬ И 4 СТАБИЛИЗАТОРА.");
                 return;
             }
+            // Verify the actual in-world hull before consuming the player's components.
+            int rocketX = spawn.getX() + 52;
+            int rocketZ = spawn.getZ();
+            int rocketY = findLaunchPadY(level, rocketX, rocketZ);
+            if (rocketY < 0) { message(player, "СТАРТОВАЯ ПЛОЩАДКА НЕ НАЙДЕНА."); return; }
+            int hullPieces = 0;
+            for (int dy = 1; dy <= 8; dy++) for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++)
+                    if (level.getBlockState(new BlockPos(rocketX + dx, rocketY + dy, rocketZ + dz)).is(ModBlocks.ROCKET_HULL.get()))
+                        hullPieces++;
+            if (level.getBlockState(new BlockPos(rocketX, rocketY + 9, rocketZ)).is(ModBlocks.ROCKET_HULL.get())) hullPieces++;
+            if (hullPieces < 64) { message(player, "КОРПУС РАКЕТЫ НЕПОЛНЫЙ: НЕ ХВАТАЕТ СЕКЦИЙ ОБШИВКИ."); return; }
             if (!consume(player, ModItems.FUEL_CELL.get(), 3)
                     || !consume(player, ModItems.ROCKET_ENGINE.get(), 1)
                     || !consume(player, ModItems.ROCKET_FINS.get(), 4)) {
@@ -64,10 +76,6 @@ public final class SpaceProgramEvents {
                 return;
             }
             // Physically install the engine and four stabilizer blocks around the hull.
-            int rocketX = spawn.getX() + 52;
-            int rocketZ = spawn.getZ();
-            int rocketY = findLaunchPadY(level, rocketX, rocketZ);
-            if (rocketY < 0) { message(player, "СТАРТОВАЯ ПЛОЩАДКА НЕ НАЙДЕНА."); return; }
             level.setBlock(new BlockPos(rocketX, rocketY + 1, rocketZ),
                 ModBlocks.ROCKET_ENGINE_BLOCK.get().defaultBlockState(), 3);
             level.setBlock(new BlockPos(rocketX - 2, rocketY + 1, rocketZ),
