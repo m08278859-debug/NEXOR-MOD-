@@ -475,11 +475,8 @@ public final class FirstLabGeneration {
             place(level, new BlockPos(shaftX, y + dy, shaftZ), Blocks.AIR.defaultBlockState(), 3);
             place(level, new BlockPos(shaftX + 1, y + dy, shaftZ), Blocks.IRON_BLOCK.defaultBlockState(), 3);
             place(level, new BlockPos(shaftX, y + dy, shaftZ + 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-            place(level, new BlockPos(shaftX + 1, y + dy, shaftZ + 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
             place(level, new BlockPos(shaftX, y + dy, shaftZ - 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-            place(level, new BlockPos(shaftX + 1, y + dy, shaftZ - 1), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-            place(level, new BlockPos(shaftX + 1, y + dy, shaftZ + 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-            place(level, new BlockPos(shaftX, y + dy, shaftZ + 2),
+            place(level, new BlockPos(shaftX, y + dy, shaftZ),
                 Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.WEST), 3);
         }
         place(level, new BlockPos(shaftX, y, shaftZ), Blocks.AIR.defaultBlockState(), 3);
@@ -521,7 +518,6 @@ public final class FirstLabGeneration {
         placeTerminal(level, new BlockPos(shaftX - 3, vaultY + 1, shaftZ - 1),
             "VAULT 872 — RESTRICTED",
             "UNDERGROUND RESEARCH VAULT\n\nThe launch authorization key has been secured here.\nOnly the surface rocket console accepts it.\n\nIf you found this room, the evacuation plan is still possible. Return to the launch site.");
-        place(level, new BlockPos(shaftX, vaultY + 1, shaftZ - 3), Blocks.IRON_DOOR.defaultBlockState(), 3);
     }
 
     private static void placeTerminal(ServerLevel level, BlockPos pos, String title, String text) {
