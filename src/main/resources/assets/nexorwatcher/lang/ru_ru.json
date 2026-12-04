@@ -24,6 +24,8 @@
   "block.nexorwatcher.lab_floor": "Пол лаборатории",
   "block.nexorwatcher.lab_ceiling": "Потолок лаборатории",
   "block.nexorwatcher.rocket_hull": "Корпус ракеты",
+  "block.nexorwatcher.rocket_engine_block": "Ракетный двигатель",
+  "block.nexorwatcher.rocket_fin_block": "Стабилизатор ракеты",
   "block.nexorwatcher.location_computer": "Компьютер локаций",
   "advancements.nexorwatcher.destroy_parallel_earth.title": "Параллельная Земля уничтожена",
   "advancements.nexorwatcher.destroy_parallel_earth.description": "Активируй орбитальный лазер и стань свидетелем уничтожения параллельной Земли."
