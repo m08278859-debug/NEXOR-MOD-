@@ -29,6 +29,10 @@ public class StationKitItem extends Item {
             return InteractionResultHolder.fail(kit);
         }
 
+        if (level.dimension() != Level.OVERWORLD) {
+            serverPlayer.sendSystemMessage(Component.literal("§cОРБИТАЛЬНЫЙ МОДУЛЬ МОЖНО РАЗВЕРНУТЬ ТОЛЬКО В ОСНОВНОЙ РЕАЛЬНОСТИ."));
+            return InteractionResultHolder.fail(kit);
+        }
         if (serverPlayer.getY() < 180.0D
                 || serverPlayer.getPersistentData().getInt("nexor_space_program_stage") < 3) {
             serverPlayer.sendSystemMessage(Component.literal("§cКОМПЛЕКТ ДОСТУПЕН ТОЛЬКО ПОСЛЕ ВЫХОДА НА ОРБИТУ."));
