@@ -1,6 +1,7 @@
 package com.nexor.watcher.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.SpaceShuttleEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -26,6 +27,8 @@ public class SpaceShuttleRenderer extends EntityRenderer<SpaceShuttleEntity> {
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
         poseStack.translate(0.0D, 1.18D, 0.0D);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
+        poseStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
         poseStack.scale(1.0F, -1.0F, -1.0F);
         model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick,
             entity.getYRot(), entity.getXRot());
