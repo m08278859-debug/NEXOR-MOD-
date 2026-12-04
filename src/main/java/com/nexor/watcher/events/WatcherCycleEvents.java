@@ -86,39 +86,52 @@ public final class WatcherCycleEvents {
     }
 
     private static void beginNightForAllPlayers(ServerLevel level) {
-        for (ServerPlayer player : level.players()) {
-            boolean alreadyHunting = level.getEntitiesOfClass(WatcherEntity.class,
-                player.getBoundingBox().inflate(192.0D),
-                w -> w.getPersistentData().getBoolean(NIGHT_FORM)).stream().findAny().isPresent();
-            if (alreadyHunting) continue;
-            WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
-            if (watcher == null) continue;
-            double yaw = Math.toRadians(player.getYRot());
-            double x = player.getX() + Math.sin(yaw) * 18.0D;
-            double z = player.getZ() - Math.cos(yaw) * 18.0D;
-            watcher.moveTo(x, player.getY(), z, player.getYRot(), 0.0F);
-            watcher.setNoAi(false);
-            watcher.setSuperForm(true);
-            watcher.setTarget(player);
-            watcher.getPersistentData().putBoolean(NIGHT_FORM, true);
-            watcher.setCustomName(Component.literal("THE WATCHER — NIGHT FORM"));
-            watcher.setCustomNameVisible(false);
-            if (watcher.getAttribute(Attributes.MAX_HEALTH) != null) {
-                watcher.getAttribute(Attributes.MAX_HEALTH).setBaseValue(220.0D);
-                watcher.setHealth(220.0F);
+        // All players share one persistent hunter instead of spawning a copy per player.
+        WatcherEntity existing = null;
+        for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+            if (entity instanceof WatcherEntity candidate && candidate.isAlive()
+                    && candidate.getPersistentData().getBoolean(NIGHT_FORM)) {
+                existing = candidate;
+                break;
             }
-            if (watcher.getAttribute(Attributes.MOVEMENT_SPEED) != null)
-                watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.15D);
-            if (watcher.getAttribute(Attributes.ATTACK_DAMAGE) != null)
-                watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0D);
-            if (watcher.getAttribute(Attributes.FOLLOW_RANGE) != null)
-                watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(96.0D);
-            if (watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
-                watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.55D);
-            level.addFreshEntity(watcher);
-            player.displayClientMessage(Component.literal(
-                "§4§lTHE WATCHER §c— ОН НАЧАЛ ОХОТУ. ИЩИ УКРЫТИЕ!"), true);
         }
+        ServerPlayer target = level.players().stream().filter(Player::isAlive)
+            .min(java.util.Comparator.comparingDouble(p ->
+                existing == null ? 0.0D : p.distanceToSqr(existing))).orElse(null);
+        if (existing != null) {
+            if (target != null) existing.setTarget(target);
+            return;
+        }
+        if (target == null) return;
+        WatcherEntity watcher = ModEntities.WATCHER.get().create(level);
+        if (watcher == null) return;
+        double yaw = Math.toRadians(target.getYRot());
+        double x = target.getX() + Math.sin(yaw) * 18.0D;
+        double z = target.getZ() - Math.cos(yaw) * 18.0D;
+        int bx = net.minecraft.util.Mth.floor(x), bz = net.minecraft.util.Mth.floor(z);
+        int surfaceY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+        watcher.moveTo(x, surfaceY, z, target.getYRot(), 0.0F);
+        watcher.setNoAi(false);
+        watcher.setSuperForm(true);
+        watcher.setTarget(target);
+        watcher.getPersistentData().putBoolean(NIGHT_FORM, true);
+        watcher.getPersistentData().putLong("nexor_next_teleport", level.getGameTime() + 240L);
+        watcher.setCustomName(Component.literal("THE WATCHER"));
+        watcher.setCustomNameVisible(false);
+        if (watcher.getAttribute(Attributes.MAX_HEALTH) != null) {
+            watcher.getAttribute(Attributes.MAX_HEALTH).setBaseValue(220.0D);
+            watcher.setHealth(220.0F);
+        }
+        if (watcher.getAttribute(Attributes.MOVEMENT_SPEED) != null)
+            watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.34D);
+        if (watcher.getAttribute(Attributes.ATTACK_DAMAGE) != null)
+            watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0D);
+        if (watcher.getAttribute(Attributes.FOLLOW_RANGE) != null)
+            watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(112.0D);
+        if (watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
+            watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.55D);
+        level.addFreshEntity(watcher);
+        target.displayClientMessage(Component.literal("§4§lTHE WATCHER §c— ОН НАЧАЛ ОХОТУ. ИЩИ УКРЫТИЕ!"), true);
     }
 
     private static void endNightForAllPlayers(ServerLevel level) {
@@ -157,6 +170,36 @@ public final class WatcherCycleEvents {
             return;
         }
         if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
+            ServerLevel level = (ServerLevel) watcher.level();
+            long now = level.getGameTime();
+            long nextTeleport = watcher.getPersistentData().getLong("nexor_next_teleport");
+            if (nextTeleport == 0L) watcher.getPersistentData().putLong("nexor_next_teleport", now + 240L);
+            else if (now >= nextTeleport && watcher.getTarget() instanceof Player target
+                    && target.isAlive() && watcher.distanceToSqr(target) >= 100.0D
+                    && watcher.distanceToSqr(target) <= 2304.0D) {
+                boolean moved = false;
+                for (int attempt = 0; attempt < 12 && !moved; attempt++) {
+                    double angle = level.random.nextDouble() * Math.PI * 2.0D;
+                    double distance = 8.0D + level.random.nextDouble() * 7.0D;
+                    int tx = net.minecraft.util.Mth.floor(target.getX() + Math.cos(angle) * distance);
+                    int tz = net.minecraft.util.Mth.floor(target.getZ() + Math.sin(angle) * distance);
+                    int ty = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
+                    net.minecraft.core.BlockPos feet = new net.minecraft.core.BlockPos(tx, ty, tz);
+                    net.minecraft.core.BlockPos head = feet.above(), floor = feet.below();
+                    if (!level.getBlockState(floor).isSolidRender(level, floor)
+                            || !level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                            || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) continue;
+                    net.minecraft.world.phys.AABB destination = watcher.getBoundingBox().move(
+                        tx + 0.5D - watcher.getX(), ty - watcher.getY(), tz + 0.5D - watcher.getZ());
+                    if (!level.noCollision(watcher, destination)) continue;
+                    watcher.teleportTo(tx + 0.5D, ty, tz + 0.5D);
+                    watcher.setTarget(target);
+                    moved = true;
+                }
+                watcher.getPersistentData().putLong("nexor_next_teleport",
+                    now + (moved ? 240L + level.random.nextInt(240) : 60L));
+            }
+
             ServerLevel level = (ServerLevel) watcher.level();
             if (watcher.tickCount % 20 == 0) {
                 LivingEntity current = watcher.getTarget();
