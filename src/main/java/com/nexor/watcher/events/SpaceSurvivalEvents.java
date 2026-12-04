@@ -24,7 +24,7 @@ public final class SpaceSurvivalEvents {
         // High-altitude, open-sky areas are treated as the exposed near-space zone.
         // The station interior is deliberately exempt while it is below the threshold.
         boolean exposed = (player.getY() >= 180.0D && player.level().canSeeSky(player.blockPosition()))
-            || (player.serverLevel().dimension() == SpaceNavigatorItem.SPACE_DIMENSION
+            || (player.serverLevel().dimension().equals(SpaceNavigatorItem.SPACE_DIMENSION)
                 && player.level().canSeeSky(player.blockPosition()));
         if (!exposed) {
             // Sealed habitats and underground areas are safe: stop suffocation cadence
