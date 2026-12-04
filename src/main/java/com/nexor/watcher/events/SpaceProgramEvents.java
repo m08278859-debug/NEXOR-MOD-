@@ -6,6 +6,7 @@ import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -139,6 +140,7 @@ public final class SpaceProgramEvents {
                 message(player, "РАКЕТА ДОСТИГЛА ОРБИТЫ. ТЫ В КОМНАТЕ УПРАВЛЕНИЯ. ОРБИТАЛЬНЫЙ ЛАЗЕР РАЗБЛОКИРОВАН.");
             }
         }
+        tickEndingDialogue(player);
         int scene = player.getPersistentData().getInt(SCENE_TIMER);
         if (scene <= 0) return;
         scene++;
@@ -185,7 +187,26 @@ public final class SpaceProgramEvents {
         if (scene > 190) {
             player.getPersistentData().putInt(SCENE_TIMER, 0);
             player.getPersistentData().putBoolean("nexor_earth_destroyed_story", true);
+            player.getPersistentData().putInt("nexor_ending_dialogue_tick", 1);
+            var advancement = player.server.getAdvancements().getAdvancement(
+                new ResourceLocation(NexorWatcher.MODID, "destroy_parallel_earth"));
+            if (advancement != null) player.getAdvancements().award(advancement, "earth_destroyed");
+            player.displayClientMessage(Component.literal("§8§lРЕАЛЬНОСТЬ НЕРЕАЛЬНА"), false);
         }
+    }
+
+    private static void tickEndingDialogue(ServerPlayer player) {
+        int tick = player.getPersistentData().getInt("nexor_ending_dialogue_tick");
+        if (tick <= 0) return;
+        if (tick == 20) player.displayClientMessage(Component.literal("§7Доктор, подтверждены ли остальные реальности?"), false);
+        else if (tick == 80) player.displayClientMessage(Component.literal("§fДа. Их несколько. Но только одна из них — исходная."), false);
+        else if (tick == 150) player.displayClientMessage(Component.literal("§7Тогда почему пропал человек из исходной реальности?"), false);
+        else if (tick == 220) player.displayClientMessage(Component.literal("§fПотому что он не исчез. Он перешёл на другую сторону."), false);
+        else if (tick > 280) {
+            player.getPersistentData().remove("nexor_ending_dialogue_tick");
+            return;
+        }
+        player.getPersistentData().putInt("nexor_ending_dialogue_tick", tick + 1);
     }
 
     private static void liftRocket(ServerPlayer player) {
