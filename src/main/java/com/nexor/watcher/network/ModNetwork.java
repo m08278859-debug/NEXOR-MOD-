@@ -16,8 +16,13 @@ public final class ModNetwork {
     public static void register() {
         CHANNEL.registerMessage(id++, LivesSyncPacket.class, LivesSyncPacket::encode, LivesSyncPacket::decode,
             LivesSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(id++, JumpscarePacket.class, JumpscarePacket::encode, JumpscarePacket::decode,
+            JumpscarePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
     public static void syncLives(ServerPlayer player, int lives) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LivesSyncPacket(lives));
+    }
+    public static void showJumpscare(ServerPlayer player, int durationTicks) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new JumpscarePacket(durationTicks));
     }
 }
