@@ -25,6 +25,12 @@ public final class ModBlocks {
         () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 9.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> ROCKET_HULL = BLOCKS.register("rocket_hull",
         () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()));
+    // Full-cube collision keeps the installed flight hardware physically solid in the world;
+    // the block models provide the visible stepped 3D nozzle and aerodynamic fins.
+    public static final RegistryObject<Block> ROCKET_ENGINE_BLOCK = BLOCKS.register("rocket_engine_block",
+        () -> new Block(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> ROCKET_FIN_BLOCK = BLOCKS.register("rocket_fin_block",
+        () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> LOCATION_COMPUTER = BLOCKS.register("location_computer",
         () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
 
@@ -38,6 +44,10 @@ public final class ModBlocks {
         () -> new BlockItem(LAB_CEILING.get(), new Item.Properties()));
     public static final RegistryObject<Item> ROCKET_HULL_ITEM = BLOCK_ITEMS.register("rocket_hull",
         () -> new BlockItem(ROCKET_HULL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ROCKET_ENGINE_BLOCK_ITEM = BLOCK_ITEMS.register("rocket_engine_block",
+        () -> new BlockItem(ROCKET_ENGINE_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ROCKET_FIN_BLOCK_ITEM = BLOCK_ITEMS.register("rocket_fin_block",
+        () -> new BlockItem(ROCKET_FIN_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<Item> LOCATION_COMPUTER_ITEM = BLOCK_ITEMS.register("location_computer",
         () -> new BlockItem(LOCATION_COMPUTER.get(), new Item.Properties()));
 
