@@ -18,7 +18,7 @@ public class SignalCableBlock extends Block {
         return SHAPE;
     }
 
-    @Override public boolean isSignalSource(BlockState state) { return false; }
+    @Override public boolean isSignalSource(BlockState state) { return true; }
 
     @Override public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         int power = 0;
@@ -27,7 +27,7 @@ public class SignalCableBlock extends Block {
             BlockState neighbor = level.getBlockState(neighborPos);
             if (neighbor.getBlock() instanceof SignalRelayBlock) {
                 power = Math.max(power, neighbor.getSignal(level, neighborPos, side.getOpposite()));
-            } else if (neighbor.isSignalSource()) {
+            } else if (!(neighbor.getBlock() instanceof SignalCableBlock) && neighbor.isSignalSource()) {
                 power = Math.max(power, neighbor.getSignal(level, neighborPos, side.getOpposite()));
             }
         }
