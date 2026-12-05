@@ -76,6 +76,7 @@ public class AncientGateBlock extends Block {
     }
 
     private static boolean hasThreeShards(Player player) {
+        if (player.getAbilities().instabuild) return true;
         int count = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
@@ -86,6 +87,7 @@ public class AncientGateBlock extends Block {
     }
 
     private static void consumeThreeShards(Player player) {
+        if (player.getAbilities().instabuild) return;
         int remaining = 3;
         for (int i = 0; i < player.getInventory().getContainerSize() && remaining > 0; i++) {
             ItemStack stack = player.getInventory().getItem(i);
