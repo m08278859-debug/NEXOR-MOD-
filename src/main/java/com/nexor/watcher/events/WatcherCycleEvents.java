@@ -158,11 +158,15 @@ public final class WatcherCycleEvents {
     }
 
     private static void endNightForAllPlayers(ServerLevel level) {
-        for (ServerPlayer player : level.players()) {
-            for (WatcherEntity watcher : level.getEntitiesOfClass(
-                    WatcherEntity.class, player.getBoundingBox().inflate(160.0D))) {
-                if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) watcher.discard();
+        // There is one shared hunter for the whole dimension. Remove it globally:
+        // it may have followed a player far beyond the old 160-block cleanup radius.
+        for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+            if (entity instanceof WatcherEntity watcher
+                    && watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
+                watcher.discard();
             }
+        }
+        for (ServerPlayer player : level.players()) {
             player.displayClientMessage(Component.literal("§eРАССВЕТ... ПОГОНЯ ОКОНЧЕНА."), true);
         }
     }
@@ -208,6 +212,7 @@ public final class WatcherCycleEvents {
         double oldX = watcher.getX();
         double oldY = watcher.getY() + 0.9D;
         double oldZ = watcher.getZ();
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, oldX, oldY, oldZ, 8, 0.28D, 0.42D, 0.28D, 0.012D);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, oldX, oldY, oldZ, 24, 0.45D, 0.75D, 0.45D, 0.035D);
         level.sendParticles(ParticleTypes.SMOKE, oldX, oldY, oldZ, 18, 0.35D, 0.6D, 0.35D, 0.02D);
         level.sendParticles(ParticleTypes.POOF, oldX, oldY, oldZ, 10, 0.3D, 0.45D, 0.3D, 0.04D);
@@ -221,6 +226,8 @@ public final class WatcherCycleEvents {
         watcher.setYHeadRot(facing);
         watcher.setTarget(target);
 
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, watcher.getX(), watcher.getY() + 0.9D,
+            watcher.getZ(), 10, 0.32D, 0.5D, 0.32D, 0.014D);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, watcher.getX(), watcher.getY() + 0.9D,
             watcher.getZ(), 28, 0.5D, 0.8D, 0.5D, 0.04D);
         level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.9D,
