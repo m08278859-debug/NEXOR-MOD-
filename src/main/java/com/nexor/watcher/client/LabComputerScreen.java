@@ -30,7 +30,7 @@ public final class LabComputerScreen extends Screen {
     private int bootTicks;
     private boolean unlocked;
     private boolean scientificModule = true;
-    private String answer = "NEXOR AI READY. ВВЕДИТЕ ВОПРОС.";
+    private String answer = "NEXOR TERMINAL READY. ВВЕДИТЕ HELP.";
     private EditBox promptBox;
     private EditBox accessCodeBox;
     private Button submitButton;
@@ -60,16 +60,16 @@ public final class LabComputerScreen extends Screen {
             }
         }
 
-        scienceButton = addRenderableWidget(Button.builder(Component.literal("НАУЧНЫЙ"), b -> {
+        scienceButton = addRenderableWidget(Button.builder(Component.literal("АРХИВНЫЙ РЕЖИМ"), b -> {
             scientificModule = true;
-            answer = "НАУЧНЫЙ МОДУЛЬ NEXOR АКТИВЕН. ДОСТУПНА БАЗА ДАННЫХ КОМПЛЕКСА.";
+            answer = "АРХИВНЫЙ РЕЖИМ АКТИВЕН. ВВЕДИТЕ HELP ДЛЯ СПИСКА КОМАНД.";
         }).bounds(panelX + 154, panelY + 34, 118, 20).build());
-        generalButton = addRenderableWidget(Button.builder(Component.literal("ОБЩИЙ ДИАЛОГ"), b -> {
+        generalButton = addRenderableWidget(Button.builder(Component.literal("КОМАНДНЫЙ РЕЖИМ"), b -> {
             scientificModule = false;
-            answer = "ТЕКСТОВЫЙ МОДУЛЬ АКТИВЕН. ЗАДАЙТЕ ОБЩИЙ ВОПРОС.";
+            answer = "КОМАНДНЫЙ РЕЖИМ АКТИВЕН. ВВЕДИТЕ КОМАНДУ.";
         }).bounds(panelX + 276, panelY + 34, 122, 20).build());
 
-        promptBox = new EditBox(font, panelX + 154, panelY + 194, 240, 20, Component.literal("Введите запрос"));
+        promptBox = new EditBox(font, panelX + 154, panelY + 194, 240, 20, Component.literal("Введите команду"));
         promptBox.setMaxLength(180);
         addRenderableWidget(promptBox);
         submitButton = addRenderableWidget(Button.builder(Component.literal("ОТПРАВИТЬ"), b -> askAssistant())
@@ -147,17 +147,42 @@ public final class LabComputerScreen extends Screen {
     }
 
     private void askAssistant() {
-        String prompt = promptBox.getValue();
-        if (prompt.isBlank()) return;
+        String command = promptBox.getValue().trim().toLowerCase(java.util.Locale.ROOT);
+        if (command.isBlank()) return;
         if (signalQuality <= 0) {
-            answer = "СВЯЗЬ ПОТЕРЯНА. ВОССТАНОВИТЕ ПИТАНИЕ РЕТРАНСЛЯТОРА И КАБЕЛЯ.";
+            answer = "СВЯЗЬ ПОТЕРЯНА. ПРОВЕРЬТЕ ПИТАНИЕ И КАБЕЛЬ РЕТРАНСЛЯТОРА.";
             return;
         }
-        answer = scientificModule
-            ? NexorAssistantBrain.answer(prompt, Minecraft.getInstance().level, terminalPos)
-            : NexorGeneralBrain.answer(prompt);
-        signalQuality = Math.max(0, signalQuality - 12);
-        if (signalQuality <= 24) answer += "\n\n§cПРЕДУПРЕЖДЕНИЕ: СИГНАЛ СЛАБЕЕТ. ТРЕБУЕТСЯ КАЛИБРОВКА.";
+        switch (command) {
+            case "help":
+            case "помощь":
+                answer = "КОМАНДЫ:\nHELP — список команд\nSTATUS — состояние терминала\nPOWER — сведения о питании\nCAMERAS — сведения о видеонаблюдении\nACCESS — уровни допуска\nINCIDENT — сводка инцидента 872";
+                break;
+            case "status":
+            case "статус":
+                answer = "ТЕРМИНАЛ: ONLINE\nКАНАЛ СВЯЗИ: " + signalQuality + "%\nУЗЕЛ: " + (terminalPos == null ? "LOCAL" : terminalPos.toShortString());
+                break;
+            case "power":
+            case "питание":
+                answer = "POWER GRID\nГлавный генератор: проверьте физический узел питания.\nРетрансляторы и кабели должны быть подключены к сети.";
+                break;
+            case "cameras":
+            case "камеры":
+                answer = "CCTV NETWORK\nСистема видеонаблюдения зарегистрирована в проекте.\nМониторинг камер будет доступен после установки камер и центрального монитора.";
+                break;
+            case "access":
+            case "доступ":
+                answer = "ACCESS LEVELS\nBLUE / 1 — служебные помещения\nRED / 2 — исследовательские сектора\nBLACK / 3 — особо закрытые зоны";
+                break;
+            case "incident":
+            case "инцидент":
+                answer = "INCIDENT 872\nОбнаружено движение в вентиляции.\nСотрудникам запрещено входить в сектор C в одиночку.";
+                break;
+            default:
+                answer = "НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ HELP / ПОМОЩЬ.";
+                break;
+        }
+        signalQuality = Math.max(0, signalQuality - 4);
         promptBox.setValue("");
     }
 
@@ -180,7 +205,7 @@ public final class LabComputerScreen extends Screen {
 
         if (bootTicks < 100) {
             int reveal = Math.min(34, (bootTicks - 45) * 2);
-            g.drawString(font, "NEXOR // SCIENTIFIC INTELLIGENCE", panelX + 24, panelY + 48, 0xFF8DEBFF, false);
+            g.drawString(font, "NEXOR // FACILITY TERMINAL", panelX + 24, panelY + 48, 0xFF8DEBFF, false);
             int pulse = bootTicks % 10;
             int orbX = panelX + 48;
             int orbY = panelY + 91;
@@ -190,7 +215,7 @@ public final class LabComputerScreen extends Screen {
             g.fill(orbX - 5, orbY - 5, orbX + 5, orbY + 5, 0xFFB7F5FF);
             String greeting = "ЧЕМ Я МОГУ БЫТЬ ПОЛЕЗЕН ДЛЯ ЭТОГО ТИПА?";
             g.drawString(font, greeting.substring(0, Math.min(greeting.length(), reveal)), panelX + 88, panelY + 83, 0xFFFFFFFF, false);
-            g.drawString(font, "СИНТЕЗ ЛИЧНОСТИ ИИ...", panelX + 88, panelY + 104, 0xFF64C98B, false);
+            g.drawString(font, "ЗАГРУЗКА ТЕКСТОВОЙ КОНСОЛИ...", panelX + 88, panelY + 104, 0xFF64C98B, false);
             super.render(g, mouseX, mouseY, partialTick);
             return;
         }
@@ -209,7 +234,7 @@ public final class LabComputerScreen extends Screen {
             }
             int aiX = glassesMode ? panelX + 12 : panelX + 154;
             int aiY = panelY + 62;
-            g.drawString(font, scientificModule ? "NEXOR // НАУЧНЫЙ МОДУЛЬ" : "NEXOR // ТЕКСТОВЫЙ МОДУЛЬ",
+            g.drawString(font, scientificModule ? "NEXOR // АРХИВ / КОМАНДЫ" : "NEXOR // TEXT CONSOLE",
                 aiX, aiY, 0xFF7ED6E8, false);
             g.drawString(font, "SIGNAL: " + signalQuality + "%", aiX, aiY + 14,
                 signalQuality > 24 ? 0xFF64C98B : 0xFFFF7777, false);
