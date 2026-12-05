@@ -65,5 +65,6 @@
   "entity.nexorwatcher.moon_grazer": "Moon Grazer",
   "entity.nexorwatcher.spore_hare": "Spore Hare",
   "entity.nexorwatcher.rift_stalker": "Rift Stalker",
-  "entity.nexorwatcher.thorn_crawler": "Thorn Crawler"
+  "entity.nexorwatcher.thorn_crawler": "Thorn Crawler",
+  "block.nexorwatcher.ancient_resonator": "Ancient Resonator"
 }
