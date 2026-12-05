@@ -36,7 +36,7 @@
   "advancements.nexorwatcher.complete_orbital_survey.description": "Найди и изучи четыре типа астероидов на орбитальной станции, включая ледяной.",
   "item.nexorwatcher.space_navigator": "Навигатор космического челнока",
   "advancements.nexorwatcher.satellite_network.title": "Связь между мирами",
-  "advancements.nexorwatcher.satellite_network.description": "Восстанови связь на трёх спутниковых ретрансляторах.",
+  "advancements.nexorwatcher.satellite_network.description": "Восстанови связь на четырёх спутниковых ретрансляторах.",
   "block.nexorwatcher.space_station_computer": "Компьютер космической станции",
   "entity.nexorwatcher.void_drifter": "Пустотный скат",
   "entity.nexorwatcher.crystal_mite": "Кристаллический ползун",
@@ -57,5 +57,10 @@
   "item.nexorwatcher.access_card_black": "Чёрная карта доступа — уровень 3",
   "block.nexorwatcher.lab_access_door_1": "Дверь лаборатории — уровень 1",
   "block.nexorwatcher.lab_access_door_2": "Защитная дверь — уровень 2",
-  "block.nexorwatcher.lab_access_door_3": "Дверь сектора — уровень 3"
+  "block.nexorwatcher.lab_access_door_3": "Дверь сектора — уровень 3",
+  "block.nexorwatcher.earth_ocean": "Океаническая поверхность Земли",
+  "block.nexorwatcher.earth_land": "Материковая поверхность Земли",
+  "block.nexorwatcher.astra_surface": "Поверхность Астры",
+  "block.nexorwatcher.cryon_surface": "Ледяная поверхность Криона",
+  "block.nexorwatcher.ferrum_surface": "Вулканическая поверхность Феррума"
 }
