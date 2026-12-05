@@ -27,7 +27,7 @@ public class WatcherEntity extends Monster {
  }
  @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) { super.onSyncedDataUpdated(key); if (SUPER_FORM.equals(key)) this.refreshDimensions(); }
  public boolean isSuperForm() { return this.entityData.get(SUPER_FORM); }
- @Override public EntityDimensions getDimensions(Pose pose) { return this.isSuperForm() ? EntityDimensions.scalable(1.70F, 4.0F) : EntityDimensions.scalable(0.75F, 2.45F); }
+ @Override public EntityDimensions getDimensions(Pose pose) { return this.isSuperForm() ? EntityDimensions.scalable(1.70F, 4.0F) : EntityDimensions.scalable(0.72F, 2.0F); }
  private boolean isHuntTime() { long time = Math.floorMod(this.level().getDayTime(), 24000L); return time >= 13000L && time < 23000L; }
  @Override public void tick() {
   if (!this.level().isClientSide) { boolean hunt = this.isHuntTime(); if (hunt != this.isSuperForm()) this.setSuperForm(hunt); if (!hunt && this.getTarget() != null) this.setTarget(null); }
