@@ -29,6 +29,8 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
     private final ModelPart spine;
+    private final ModelPart huntForm;
+    private final ModelPart huntHead, huntTorso, huntLeftArm, huntRightArm, huntLeftLeg, huntRightLeg;
 
     public WatcherModel(ModelPart root) {
         this.root = root;
@@ -39,6 +41,13 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
         this.leftLeg = root.getChild("left_leg");
         this.rightLeg = root.getChild("right_leg");
         this.spine = root.getChild("spine");
+        this.huntForm = root.getChild("hunt_form");
+        this.huntHead = huntForm.getChild("hunt_head");
+        this.huntTorso = huntForm.getChild("hunt_torso");
+        this.huntLeftArm = huntForm.getChild("hunt_left_arm");
+        this.huntRightArm = huntForm.getChild("hunt_right_arm");
+        this.huntLeftLeg = huntForm.getChild("hunt_left_leg");
+        this.huntRightLeg = huntForm.getChild("hunt_right_leg");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -128,6 +137,18 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
             .texOffs(18, 0).mirror().addBox(-2.5F, 8.0F, -3.0F, 5.0F, 5.0F, 6.0F),
             PartPose.offset(-2.5F, 14.0F, 0.0F));
 
+        // Independent four-block night-hunt geometry, not a scaled daytime mesh.
+        PartDefinition hunt = root.addOrReplaceChild("hunt_form", CubeListBuilder.create(), PartPose.ZERO);
+        hunt.addOrReplaceChild("hunt_head", CubeListBuilder.create().texOffs(0,0).addBox(-6,-8,-5,12,12,10).texOffs(44,0).addBox(-4,1,-6,8,4,3).texOffs(0,24).addBox(-7,-4,-5.5F,14,2,2), PartPose.offset(0,-2,-1));
+        hunt.addOrReplaceChild("hunt_torso", CubeListBuilder.create().texOffs(0,28).addBox(-8,0,-5,16,28,10).texOffs(40,28).addBox(-9,2,-4,18,7,8).texOffs(0,48).addBox(-5,22,-5.5F,10,6,1.5F), PartPose.ZERO);
+        hunt.addOrReplaceChild("hunt_left_arm", CubeListBuilder.create().texOffs(0,0).addBox(-3,0,-3.5F,7,18,7).texOffs(28,0).addBox(-3.5F,16,-4,8,12,8).texOffs(32,48).addBox(-3,26,-5,7,5,9), PartPose.offset(10,2,0));
+        hunt.addOrReplaceChild("hunt_right_arm", CubeListBuilder.create().texOffs(0,0).mirror().addBox(-4,0,-3.5F,7,18,7).texOffs(28,0).mirror().addBox(-4.5F,16,-4,8,12,8).texOffs(32,48).mirror().addBox(-4,26,-5,7,5,9), PartPose.offset(-10,2,0));
+        hunt.addOrReplaceChild("hunt_left_leg", CubeListBuilder.create().texOffs(0,0).addBox(-4,0,-4,8,15,8).texOffs(32,32).addBox(-3.5F,14,-3.5F,7,12,7).texOffs(0,52).addBox(-5,25,-6,10,4,12), PartPose.offset(4,24,0));
+        hunt.addOrReplaceChild("hunt_right_leg", CubeListBuilder.create().texOffs(0,0).mirror().addBox(-4,0,-4,8,15,8).texOffs(32,32).mirror().addBox(-3.5F,14,-3.5F,7,12,7).texOffs(0,52).mirror().addBox(-5,25,-6,10,4,12), PartPose.offset(-4,24,0));
+        hunt.addOrReplaceChild("hunt_back_spines", CubeListBuilder.create().texOffs(48,12).addBox(-2,2,4,4,15,3).texOffs(48,30).addBox(-6,7,4,3,10,3).addBox(3,7,4,3,10,3), PartPose.ZERO);
+        hunt.addOrReplaceChild("hunt_left_claws", CubeListBuilder.create().texOffs(56,0).addBox(-2.5F,0,-2,1,8,1).addBox(0,0,-2,1,10,1).addBox(2,0,-2,1,7,1), PartPose.offset(10,30,-1));
+        hunt.addOrReplaceChild("hunt_right_claws", CubeListBuilder.create().texOffs(56,0).mirror().addBox(-3,0,-2,1,8,1).addBox(-1,0,-2,1,10,1).addBox(1.5F,0,-2,1,7,1), PartPose.offset(-10,30,-1));
+
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -135,6 +156,22 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
 
     @Override public void setupAnim(WatcherEntity entity, float limbSwing, float limbSwingAmount,
                                     float ageInTicks, float netHeadYaw, float headPitch) {
+        boolean hunt = entity.isSuperForm();
+        head.visible = torso.visible = leftArm.visible = rightArm.visible = leftLeg.visible = rightLeg.visible = spine.visible = !hunt;
+        root.getChild("left_claws").visible = !hunt;
+        root.getChild("right_claws").visible = !hunt;
+        huntForm.visible = hunt;
+        if (hunt) {
+            huntHead.yRot = netHeadYaw * (Mth.PI / 180F);
+            huntHead.xRot = headPitch * (Mth.PI / 180F) - 0.08F;
+            huntTorso.xRot = -0.10F + Mth.sin(ageInTicks * 0.055F) * 0.035F;
+            huntLeftArm.xRot = -0.42F + Mth.cos(limbSwing * 0.52F) * 0.95F * limbSwingAmount;
+            huntRightArm.xRot = -0.42F + Mth.cos(limbSwing * 0.52F + Mth.PI) * 0.95F * limbSwingAmount;
+            huntLeftArm.zRot = 0.10F; huntRightArm.zRot = -0.10F;
+            huntLeftLeg.xRot = Mth.cos(limbSwing * 0.52F) * 0.95F * limbSwingAmount;
+            huntRightLeg.xRot = Mth.cos(limbSwing * 0.52F + Mth.PI) * 0.95F * limbSwingAmount;
+            return;
+        }
         head.yRot = netHeadYaw * (Mth.PI / 180F);
         head.xRot = headPitch * (Mth.PI / 180F) + 0.06F;
         torso.xRot = 0.10F + Mth.sin(ageInTicks * 0.07F) * 0.025F;
