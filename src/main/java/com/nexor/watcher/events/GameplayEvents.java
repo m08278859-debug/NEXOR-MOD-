@@ -155,6 +155,33 @@ public final class GameplayEvents {
         }
 
     }
+    @SubscribeEvent public static void onEarthSurvivalTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer player)
+                || player.level().dimension() != Level.OVERWORLD) return;
+        var data = player.getPersistentData();
+        if (!data.contains(com.nexor.watcher.item.WaterFlaskItem.THIRST_KEY)) {
+            data.putInt(com.nexor.watcher.item.WaterFlaskItem.THIRST_KEY, com.nexor.watcher.item.WaterFlaskItem.MAX_THIRST);
+            data.putLong("nexor_next_thirst_tick", player.level().getGameTime() + 1200L);
+        }
+        long now = player.level().getGameTime();
+        long next = data.getLong("nexor_next_thirst_tick");
+        if (now >= next) {
+            int thirst = Math.max(0, data.getInt(com.nexor.watcher.item.WaterFlaskItem.THIRST_KEY) - 1);
+            data.putInt(com.nexor.watcher.item.WaterFlaskItem.THIRST_KEY, thirst);
+            data.putLong("nexor_next_thirst_tick", now + 1200L);
+            if (thirst == 0) {
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 240, 0, false, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 0, false, false, true));
+            }
+        }
+        if (now % 200L == 0L) {
+            int thirst = data.getInt(com.nexor.watcher.item.WaterFlaskItem.THIRST_KEY);
+            String state = thirst <= 4 ? "§c" : thirst <= 9 ? "§e" : "§b";
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                "ВОДА: " + state + thirst + "/20"), true);
+        }
+    }
+
     @SubscribeEvent public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
         if (!(e.getEntity() instanceof Mob mob) || mob instanceof WatcherEntity || mob.level().isClientSide) return;
         long t = mob.level().getDayTime() % 24000L;
