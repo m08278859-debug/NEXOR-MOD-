@@ -45,7 +45,24 @@ public final class OtherSideEcologyEvents {
             if (!isNaturalGround(level.getBlockState(ground))) continue;
 
             int feature = random.nextInt(100);
-            if (feature < 36) {
+            String biomeName = level.getBiome(ground).unwrapKey()
+                .map(key -> key.location().getPath()).orElse("");
+            if (biomeName.equals("crystal_wastes")) {
+                if (feature < 72) growCrystalPatch(level, ground, random);
+                else growMushroomPatch(level, ground, random);
+            } else if (biomeName.equals("spore_marsh")) {
+                if (feature < 64) growMushroomPatch(level, ground, random);
+                else if (feature < 86) growAlienTree(level, ground, 2);
+                else growColorfulPatch(level, ground, random);
+            } else if (biomeName.equals("violet_grove")) {
+                if (feature < 42) growAlienTree(level, ground, 0);
+                else if (feature < 88) growColorfulPatch(level, ground, random);
+                else growMushroomPatch(level, ground, random);
+            } else if (biomeName.equals("thornwood")) {
+                if (feature < 52) growAlienTree(level, ground, 3);
+                else if (feature < 82) growMushroomPatch(level, ground, random);
+                else growCrystalPatch(level, ground, random);
+            } else if (feature < 36) {
                 growAlienTree(level, ground, random.nextInt(4));
             } else if (feature < 62) {
                 growMushroomPatch(level, ground, random);
