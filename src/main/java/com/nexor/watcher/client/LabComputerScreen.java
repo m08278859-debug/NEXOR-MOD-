@@ -60,14 +60,14 @@ public final class LabComputerScreen extends Screen {
             }
         }
 
-        scienceButton = addRenderableWidget(Button.builder(Component.literal("НАУЧНЫЙ МОДУЛЬ"), b -> {
+        scienceButton = addRenderableWidget(Button.builder(Component.literal("НАУЧНЫЙ"), b -> {
             scientificModule = true;
             answer = "НАУЧНЫЙ МОДУЛЬ NEXOR АКТИВЕН. ДОСТУПНА БАЗА ДАННЫХ КОМПЛЕКСА.";
-        }).bounds(panelX + 154, panelY + 34, 145, 20).build());
-        generalButton = addRenderableWidget(Button.builder(Component.literal("ТЕКСТОВЫЙ МОДУЛЬ"), b -> {
+        }).bounds(panelX + 154, panelY + 34, 118, 20).build());
+        generalButton = addRenderableWidget(Button.builder(Component.literal("ОБЩИЙ ДИАЛОГ"), b -> {
             scientificModule = false;
             answer = "ТЕКСТОВЫЙ МОДУЛЬ АКТИВЕН. ЗАДАЙТЕ ОБЩИЙ ВОПРОС.";
-        }).bounds(panelX + 302, panelY + 34, 96, 20).build());
+        }).bounds(panelX + 276, panelY + 34, 122, 20).build());
 
         promptBox = new EditBox(font, panelX + 154, panelY + 194, 240, 20, Component.literal("Введите запрос"));
         promptBox.setMaxLength(180);
