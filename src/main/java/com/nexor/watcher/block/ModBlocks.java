@@ -51,7 +51,7 @@ public final class ModBlocks {
         () -> new SecurityCameraBlock(BlockBehaviour.Properties.of().strength(2.0F, 4.0F).noOcclusion()));
     public static final RegistryObject<Block> GAS_PIPE = BLOCKS.register("gas_pipe",
         () -> new GasPipeBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F)));
-    public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
+    public static final RegistryObject<Block> REINFORCED_WINDOW = BLOCKS.register("reinforced_window",\n        () -> new ReinforcedWindowBlock(BlockBehaviour.Properties.of().strength(4.0F, 6.0F).noOcclusion().requiresCorrectToolForDrops()));\n    public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
     public static final RegistryObject<Block> EARTH_LAND = BLOCKS.register("earth_land", () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F)));
     public static final RegistryObject<Block> ASTRA_SURFACE = BLOCKS.register("astra_surface", () -> new Block(BlockBehaviour.Properties.of().strength(3.0F, 5.0F)));
     public static final RegistryObject<Block> CRYON_SURFACE = BLOCKS.register("cryon_surface", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 3.0F)));
@@ -93,7 +93,7 @@ public final class ModBlocks {
         () -> new BlockItem(SECURITY_CAMERA.get(), new Item.Properties()));
     public static final RegistryObject<Item> GAS_PIPE_ITEM = BLOCK_ITEMS.register("gas_pipe",
         () -> new BlockItem(GAS_PIPE.get(), new Item.Properties()));
-    public static final RegistryObject<Item> EARTH_OCEAN_ITEM = BLOCK_ITEMS.register("earth_ocean", () -> new BlockItem(EARTH_OCEAN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> REINFORCED_WINDOW_ITEM = BLOCK_ITEMS.register("reinforced_window",\n        () -> new BlockItem(REINFORCED_WINDOW.get(), new Item.Properties()));\n    public static final RegistryObject<Item> EARTH_OCEAN_ITEM = BLOCK_ITEMS.register("earth_ocean", () -> new BlockItem(EARTH_OCEAN.get(), new Item.Properties()));
     public static final RegistryObject<Item> EARTH_LAND_ITEM = BLOCK_ITEMS.register("earth_land", () -> new BlockItem(EARTH_LAND.get(), new Item.Properties()));
     public static final RegistryObject<Item> ASTRA_SURFACE_ITEM = BLOCK_ITEMS.register("astra_surface", () -> new BlockItem(ASTRA_SURFACE.get(), new Item.Properties()));
     public static final RegistryObject<Item> CRYON_SURFACE_ITEM = BLOCK_ITEMS.register("cryon_surface", () -> new BlockItem(CRYON_SURFACE.get(), new Item.Properties()));
