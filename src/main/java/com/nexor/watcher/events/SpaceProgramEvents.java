@@ -240,8 +240,8 @@ public final class SpaceProgramEvents {
                 player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
                 if (!player.getInventory().contains(new ItemStack(ModItems.WHITE_EYE.get())))
                     player.getInventory().add(new ItemStack(ModItems.WHITE_EYE.get()));
-                BlockPos spawn = player.serverLevel().getSharedSpawnPos();
-                BlockPos orbitalCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
+                BlockPos worldSpawn = player.serverLevel().getSharedSpawnPos();
+                BlockPos orbitalCenter = new BlockPos(worldSpawn.getX() + 120, 220, worldSpawn.getZ() + 120);
                 buildOrbitalArrivalModule(player.serverLevel(), orbitalCenter);
                 player.teleportTo(player.serverLevel(), orbitalCenter.getX() + 0.5D,
                     orbitalCenter.getY() + 1.1D, orbitalCenter.getZ() + 0.5D,
