@@ -197,16 +197,16 @@ public final class SpaceDimensionEvents {
 
             if (index == 0) {
                 // Astra: moss-covered mineral outcrops and a softly lit survey marker.
-                level.setBlock(base, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 3);
+                level.setBlock(base, com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get().defaultBlockState(), 3);
                 level.setBlock(base.above(), Blocks.MOSS_BLOCK.defaultBlockState(), 3);
-                level.setBlock(base.east(), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 3);
+                level.setBlock(base.east(), com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get().defaultBlockState(), 3);
                 level.setBlock(base.west(), Blocks.END_STONE_BRICKS.defaultBlockState(), 3);
                 if (i == 0 || i == 3) level.setBlock(base.above(2), Blocks.SEA_LANTERN.defaultBlockState(), 3);
             } else if (index == 1) {
                 // Cryon: layered ice ridges with blue-ice tips.
-                level.setBlock(base, Blocks.PACKED_ICE.defaultBlockState(), 3);
+                level.setBlock(base, com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get().defaultBlockState(), 3);
                 level.setBlock(base.above(), Blocks.BLUE_ICE.defaultBlockState(), 3);
-                level.setBlock(base.east(), Blocks.ICE.defaultBlockState(), 3);
+                level.setBlock(base.east(), com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get().defaultBlockState(), 3);
                 level.setBlock(base.west(), Blocks.PACKED_ICE.defaultBlockState(), 3);
                 if (i % 2 == 0) level.setBlock(base.above(2), Blocks.BLUE_ICE.defaultBlockState(), 3);
             } else if (index == 2) {
