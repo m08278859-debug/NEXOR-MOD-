@@ -45,17 +45,14 @@ public final class OtherSideEcologyEvents {
             if (!isNaturalGround(level.getBlockState(ground))) continue;
 
             int feature = random.nextInt(100);
-            if (feature < 48) {
+            if (feature < 36) {
                 growAlienTree(level, ground, random.nextInt(4));
-            } else if (feature < 84) {
+            } else if (feature < 62) {
                 growMushroomPatch(level, ground, random);
+            } else if (feature < 86) {
+                growColorfulPatch(level, ground, random);
             } else {
-                BlockPos patch = ground;
-                level.setBlock(patch, random.nextBoolean() ? Blocks.MYCELIUM.defaultBlockState()
-                    : Blocks.MOSS_BLOCK.defaultBlockState(), 3);
-                if (level.isEmptyBlock(patch.above())) {
-                    level.setBlock(patch.above(), Blocks.FLOWERING_AZALEA.defaultBlockState(), 3);
-                }
+                growCrystalPatch(level, ground, random);
             }
         }
 
@@ -145,6 +142,38 @@ public final class OtherSideEcologyEvents {
                     BlockPos leafPos = ground.offset(dx, crownY + dy, dz);
                     if (level.isEmptyBlock(leafPos)) level.setBlock(leafPos, foliage, 3);
                 }
+            }
+        }
+    }
+
+
+    private static void growColorfulPatch(ServerLevel level, BlockPos ground, RandomSource random) {
+        Block[] flowers = {Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.BLUE_ORCHID,
+            Blocks.CORNFLOWER, Blocks.LILY_OF_THE_VALLEY, Blocks.OXEYE_DAISY,
+            Blocks.PINK_TULIP, Blocks.POPPY, Blocks.DANDELION};
+        if (random.nextBoolean()) level.setBlock(ground, Blocks.MOSS_BLOCK.defaultBlockState(), 3);
+        for (int i = 0; i < 5; i++) {
+            BlockPos pos = ground.offset(random.nextInt(5) - 2, 1, random.nextInt(5) - 2);
+            if (level.isEmptyBlock(pos) && level.getBlockState(pos.below()).isSolid()) {
+                Block plant = flowers[random.nextInt(flowers.length)];
+                level.setBlock(pos, plant.defaultBlockState(), 3);
+            }
+        }
+        BlockPos glow = ground.above();
+        if (level.isEmptyBlock(glow) && random.nextInt(3) == 0) {
+            level.setBlock(glow, Blocks.FLOWERING_AZALEA.defaultBlockState(), 3);
+        }
+    }
+
+    private static void growCrystalPatch(ServerLevel level, BlockPos ground, RandomSource random) {
+        level.setBlock(ground, Blocks.CALCITE.defaultBlockState(), 3);
+        BlockPos crystal = ground.above();
+        if (level.isEmptyBlock(crystal)) level.setBlock(crystal, Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
+        for (int i = 0; i < 3; i++) {
+            BlockPos shard = ground.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+            if (!shard.equals(ground) && isNaturalGround(level.getBlockState(shard))) {
+                level.setBlock(shard, random.nextBoolean() ? Blocks.CALCITE.defaultBlockState()
+                    : Blocks.TUFF.defaultBlockState(), 3);
             }
         }
     }
