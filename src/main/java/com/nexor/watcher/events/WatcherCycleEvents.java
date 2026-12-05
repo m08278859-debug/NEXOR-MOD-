@@ -30,7 +30,7 @@ public final class WatcherCycleEvents {
     private static final String ENTITY_REMOVE_AT = "nexor_remove_at";
     private static final String NIGHT_FORM = "nexor_super_night_form";
     private static final String NEXT_PHANTOM = "nexor_next_phantom_scare";
-    private static final long ONE_MINUTE = 20L * 60L;
+    private static final long THREE_MINUTES = 20L * 60L * 3L;
     private static final long SIX_MINUTES = 20L * 60L * 6L;
     private static final long SIGHTING_DURATION = 20L * 12L;
     private static final Map<ServerLevel, Boolean> NIGHT_STATES = new WeakHashMap<>();
@@ -59,7 +59,7 @@ public final class WatcherCycleEvents {
             data.putLong(NEXT_PHANTOM, now + SIX_MINUTES);
         }
         if (!nightNow) {
-            if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
+            if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
             if (now >= data.getLong(NEXT_SIGHTING)) {
                 spawnSighting(level, player, now);
                 data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
