@@ -367,8 +367,24 @@ public final class FirstLabGeneration {
         BlockPos archiveChest = new BlockPos(x - 7, y + 1, z + 5);
         place(level, archiveChest, Blocks.CHEST.defaultBlockState(), 3);
         afterPlacement(() -> {
-            if (level.getBlockEntity(archiveChest) instanceof Container archive)
+            if (level.getBlockEntity(archiveChest) instanceof Container archive) {
                 archive.setItem(0, new ItemStack(ModItems.CASSETTE_01.get()));
+                ItemStack accessMemo = new ItemStack(Items.WRITTEN_BOOK);
+                CompoundTag memoTag = accessMemo.getOrCreateTag();
+                memoTag.putString("title", "СЛУЖЕБНАЯ ЗАПИСКА — ДОСТУП");
+                memoTag.putString("author", "Техник NEXOR");
+                ListTag memoPages = new ListTag();
+                memoPages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(
+                    "Если терминал снова заблокируется, используй номер главного инцидента.\n\nКод доступа: 872.\n\nНе записывай его на панели — руководство проверяет журналы доступа."))));
+                memoTag.put("pages", memoPages);
+                archive.setItem(1, accessMemo);
+                ItemStack evacuation = new ItemStack(Items.PAPER);
+                evacuation.setHoverName(Component.literal("Листовка: эвакуация сектора 872"));
+                archive.setItem(2, evacuation);
+                ItemStack report = new ItemStack(Items.PAPER);
+                report.setHoverName(Component.literal("Фотоотчёт: эксперимент 872 (описание)"));
+                archive.setItem(3, report);
+            }
         });
         BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);
         place(level, serviceBarrel, Blocks.BARREL.defaultBlockState(), 3);
