@@ -1,7 +1,7 @@
 name: Build NEXOR THE WATCHER
 on:
   push:
-    branches: [ main, cosmic-horror-expansion ]
+    branches: [ main, cosmic-horror-expansion, feature/earth-mechanics ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
