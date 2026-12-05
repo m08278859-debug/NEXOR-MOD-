@@ -3,7 +3,6 @@ package com.nexor.watcher.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -34,8 +33,4 @@ public class SignalCableBlock extends Block {
         return power;
     }
 
-    @Override public void neighborChanged(BlockState state, Level level, BlockPos pos,
-            Block block, BlockPos fromPos, boolean moving) {
-        level.updateNeighborsAt(pos, this);
-    }
 }
