@@ -132,7 +132,7 @@ public final class OtherSideEcologyEvents {
         }
 
         // A small number of fauna are introduced as chunks are first explored.
-        if (random.nextInt(100) < 22) {
+        if (random.nextInt(100) < 38) {
             int x = cp.getMinBlockX() + 4 + random.nextInt(8);
             int z = cp.getMinBlockZ() + 4 + random.nextInt(8);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
