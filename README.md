@@ -27,3 +27,10 @@ The lab terminal contains one dedicated offline module: **NEXOR LAB AI**.
 - Reads live local player/terminal coordinates and scans nearby lab blocks.
 - Uses authored in-mod research notes and current world data; it does not call a cloud service, require Ollama, download a model, or need an API key.
 - Unknown or undocumented topics are reported as unknown rather than invented.
+
+
+## Survival needs
+- Server-authoritative hydration and body temperature simulation in the Overworld, the Other Side and deep space.
+- Heat and sprinting accelerate water consumption; biome climate, rain, water, fire and exposed altitude affect body temperature.
+- The HUD shows water and temperature, with cold/heat warnings.
+- Berry juice, cooling soda, hot tea and electrolyte drinks have individual hydration and temperature effects.
