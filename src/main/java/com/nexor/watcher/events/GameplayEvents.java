@@ -131,12 +131,4 @@ public final class GameplayEvents {
         long t = mob.level().getDayTime() % 24000L;
         mob.setNoAi(t >= 13000L && t < 23000L);
     }
-    @SubscribeEvent public static void onLevelTick(TickEvent.LevelTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel level) || level.getGameTime() % 1200L != 0L) return;
-        if (level.random.nextInt(4) == 0) {
-            long t = level.getDayTime() % 24000L;
-            level.setDayTime(level.getDayTime() + (t < 12000L ? 13000L : 9000L));
-        }
-
-    }
 }
