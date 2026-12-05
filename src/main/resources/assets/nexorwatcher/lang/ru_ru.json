@@ -44,5 +44,8 @@
   "advancements.nexorwatcher.space_research_complete.description": "Восстанови спутниковую сеть и изучи четыре типа космических объектов.",
   "subtitles.nexorwatcher.space_ambience": "Тихий гул глубокого космоса",
   "subtitles.nexorwatcher.orbital_scan": "Сигнал орбитального сканера",
-  "subtitles.nexorwatcher.space_creature_idle": "Зов космического существа"
+  "subtitles.nexorwatcher.space_creature_idle": "Зов космического существа",
+  "item.nexorwatcher.research_goggles": "Исследовательские очки NEXOR",
+  "key.categories.nexorwatcher": "NEXOR",
+  "key.nexorwatcher.assistant": "Открыть помощника NEXOR AI (очки)"
 }
