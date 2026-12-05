@@ -77,10 +77,13 @@ public class SpaceShuttleModel extends EntityModel<SpaceShuttleEntity> {
     @Override
     public void setupAnim(SpaceShuttleEntity entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
-        float pulse = (float)Math.sin(ageInTicks * 0.28F) * 0.08F;
-        engineGlow.y = pulse;
-        leftWing.zRot = 0.015F;
-        rightWing.zRot = -0.015F;
+        float enginePulse = (float)Math.sin(ageInTicks * 0.28F);
+        float flightVibration = (float)Math.sin(ageInTicks * 0.11F);
+        // Subtle engine-mount vibration and a pulsing exhaust core while the shuttle is active.
+        engineGlow.y = enginePulse * 0.10F;
+        engineGlow.xRot = enginePulse * 0.035F;
+        leftWing.zRot = 0.015F + flightVibration * 0.018F;
+        rightWing.zRot = -0.015F - flightVibration * 0.018F;
     }
 
     @Override
