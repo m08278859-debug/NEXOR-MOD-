@@ -84,13 +84,13 @@ public final class ClientModEvents {
   event.registerEntityRenderer(ModEntities.MOON_GRAZER.get(),context->new MobRenderer<OtherSideCreatureEntity,OtherSideCreatureModel>(context,new OtherSideCreatureModel(context.bakeLayer(OtherSideCreatureModel.LAYER)),0.35F){
    @Override public ResourceLocation getTextureLocation(OtherSideCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/void_drifter.png");}
   });
-  event.registerEntityRenderer(ModEntities.SPORE_HARE.get(),context->new MobRenderer<OtherSideCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.30F){
+  event.registerEntityRenderer(ModEntities.SPORE_HARE.get(),context->new MobRenderer<OtherSideCreatureEntity,OtherSideCreatureModel>(context,new OtherSideCreatureModel(context.bakeLayer(OtherSideCreatureModel.LAYER)),0.30F){
    @Override public ResourceLocation getTextureLocation(OtherSideCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/crystal_mite.png");}
   });
-  event.registerEntityRenderer(ModEntities.RIFT_STALKER.get(),context->new MobRenderer<OtherSideCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.40F){
+  event.registerEntityRenderer(ModEntities.RIFT_STALKER.get(),context->new MobRenderer<OtherSideCreatureEntity,OtherSideCreatureModel>(context,new OtherSideCreatureModel(context.bakeLayer(OtherSideCreatureModel.LAYER)),0.40F){
    @Override public ResourceLocation getTextureLocation(OtherSideCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher.png");}
   });
-  event.registerEntityRenderer(ModEntities.THORN_CRAWLER.get(),context->new MobRenderer<OtherSideCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.42F){
+  event.registerEntityRenderer(ModEntities.THORN_CRAWLER.get(),context->new MobRenderer<OtherSideCreatureEntity,OtherSideCreatureModel>(context,new OtherSideCreatureModel(context.bakeLayer(OtherSideCreatureModel.LAYER)),0.42F){
    @Override public ResourceLocation getTextureLocation(OtherSideCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher_super.png");}
   });
   event.registerEntityRenderer(ModEntities.SPACE_SHUTTLE.get(), SpaceShuttleRenderer::new);
