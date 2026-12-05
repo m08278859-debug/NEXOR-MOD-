@@ -24,6 +24,7 @@ public final class ModItems {
  public static final RegistryObject<Item> SCREWDRIVER=ITEMS.register("screwdriver",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> VENT_PANEL=ITEMS.register("vent_panel",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> WHITE_EYE=ITEMS.register("white_eye",()->new OtherSideKeyItem());
+ public static final RegistryObject<Item> WATER_FLASK=ITEMS.register("water_flask",()->new WaterFlaskItem());
  public static final RegistryObject<Item> CAMERA_BATTERY=ITEMS.register("camera_battery",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> ROCKET_ENGINE=ITEMS.register("rocket_engine",()->new Item(new Item.Properties().stacksTo(4)));
  public static final RegistryObject<Item> ROCKET_FINS=ITEMS.register("rocket_fins",()->new Item(new Item.Properties().stacksTo(8)));
