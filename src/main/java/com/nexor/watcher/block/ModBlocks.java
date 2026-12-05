@@ -50,7 +50,7 @@ public final class ModBlocks {
     public static final RegistryObject<Block> SECURITY_CAMERA = BLOCKS.register("security_camera",
         () -> new SecurityCameraBlock(BlockBehaviour.Properties.of().strength(2.0F, 4.0F).noOcclusion()));
     public static final RegistryObject<Block> GAS_PIPE = BLOCKS.register("gas_pipe",
-        () -> new GasPipeBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F).randomTicks()));
+        () -> new GasPipeBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F)));
     public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
     public static final RegistryObject<Block> EARTH_LAND = BLOCKS.register("earth_land", () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F)));
     public static final RegistryObject<Block> ASTRA_SURFACE = BLOCKS.register("astra_surface", () -> new Block(BlockBehaviour.Properties.of().strength(3.0F, 5.0F)));
