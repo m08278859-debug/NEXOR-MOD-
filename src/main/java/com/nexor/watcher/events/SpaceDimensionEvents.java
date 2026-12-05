@@ -20,8 +20,8 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class SpaceDimensionEvents {
-    private static final int[] PLANET_X = {0, 500, 1000};
-    private static final String[] PLANET_NAMES = {"АСТРА", "КРИОН", "ФЕРРУМ"};
+    private static final int[] PLANET_X = {0, 500, 1000, -500};
+    private static final String[] PLANET_NAMES = {"АСТРА", "КРИОН", "ФЕРРУМ", "ЗЕМЛЯ"};
     private SpaceDimensionEvents() {}
 
     public static void ensureSpaceWorld(ServerLevel level) {
@@ -49,25 +49,21 @@ public final class SpaceDimensionEvents {
                         + index * 83492791, 100);
                     var block = index == 1 ? Blocks.PACKED_ICE
                         : index == 2 ? Blocks.RED_SANDSTONE
+                        : index == 3 ? Blocks.STONE
                         : (dy > 5 ? Blocks.MOSS_BLOCK : Blocks.END_STONE);
                     if (distance >= radius - 1) {
                         if (index == 0) {
-                            block = grain < 12 ? Blocks.MOSSY_COBBLESTONE
-                                : grain < 28 ? Blocks.MOSS_BLOCK
-                                : grain < 40 ? Blocks.MOSSY_STONE_BRICKS
-                                : grain < 52 ? Blocks.ANDESITE
-                                : (dy > 4 ? Blocks.MOSS_BLOCK : Blocks.END_STONE);
+                            block = com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get();
                         } else if (index == 1) {
-                            block = grain < 18 ? Blocks.BLUE_ICE
-                                : grain < 38 ? Blocks.PACKED_ICE
-                                : grain < 52 ? Blocks.CALCITE
-                                : grain < 64 ? Blocks.SNOW_BLOCK : Blocks.ICE;
+                            block = com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get();
+                        } else if (index == 2) {
+                            block = com.nexor.watcher.block.ModBlocks.FERRUM_SURFACE.get();
+                        } else if (Math.abs(dy) > 14) {
+                            block = Blocks.SNOW_BLOCK;
+                        } else if (isEarthLand(dx, dz)) {
+                            block = grain < 22 ? Blocks.STONE : com.nexor.watcher.block.ModBlocks.EARTH_LAND.get();
                         } else {
-                            block = grain < 16 ? Blocks.BLACKSTONE
-                                : grain < 32 ? Blocks.BASALT
-                                : grain < 48 ? Blocks.RED_TERRACOTTA
-                                : grain < 62 ? Blocks.RED_SAND
-                                : Blocks.RED_SANDSTONE;
+                            block = com.nexor.watcher.block.ModBlocks.EARTH_OCEAN.get();
                         }
                     }
                     level.setBlock(pos, block.defaultBlockState(), 3);
@@ -139,6 +135,13 @@ public final class SpaceDimensionEvents {
         level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
     }
 
+    private static boolean isEarthLand(int x, int z) {
+        double westContinent = ((x + 8.0D) * (x + 8.0D)) / 105.0D + ((z + 1.0D) * (z + 1.0D)) / 58.0D;
+        double eastContinent = ((x - 7.0D) * (x - 7.0D)) / 82.0D + ((z - 2.0D) * (z - 2.0D)) / 54.0D;
+        double southernIsland = (x * x) / 22.0D + ((z - 13.0D) * (z - 13.0D)) / 15.0D;
+        return westContinent < 1.0D || eastContinent < 1.0D || southernIsland < 1.0D;
+    }
+
     private static void addMountainRanges(ServerLevel level, int index, int cx, int cy, int cz, int radius) {
         // Three jagged mountain formations per planet, fitted to the upper spherical surface.
         // Their footprints stay away from the central landing pad.
@@ -161,10 +164,12 @@ public final class SpaceDimensionEvents {
                             radius * radius - sx * sx - sz * sz)));
                         BlockPos pos = new BlockPos(cx + sx, surfaceY + 1 + layer, cz + sz);
                         var material = index == 0
-                            ? (layer > height - 3 ? Blocks.MOSS_BLOCK : Blocks.MOSSY_COBBLESTONE)
+                            ? com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get()
                             : index == 1
-                                ? (layer > height - 3 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE)
-                                : (layer > height - 3 ? Blocks.BLACKSTONE : Blocks.BASALT);
+                                ? com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get()
+                                : index == 2
+                                    ? (layer > height - 3 ? Blocks.BLACKSTONE : Blocks.BASALT)
+                                    : com.nexor.watcher.block.ModBlocks.EARTH_LAND.get();
                         level.setBlock(pos, material.defaultBlockState(), 3);
                     }
                 }
@@ -176,7 +181,8 @@ public final class SpaceDimensionEvents {
                 radius * radius - px * px - pz * pz))) + height;
             if (index == 0) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 3);
             else if (index == 1) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.BLUE_ICE.defaultBlockState(), 3);
-            else level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+            else if (index == 2) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+            else level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.EMERALD_BLOCK.defaultBlockState(), 3);
         }
     }
 
@@ -203,13 +209,23 @@ public final class SpaceDimensionEvents {
                 level.setBlock(base.east(), Blocks.ICE.defaultBlockState(), 3);
                 level.setBlock(base.west(), Blocks.PACKED_ICE.defaultBlockState(), 3);
                 if (i % 2 == 0) level.setBlock(base.above(2), Blocks.BLUE_ICE.defaultBlockState(), 3);
-            } else {
+            } else if (index == 2) {
                 // Ferrum: volcanic basalt deposits with exposed metal ore.
-                level.setBlock(base, Blocks.POLISHED_BASALT.defaultBlockState(), 3);
+                level.setBlock(base, com.nexor.watcher.block.ModBlocks.FERRUM_SURFACE.get().defaultBlockState(), 3);
                 level.setBlock(base.above(), Blocks.TUFF.defaultBlockState(), 3);
                 level.setBlock(base.east(), Blocks.IRON_ORE.defaultBlockState(), 3);
                 level.setBlock(base.west(), Blocks.COPPER_ORE.defaultBlockState(), 3);
                 if (i == 1 || i == 3) level.setBlock(base.above(2), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+            } else {
+                // Earth: shoreline markers alternate between ocean and continent biomes.
+                var surface = isEarthLand(dx, dz)
+                    ? com.nexor.watcher.block.ModBlocks.EARTH_LAND.get()
+                    : com.nexor.watcher.block.ModBlocks.EARTH_OCEAN.get();
+                level.setBlock(base, surface.defaultBlockState(), 3);
+                level.setBlock(base.above(), isEarthLand(dx, dz) ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.PRISMARINE.defaultBlockState(), 3);
+                level.setBlock(base.east(), Blocks.STONE.defaultBlockState(), 3);
+                level.setBlock(base.west(), Blocks.SAND.defaultBlockState(), 3);
+                if (i == 0 || i == 2) level.setBlock(base.above(2), Blocks.SNOW_BLOCK.defaultBlockState(), 3);
             }
         }
 
@@ -225,7 +241,7 @@ public final class SpaceDimensionEvents {
                     int px = dx + ox;
                     int pz = dz + oz;
                     int surfaceY = cy + (int) Math.floor(Math.sqrt(Math.max(0, radius * radius - px * px - pz * pz)));
-                    var rim = index == 1 ? Blocks.BLUE_ICE : index == 2 ? Blocks.BLACKSTONE : Blocks.TUFF;
+                    var rim = index == 1 ? Blocks.BLUE_ICE : index == 2 ? Blocks.BLACKSTONE : index == 3 ? Blocks.STONE : Blocks.TUFF;
                     level.setBlock(new BlockPos(cx + px, surfaceY + 1, cz + pz), rim.defaultBlockState(), 3);
                 }
             }
@@ -301,9 +317,10 @@ public final class SpaceDimensionEvents {
         player.displayClientMessage(Component.literal("§b[NEXOR COMMS] §fСИГНАЛ СПУТНИКА " + PLANET_NAMES[index] + " ВОССТАНОВЛЕН."), false);
         if (player.getPersistentData().getBoolean("nexor_satellite_relay_0")
                 && player.getPersistentData().getBoolean("nexor_satellite_relay_1")
-                && player.getPersistentData().getBoolean("nexor_satellite_relay_2")) {
+                && player.getPersistentData().getBoolean("nexor_satellite_relay_2")
+                && player.getPersistentData().getBoolean("nexor_satellite_relay_3")) {
             player.getPersistentData().putBoolean("nexor_satellite_network_online", true);
-            player.displayClientMessage(Component.literal("§a§lСПУТНИКОВАЯ СЕТЬ NEXOR ВОССТАНОВЛЕНА. СВЯЗЬ МЕЖДУ ТРЕМЯ ПЛАНЕТАМИ УСТАНОВЛЕНА."), false);
+            player.displayClientMessage(Component.literal("§a§lСПУТНИКОВАЯ СЕТЬ NEXOR ВОССТАНОВЛЕНА. СВЯЗЬ МЕЖДУ ЧЕТЫРЬМЯ ПЛАНЕТАМИ УСТАНОВЛЕНА."), false);
             var advancement = player.getServer().getAdvancements().getAdvancement(
                 new ResourceLocation(NexorWatcher.MODID, "satellite_network"));
             if (advancement != null) player.getAdvancements().award(advancement, "network_online");
