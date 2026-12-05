@@ -163,13 +163,23 @@ public final class LabComputerScreen extends Screen {
                 answer = "ТЕРМИНАЛ: ONLINE\nКАНАЛ СВЯЗИ: " + signalQuality + "%\nУЗЕЛ: " + (terminalPos == null ? "LOCAL" : terminalPos.toShortString());
                 break;
             case "power":
-            case "питание":
-                answer = "POWER GRID\nГлавный генератор: проверьте физический узел питания.\nРетрансляторы и кабели должны быть подключены к сети.";
+            case "питание": {
+                boolean powered = hasPhysicalSignal();
+                signalQuality = powered ? 100 : 20;
+                answer = powered
+                    ? "POWER GRID // ONLINE\\nФизический сигнал обнаружен на терминале.\\nКабельная сеть получает питание.\\nГенератор работает ограниченное время — следите за запасом топливных модулей."
+                    : "POWER GRID // OFFLINE\\nСигнал питания отсутствует.\\nПроверьте генератор, ретранслятор и соединение кабелей.";
                 break;
+            }
             case "cameras":
-            case "камеры":
-                answer = "CCTV NETWORK\nСистема видеонаблюдения зарегистрирована в проекте.\nМониторинг камер будет доступен после установки камер и центрального монитора.";
+            case "камеры": {
+                boolean powered = hasPhysicalSignal();
+                signalQuality = powered ? 100 : 20;
+                answer = powered
+                    ? "CCTV NETWORK // SIGNAL ONLINE\\nПитание линии видеонаблюдения восстановлено.\\nСистема безопасности отвечает.\\nЕсли изображение пропало, проверьте ближайший ретранслятор и батареи камер."
+                    : "CCTV NETWORK // NO SIGNAL\\nКамеры не получают питание.\\nНайдите батарею камеры, активируйте ретранслятор и восстановите физическую линию.";
                 break;
+            }
             case "access":
             case "доступ":
                 answer = "ACCESS LEVELS\nBLUE / 1 — служебные помещения\nRED / 2 — исследовательские сектора\nBLACK / 3 — особо закрытые зоны";
