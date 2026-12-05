@@ -61,5 +61,9 @@
   "block.nexorwatcher.ferrum_surface": "Ferrum Volcanic Surface",
   "block.nexorwatcher.security_camera": "NEXOR Security Camera",
   "block.nexorwatcher.gas_pipe": "Gas Pipe",
-  "block.nexorwatcher.reinforced_window": "Reinforced Laboratory Window"
+  "block.nexorwatcher.reinforced_window": "Reinforced Laboratory Window",
+  "entity.nexorwatcher.moon_grazer": "Moon Grazer",
+  "entity.nexorwatcher.spore_hare": "Spore Hare",
+  "entity.nexorwatcher.rift_stalker": "Rift Stalker",
+  "entity.nexorwatcher.thorn_crawler": "Thorn Crawler"
 }
