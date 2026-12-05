@@ -12,6 +12,9 @@ public final class ModItems {
  public static final DeferredRegister<Item> ITEMS=DeferredRegister.create(ForgeRegistries.ITEMS,NexorWatcher.MODID);
  public static final RegistryObject<Item> GOD_SWORD=ITEMS.register("god_sword",()->new SwordItem(Tiers.NETHERITE,23,-2.4F,new Item.Properties().stacksTo(1).fireResistant()));
  public static final RegistryObject<Item> RESEARCH_GOGGLES=ITEMS.register("research_goggles",()->new ArmorItem(ArmorMaterials.LEATHER,ArmorItem.Type.HELMET,new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> ACCESS_CARD_BLUE=ITEMS.register("access_card_blue",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> ACCESS_CARD_RED=ITEMS.register("access_card_red",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> ACCESS_CARD_BLACK=ITEMS.register("access_card_black",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> FUEL_CELL=ITEMS.register("fuel_cell",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> LAUNCH_KEY=ITEMS.register("launch_key",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> LASER_CORE=ITEMS.register("laser_core",()->new Item(new Item.Properties().stacksTo(1)));
