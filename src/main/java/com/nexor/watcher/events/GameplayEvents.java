@@ -183,8 +183,11 @@ public final class GameplayEvents {
     }
 
     @SubscribeEvent public static void onLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) {
-        if (!(e.getEntity() instanceof Mob mob) || mob instanceof WatcherEntity || mob.level().isClientSide) return;
-        long t = mob.level().getDayTime() % 24000L;
+        if (!(e.getEntity() instanceof Mob mob) || mob instanceof WatcherEntity || mob.level().isClientSide
+                || mob.level().dimension() != Level.OVERWORLD) return;
+        // The global freeze is an Earth-night event only. Other Side and space fauna
+        // must keep their own AI and remain active in their native dimensions.
+        long t = Math.floorMod(mob.level().getDayTime(), 24000L);
         mob.setNoAi(t >= 13000L && t < 23000L);
     }
 }
