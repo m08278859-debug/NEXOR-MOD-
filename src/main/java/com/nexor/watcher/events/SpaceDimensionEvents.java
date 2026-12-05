@@ -257,7 +257,7 @@ public final class SpaceDimensionEvents {
      */
     private static void addEarthLandmarks(ServerLevel level, int cx, int cy, int cz, int radius) {
         // Several distinct tree silhouettes: tall conifers, broad crowns and small saplings.
-        int[][] trees = {{-13, -2, 0}, {12, 8, 1}, {-5, 13, 2}, {15, -7, 0}, {-15, 8, 1}};
+        int[][] trees = {{-13, -2, 0}, {-6, -4, 1}, {10, 0, 2}, {4, 7, 1}, {7, -3, 0}, {0, 0, 2}};
         for (int[] tree : trees) {
             int dx = tree[0], dz = tree[1], style = tree[2];
             if (!isEarthLand(dx, dz)) continue;
@@ -287,7 +287,7 @@ public final class SpaceDimensionEvents {
         }
 
         // Natural rock clusters with irregular stepped silhouettes.
-        int[][] rocks = {{-10, -10}, {8, -12}, {14, 2}, {-3, 15}, {-16, -5}, {5, 10}};
+        int[][] rocks = {{-10, -10}, {8, -12}, {14, 2}, {-3, 15}, {-16, -5}, {5, 10}, {-6, -4}, {10, 0}};
         for (int i = 0; i < rocks.length; i++) {
             int dx = rocks[i][0], dz = rocks[i][1];
             if (!isEarthLand(dx, dz)) continue;
@@ -303,9 +303,9 @@ public final class SpaceDimensionEvents {
         }
 
         // Abandoned field-research outpost: broken walls, a doorway and a lit console.
-        int ruinX = cx + 10, ruinZ = cz - 10;
-        if (isEarthLand(10, -10)) {
-            int groundY = cy + (int)Math.floor(Math.sqrt(Math.max(0, radius * radius - 200)));
+        int ruinX = cx + 7, ruinZ = cz + 2;
+        if (isEarthLand(7, 2)) {
+            int groundY = cy + (int)Math.floor(Math.sqrt(Math.max(0, radius * radius - 53)));
             BlockPos origin = new BlockPos(ruinX, groundY + 1, ruinZ);
             for (int x = 0; x < 7; x++) for (int z = 0; z < 6; z++) {
                 if (x == 0 || x == 6 || z == 0 || z == 5) {
