@@ -73,6 +73,20 @@ public final class WatcherCycleEvents {
         }
     }
 
+    private static void triggerRealScreamer(ServerLevel level, ServerPlayer player, long now) {
+        // Real Watcher scare: full face overlay plus brief damage and atmosphere.
+        ModNetwork.showJumpscare(player, 32);
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 65, 0, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 24, 0, false, false, false));
+        player.hurt(level.damageSources().magic(), 2.0F);
+        player.displayClientMessage(Component.literal("§4§lОН ЗДЕСЬ."), true);
+        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_ROAR,
+            SoundSource.HOSTILE, 1.15F, 0.72F);
+        level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0D,
+            player.getZ(), 28, 0.6D, 0.8D, 0.6D, 0.025D);
+        spawnSighting(level, player, now);
+    }
+
     private static void triggerPhantomScare(ServerLevel level, ServerPlayer player) {
         // A harmless fake scare: the same face overlay as a real scare, but no damage.
         // It runs on a six-minute per-player cooldown.
