@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -66,6 +67,19 @@ public class GasPipeBlock extends Block {
             player.displayClientMessage(Component.literal("§cГАЗ ВЫХОДИТ ИЗ ТРУБЫ. НУЖНА ОТВЁРТКА ДЛЯ РЕМОНТА."), true);
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LEAKING) && random.nextInt(2400) == 0) {
+            level.setBlock(pos, state.setValue(LEAKING, true), 3);
+            level.scheduleTick(pos, this, 20);
+            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.45F, 0.65F);
+            for (Player nearby : level.getEntitiesOfClass(Player.class,
+                    new net.minecraft.world.phys.AABB(pos).inflate(12.0D))) {
+                nearby.displayClientMessage(Component.literal("§cАВАРИЯ: ДАТЧИК ЗАФИКСИРОВАЛ УТЕЧКУ ГАЗА."), true);
+            }
+        }
     }
 
     @Override
