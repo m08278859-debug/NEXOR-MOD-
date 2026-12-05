@@ -1,10 +1,12 @@
 package com.nexor.watcher.client;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.entity.SpaceCreatureEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
@@ -12,12 +14,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.FMLClientSetupEvent;
+import net.minecraftforge.client.ClientRegistry;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class ClientModEvents {
+ public static final KeyMapping ASSISTANT_KEY = new KeyMapping("key.nexorwatcher.assistant", InputConstants.Type.KEYSYM, InputConstants.KEY_F, "key.categories.nexorwatcher");
  private static int jumpscareTicks;
  private ClientModEvents(){}
+ @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event){
+  event.enqueueWork(() -> ClientRegistry.registerKeyBinding(ASSISTANT_KEY));
+ }
  public static void triggerJumpscare(int durationTicks){
   jumpscareTicks=Math.max(jumpscareTicks,Math.min(80,durationTicks));
   var mc=Minecraft.getInstance();
