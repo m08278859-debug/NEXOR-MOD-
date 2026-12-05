@@ -33,6 +33,9 @@ public final class OtherSideEcologyEvents {
         if (!(event.getChunk() instanceof LevelChunk chunk)) return;
 
         ChunkPos cp = chunk.getPos();
+        // ChunkEvent.Load also fires for previously explored chunks. Never rebuild over
+        // player changes or respawn the local fauna when an old chunk is reloaded.
+        if (!OtherSideGenerationData.get(level).markProcessed(cp.toLong())) return;
         long seed = level.getSeed() ^ (cp.toLong() * 0x9E3779B97F4A7C15L);
         RandomSource random = RandomSource.create(seed);
 
