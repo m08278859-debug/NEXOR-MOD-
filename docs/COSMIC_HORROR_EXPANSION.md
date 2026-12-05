@@ -98,3 +98,10 @@ The checklist is a work queue, not a statement that these features are already p
 - Space Navigator now spawns the shuttle, seats the player, and steers it using camera direction; using the navigator again dismounts and removes the shuttle. Shift-use keeps the existing autopilot destination selection.
 - The current renderer uses Minecraft's iron-block texture as a temporary metallic material. A dedicated bespoke shuttle texture and in-game validation are still outstanding.
 - Build and playtest are required before calling the vehicle complete.
+
+
+## Additional 3D model pass — December 2026
+- Replaced the simple redstone-lamp cube used by the signal relay with a multi-part satellite-relay silhouette: reinforced pedestal, mast, crossbar, paired solar wings, sensor/dish housing, and status element. Powered and unpowered states keep the same geometry but use different status textures.
+- Replaced the plain cube lab-generator models with a layered equipment housing: raised base, central reactor cabinet, front display, side service rails, upper cap, and four conduit connections. Active and inactive states use distinct display/status textures.
+- Existing custom geometry for the Watcher, space creatures, shuttle, orbital computer, location computer, and solar panel is preserved; the rocket model and its texture are unchanged.
+- This is a geometry/model pass using the current resource-pack texture set. Dedicated high-resolution material atlases for the new relay/generator parts, plus Forge client visual validation, remain outstanding. Do not mark the assets release-ready until the branch builds and the models are checked in-game.
