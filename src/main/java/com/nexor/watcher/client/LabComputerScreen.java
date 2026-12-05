@@ -181,8 +181,13 @@ public final class LabComputerScreen extends Screen {
         if (bootTicks < 100) {
             int reveal = Math.min(34, (bootTicks - 45) * 2);
             g.drawString(font, "NEXOR // SCIENTIFIC INTELLIGENCE", panelX + 24, panelY + 48, 0xFF8DEBFF, false);
-            g.fill(panelX + 24, panelY + 67, panelX + 72, panelY + 115, 0xFF123C50);
-            g.fill(panelX + 35, panelY + 78, panelX + 61, panelY + 104, 0xFF61D8F0);
+            int pulse = bootTicks % 10;
+            int orbX = panelX + 48;
+            int orbY = panelY + 91;
+            int radius = 15 + pulse / 2;
+            g.fill(orbX - radius, orbY - radius, orbX + radius, orbY + radius, 0xFF123C50);
+            g.fill(orbX - 11, orbY - 11, orbX + 11, orbY + 11, 0xFF267D9A);
+            g.fill(orbX - 5, orbY - 5, orbX + 5, orbY + 5, 0xFFB7F5FF);
             String greeting = "ЧЕМ Я МОГУ БЫТЬ ПОЛЕЗЕН ДЛЯ ЭТОГО ТИПА?";
             g.drawString(font, greeting.substring(0, Math.min(greeting.length(), reveal)), panelX + 88, panelY + 83, 0xFFFFFFFF, false);
             g.drawString(font, "СИНТЕЗ ЛИЧНОСТИ ИИ...", panelX + 88, panelY + 104, 0xFF64C98B, false);
