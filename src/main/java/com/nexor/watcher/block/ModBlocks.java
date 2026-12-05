@@ -15,6 +15,8 @@ public final class ModBlocks {
     public static final DeferredRegister<Item> BLOCK_ITEMS =
         DeferredRegister.create(ForgeRegistries.ITEMS, NexorWatcher.MODID);
 
+    public static final RegistryObject<Block> ANCIENT_RESONATOR = BLOCKS.register("ancient_resonator",
+        () -> new AncientResonatorBlock(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).lightLevel(s -> s.getValue(AncientResonatorBlock.ACTIVE) ? 10 : 3)));
     public static final RegistryObject<Block> CONTAINMENT_WALL = BLOCKS.register("containment_wall",
         () -> new Block(BlockBehaviour.Properties.of().strength(8.0F, 18.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> LAB_PANEL = BLOCKS.register("lab_panel",
@@ -59,6 +61,8 @@ public final class ModBlocks {
     public static final RegistryObject<Block> CRYON_SURFACE = BLOCKS.register("cryon_surface", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 3.0F)));
     public static final RegistryObject<Block> FERRUM_SURFACE = BLOCKS.register("ferrum_surface", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 7.0F)));
 
+    public static final RegistryObject<Item> ANCIENT_RESONATOR_ITEM = BLOCK_ITEMS.register("ancient_resonator",
+        () -> new BlockItem(ANCIENT_RESONATOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> CONTAINMENT_WALL_ITEM = BLOCK_ITEMS.register("containment_wall",
         () -> new BlockItem(CONTAINMENT_WALL.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_PANEL_ITEM = BLOCK_ITEMS.register("lab_panel",
