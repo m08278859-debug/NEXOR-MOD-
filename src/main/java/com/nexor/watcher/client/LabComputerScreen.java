@@ -84,7 +84,7 @@ public final class LabComputerScreen extends Screen {
     private void askAssistant() {
         String prompt = promptBox.getValue();
         if (prompt.isBlank()) return;
-        if (signalQuality <= 0 || (!hasPhysicalSignal() && signalQuality <= 35)) {
+        if (signalQuality <= 0) {
             answer = "СВЯЗЬ ПОТЕРЯНА. ВОССТАНОВИТЕ ПИТАНИЕ РЕТРАНСЛЯТОРА И ПОДКЛЮЧЕНИЕ КАБЕЛЯ.";
             return;
         }
