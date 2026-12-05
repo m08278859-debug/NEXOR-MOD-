@@ -4,12 +4,13 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.network.ModNetwork;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,7 +66,6 @@ public final class WatcherCycleEvents {
             }
         }
     }
-
 
     private static void triggerPhantomScare(ServerLevel level, ServerPlayer player) {
         // A harmless fake scare: the same face overlay as a real scare, but no damage.
@@ -164,6 +164,53 @@ public final class WatcherCycleEvents {
         level.addFreshEntity(watcher);
     }
 
+    private static boolean teleportBehindPlayer(ServerLevel level, WatcherEntity watcher, Player target) {
+        double yaw = Math.toRadians(target.getYRot());
+        double distance = 11.0D + level.random.nextDouble() * 5.0D;
+        double side = (level.random.nextDouble() - 0.5D) * 5.0D;
+        double x = target.getX() + Math.sin(yaw) * distance + Math.cos(yaw) * side;
+        double z = target.getZ() - Math.cos(yaw) * distance + Math.sin(yaw) * side;
+        int tx = net.minecraft.util.Mth.floor(x);
+        int tz = net.minecraft.util.Mth.floor(z);
+        int ty = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
+        BlockPos feet = new BlockPos(tx, ty, tz);
+        BlockPos head = feet.above();
+        BlockPos floor = feet.below();
+
+        if (!level.getBlockState(floor).isSolidRender(level, floor)
+                || !level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                || !level.getBlockState(head).getCollisionShape(level, head).isEmpty()) return false;
+
+        net.minecraft.world.phys.AABB destination = watcher.getBoundingBox().move(
+            tx + 0.5D - watcher.getX(), ty - watcher.getY(), tz + 0.5D - watcher.getZ());
+        if (!level.noCollision(watcher, destination)) return false;
+
+        double oldX = watcher.getX();
+        double oldY = watcher.getY() + 0.9D;
+        double oldZ = watcher.getZ();
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, oldX, oldY, oldZ, 24, 0.45D, 0.75D, 0.45D, 0.035D);
+        level.sendParticles(ParticleTypes.SMOKE, oldX, oldY, oldZ, 18, 0.35D, 0.6D, 0.35D, 0.02D);
+        level.sendParticles(ParticleTypes.POOF, oldX, oldY, oldZ, 10, 0.3D, 0.45D, 0.3D, 0.04D);
+        level.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.9F, 0.75F);
+
+        float facing = (float)(Math.atan2(target.getZ() - (tz + 0.5D),
+            target.getX() - (tx + 0.5D)) * (180.0D / Math.PI)) - 90.0F;
+        watcher.getNavigation().stop();
+        watcher.teleportTo(tx + 0.5D, ty, tz + 0.5D);
+        watcher.setYRot(facing);
+        watcher.setYHeadRot(facing);
+        watcher.setTarget(target);
+
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, watcher.getX(), watcher.getY() + 0.9D,
+            watcher.getZ(), 28, 0.5D, 0.8D, 0.5D, 0.04D);
+        level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.9D,
+            watcher.getZ(), 22, 0.4D, 0.65D, 0.4D, 0.025D);
+        level.sendParticles(ParticleTypes.POOF, watcher.getX(), watcher.getY() + 0.9D,
+            watcher.getZ(), 12, 0.35D, 0.5D, 0.35D, 0.045D);
+        level.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.9F, 0.9F);
+        return true;
+    }
+
     @SubscribeEvent
     public static void onWatcherTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof WatcherEntity watcher) || watcher.level().isClientSide) return;
@@ -172,52 +219,53 @@ public final class WatcherCycleEvents {
             if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
             return;
         }
-        if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
-            ServerLevel serverLevel = (ServerLevel) watcher.level();
-            long now = serverLevel.getGameTime();
-            long nextTeleport = watcher.getPersistentData().getLong("nexor_next_teleport");
-            if (nextTeleport == 0L) watcher.getPersistentData().putLong("nexor_next_teleport", now + 240L);
-            else if (now >= nextTeleport && watcher.getTarget() instanceof Player target
-                    && target.isAlive() && watcher.distanceToSqr(target) >= 100.0D
-                    && watcher.distanceToSqr(target) <= 2304.0D) {
-                boolean moved = false;
-                for (int attempt = 0; attempt < 12 && !moved; attempt++) {
-                    double angle = serverLevel.random.nextDouble() * Math.PI * 2.0D;
-                    double distance = 8.0D + serverLevel.random.nextDouble() * 7.0D;
-                    int tx = net.minecraft.util.Mth.floor(target.getX() + Math.cos(angle) * distance);
-                    int tz = net.minecraft.util.Mth.floor(target.getZ() + Math.sin(angle) * distance);
-                    int ty = serverLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
-                    net.minecraft.core.BlockPos feet = new net.minecraft.core.BlockPos(tx, ty, tz);
-                    net.minecraft.core.BlockPos head = feet.above(), floor = feet.below();
-                    if (!serverLevel.getBlockState(floor).isSolidRender(serverLevel, floor)
-                            || !serverLevel.getBlockState(feet).getCollisionShape(serverLevel, feet).isEmpty()
-                            || !serverLevel.getBlockState(head).getCollisionShape(serverLevel, head).isEmpty()) continue;
-                    net.minecraft.world.phys.AABB destination = watcher.getBoundingBox().move(
-                        tx + 0.5D - watcher.getX(), ty - watcher.getY(), tz + 0.5D - watcher.getZ());
-                    if (!serverLevel.noCollision(watcher, destination)) continue;
-                    watcher.teleportTo(tx + 0.5D, ty, tz + 0.5D);
-                    watcher.setTarget(target);
-                    moved = true;
-                }
-                watcher.getPersistentData().putLong("nexor_next_teleport",
-                    now + (moved ? 240L + serverLevel.random.nextInt(240) : 60L));
-            }
+        if (!watcher.getPersistentData().getBoolean(NIGHT_FORM)) return;
 
-            // Keep the real hunter committed to its target. Losing line of sight
-            // must not make it vanish or permanently abandon the chase.
-            if (watcher.tickCount % 20 == 0) {
-                LivingEntity current = watcher.getTarget();
-                if (current == null || !current.isAlive()) {
-                    Player nearest = serverLevel.getNearestPlayer(watcher, 112.0D);
-                    if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
-                }
+        ServerLevel level = (ServerLevel) watcher.level();
+        long now = level.getGameTime();
+        var data = watcher.getPersistentData();
+
+        // Reacquire a player if the original target escaped the normal follow range.
+        if (watcher.tickCount % 20 == 0) {
+            LivingEntity current = watcher.getTarget();
+            if (current == null || !current.isAlive()) {
+                Player nearest = level.getNearestPlayer(watcher, 192.0D);
+                if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
             }
-            if (watcher.tickCount % 5 == 0) {
-                serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, watcher.getX(), watcher.getY() + 1.0D,
-                    watcher.getZ(), 3, 0.45D, 0.65D, 0.45D, 0.015D);
-                serverLevel.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.7D,
-                    watcher.getZ(), 2, 0.35D, 0.45D, 0.35D, 0.01D);
+        }
+
+        if (watcher.tickCount % 20 == 0 && watcher.getTarget() instanceof Player target && target.isAlive()) {
+            double movedX = watcher.getX() - data.getDouble("nexor_track_x");
+            double movedZ = watcher.getZ() - data.getDouble("nexor_track_z");
+            double movedSqr = movedX * movedX + movedZ * movedZ;
+            if (data.contains("nexor_track_initialized") && movedSqr < 0.25D
+                    && watcher.distanceToSqr(target) > 144.0D) {
+                data.putInt("nexor_stuck_seconds", data.getInt("nexor_stuck_seconds") + 1);
+            } else {
+                data.putInt("nexor_stuck_seconds", 0);
             }
+            data.putDouble("nexor_track_x", watcher.getX());
+            data.putDouble("nexor_track_z", watcher.getZ());
+            data.putBoolean("nexor_track_initialized", true);
+        }
+
+        long nextTeleport = data.getLong("nexor_next_teleport");
+        if (nextTeleport == 0L) {
+            data.putLong("nexor_next_teleport", now + 240L);
+        } else if (now >= nextTeleport && watcher.getTarget() instanceof Player target && target.isAlive()) {
+            double distanceSqr = watcher.distanceToSqr(target);
+            boolean tooFarBehind = distanceSqr >= 900.0D;
+            boolean stuck = data.getInt("nexor_stuck_seconds") >= 6;
+            if (tooFarBehind || stuck) {
+                boolean moved = teleportBehindPlayer(level, watcher, target);
+                data.putLong("nexor_next_teleport", now + (moved ? 240L : 60L));
+                if (moved) data.putInt("nexor_stuck_seconds", 0);
+            }
+        }
+
+        if (watcher.tickCount % 5 == 0) {
+            level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.7D,
+                watcher.getZ(), 2, 0.35D, 0.45D, 0.35D, 0.01D);
         }
     }
 }
