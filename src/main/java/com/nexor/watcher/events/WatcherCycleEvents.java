@@ -30,6 +30,7 @@ public final class WatcherCycleEvents {
     private static final String ENTITY_REMOVE_AT = "nexor_remove_at";
     private static final String NIGHT_FORM = "nexor_super_night_form";
     private static final String NEXT_PHANTOM = "nexor_next_phantom_scare";
+    private static final String NEXT_REAL_SCARE = "nexor_next_real_scare";
     private static final long THREE_MINUTES = 20L * 60L * 3L;
     private static final long SIX_MINUTES = 20L * 60L * 6L;
     private static final long SIGHTING_DURATION = 20L * 12L;
@@ -54,6 +55,11 @@ public final class WatcherCycleEvents {
         long now = level.getGameTime();
         var data = player.getPersistentData();
         if (!data.contains(NEXT_PHANTOM)) data.putLong(NEXT_PHANTOM, now + SIX_MINUTES);
+        if (!data.contains(NEXT_REAL_SCARE)) data.putLong(NEXT_REAL_SCARE, now + 20L * (9L * 60L + level.random.nextInt(7 * 60)));
+        if (now >= data.getLong(NEXT_REAL_SCARE)) {
+            triggerRealScreamer(level, player, now);
+            data.putLong(NEXT_REAL_SCARE, now + 20L * (10L * 60L + level.random.nextInt(9 * 60)));
+        }
         if (now >= data.getLong(NEXT_PHANTOM)) {
             triggerPhantomScare(level, player);
             data.putLong(NEXT_PHANTOM, now + SIX_MINUTES);
