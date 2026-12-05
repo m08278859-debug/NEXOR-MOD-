@@ -29,6 +29,8 @@ public final class SpaceDimensionEvents {
             BlockPos marker = new BlockPos(PLANET_X[i], 80, 0);
             level.getChunkAt(marker);
             if (!level.getBlockState(marker).is(Blocks.BEDROCK)) buildPlanet(level, i);
+            // Additive visual upgrade also runs in worlds where the planets already exist.
+            upgradeFixedRelay(level, i);
         }
     }
 
@@ -110,10 +112,29 @@ public final class SpaceDimensionEvents {
         level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 5, sz), Blocks.END_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
         // Small service antennae on the bus sides make the satellite silhouette readable at distance.
+        level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+    }
+
+    private static void upgradeFixedRelay(ServerLevel level, int index) {
+        int sx = PLANET_X[index] + 34, sy = 126, sz = 0;
+        var solar = com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState();
+        for (int side : new int[]{-1, 1}) {
+            for (int dx = 5; dx <= 11; dx++) for (int dz = -3; dz <= 3; dz++) {
+                boolean frame = dx == 5 || dx == 11 || dz == -3 || dz == 3;
+                level.setBlock(new BlockPos(sx + side * dx, sy, sz + dz),
+                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+            }
+            level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(sx + side * 2, sy + 2, sz),
+                Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        }
+        // Side windows and antennae are added without touching the repairable mast at y=129.
+        level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
     }
