@@ -49,8 +49,16 @@ jobs:
             tail -n 200 run/logs/latest.log || true
             exit 1
           fi
+      - name: Upload compiled mod JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXOR-THE-WATCHER-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish JAR as GitHub Release
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cosmic-horror-expansion'))
         uses: softprops/action-gh-release@v2
         with:
           tag_name: watcher-build-${{ github.run_number }}
