@@ -41,13 +41,32 @@ public final class SpaceDimensionEvents {
                     double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
                     if (distance > radius || distance < radius - 3) continue;
                     BlockPos pos = new BlockPos(cx + dx, cy + dy, cz + dz);
+                    // Deterministic surface grain gives each spherical world a layered,
+                    // planet-specific material map without random changes between visits.
+                    int grain = Math.floorMod(dx * 73428767 + dy * 912931 + dz * 19349663
+                        + index * 83492791, 100);
                     var block = index == 1 ? Blocks.PACKED_ICE
                         : index == 2 ? Blocks.RED_SANDSTONE
                         : (dy > 5 ? Blocks.MOSS_BLOCK : Blocks.END_STONE);
                     if (distance >= radius - 1) {
-                        if (index == 1) block = Blocks.BLUE_ICE;
-                        else if (index == 2) block = Blocks.RED_SAND;
-                        else if (dy > 4) block = Blocks.MOSS_BLOCK;
+                        if (index == 0) {
+                            block = grain < 12 ? Blocks.MOSSY_COBBLESTONE
+                                : grain < 28 ? Blocks.MOSS_BLOCK
+                                : grain < 40 ? Blocks.MOSSY_STONE_BRICKS
+                                : grain < 52 ? Blocks.ANDESITE
+                                : (dy > 4 ? Blocks.MOSS_BLOCK : Blocks.END_STONE);
+                        } else if (index == 1) {
+                            block = grain < 18 ? Blocks.BLUE_ICE
+                                : grain < 38 ? Blocks.PACKED_ICE
+                                : grain < 52 ? Blocks.CALCITE
+                                : grain < 64 ? Blocks.SNOW_BLOCK : Blocks.ICE;
+                        } else {
+                            block = grain < 16 ? Blocks.BLACKSTONE
+                                : grain < 32 ? Blocks.BASALT
+                                : grain < 48 ? Blocks.RED_TERRACOTTA
+                                : grain < 62 ? Blocks.RED_SAND
+                                : Blocks.RED_SANDSTONE;
+                        }
                     }
                     level.setBlock(pos, block.defaultBlockState(), 3);
                 }
@@ -66,19 +85,37 @@ public final class SpaceDimensionEvents {
         level.setBlock(new BlockPos(cx - 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(cx + 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(cx + 2, 102, cz + 2), com.nexor.watcher.block.ModBlocks.SPACE_STATION_COMPUTER.get().defaultBlockState(), 3);
-        // Three relay satellites: solar wings, support frame and a repairable lightning-rod antenna.
+        // Fixed-orbit relay satellite: reinforced service bus with two broad solar wings.
+        // Its position is intentionally stable; the player can approach and repair it.
         int sx = cx + 34, sy = 126, sz = 0;
+        var solar = com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState();
         for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++) {
             boolean frame = Math.abs(dx) == 3 || Math.abs(dz) == 2;
             level.setBlock(new BlockPos(sx + dx, sy, sz + dz),
-                frame ? Blocks.IRON_BLOCK.defaultBlockState() : com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
+                frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
         }
-        level.setBlock(new BlockPos(sx, sy + 1, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        // Twin photovoltaic arrays, each with a metal perimeter and separated cell rows.
+        for (int side : new int[]{-1, 1}) {
+            for (int dx = 5; dx <= 11; dx++) for (int dz = -3; dz <= 3; dz++) {
+                boolean frame = dx == 5 || dx == 11 || dz == -3 || dz == 3;
+                level.setBlock(new BlockPos(sx + side * dx, sy, sz + dz),
+                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+            }
+            level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(sx + side * 2, sy + 2, sz),
+                Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        }
+        // Armoured equipment bus, blue-glass service windows and a raised communications mast.
+        level.setBlock(new BlockPos(sx, sy + 1, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx - 5, sy, sz), com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx + 5, sy, sz), com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 5, sz), Blocks.END_ROD.defaultBlockState(), 3);
+        // Small service antennae on the bus sides make the satellite silhouette readable at distance.
+        level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
     }
 
     private static void addMountainRanges(ServerLevel level, int index, int cx, int cy, int cz, int radius) {
