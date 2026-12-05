@@ -74,5 +74,9 @@
   "entity.nexorwatcher.spore_hare": "Споровый заяц",
   "entity.nexorwatcher.rift_stalker": "Разломный охотник",
   "entity.nexorwatcher.thorn_crawler": "Шипастый ползун",
-  "block.nexorwatcher.ancient_resonator": "Древний резонатор"
+  "block.nexorwatcher.ancient_resonator": "Древний резонатор",
+  "biome.nexorwatcher.violet_grove": "Фиолетовая роща",
+  "biome.nexorwatcher.spore_marsh": "Споровое болото",
+  "biome.nexorwatcher.crystal_wastes": "Кристальные пустоши",
+  "biome.nexorwatcher.thornwood": "Терновый лес"
 }
