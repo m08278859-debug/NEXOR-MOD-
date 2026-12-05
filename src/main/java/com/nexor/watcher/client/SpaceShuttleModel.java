@@ -1,6 +1,8 @@
 package com.nexor.watcher.client;
 
 import com.nexor.watcher.entity.SpaceShuttleEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -79,5 +81,11 @@ public class SpaceShuttleModel extends EntityModel<SpaceShuttleEntity> {
         engineGlow.y = pulse;
         leftWing.zRot = 0.015F;
         rightWing.zRot = -0.015F;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight,
+                               int packedOverlay, float red, float green, float blue, float alpha) {
+        root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }
