@@ -59,6 +59,31 @@ public final class OtherSideEcologyEvents {
             }
         }
 
+        // Ancient ruins are uncommon landmarks. The resonator is the centrepiece and can power nearby redstone devices.
+        if (random.nextInt(100) < 7) {
+            int rx = cp.getMinBlockX() + 5 + random.nextInt(6);
+            int rz = cp.getMinBlockZ() + 5 + random.nextInt(6);
+            int ry = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rx, rz);
+            BlockPos centre = new BlockPos(rx, ry - 1, rz);
+            if (isNaturalGround(level.getBlockState(centre)) && level.isEmptyBlock(centre.above())) {
+                for (int dx = -2; dx <= 2; dx++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
+                            BlockPos ruinPos = centre.offset(dx, 0, dz);
+                            level.setBlock(ruinPos, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+                            if (Math.abs(dx) == 2 && Math.abs(dz) == 2) {
+                                level.setBlock(ruinPos.above(), Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState(), 3);
+                            }
+                        }
+                    }
+                }
+                level.setBlock(centre, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
+                level.setBlock(centre.above(), com.nexor.watcher.block.ModBlocks.ANCIENT_RESONATOR.get().defaultBlockState(), 3);
+                level.setBlock(centre.offset(0, 0, -1), Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+                level.setBlock(centre.offset(0, 0, 1), Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+            }
+        }
+
         // A small number of fauna are introduced as chunks are first explored.
         if (random.nextInt(100) < 22) {
             int x = cp.getMinBlockX() + 4 + random.nextInt(8);
