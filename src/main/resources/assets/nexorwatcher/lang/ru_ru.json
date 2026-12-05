@@ -73,5 +73,6 @@
   "entity.nexorwatcher.moon_grazer": "Лунный травояд",
   "entity.nexorwatcher.spore_hare": "Споровый заяц",
   "entity.nexorwatcher.rift_stalker": "Разломный охотник",
-  "entity.nexorwatcher.thorn_crawler": "Шипастый ползун"
+  "entity.nexorwatcher.thorn_crawler": "Шипастый ползун",
+  "block.nexorwatcher.ancient_resonator": "Древний резонатор"
 }
