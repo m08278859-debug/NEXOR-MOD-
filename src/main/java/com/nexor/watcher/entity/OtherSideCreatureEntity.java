@@ -22,24 +22,32 @@ public class OtherSideCreatureEntity extends PathfinderMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
+        return createAttributes(24.0D, 0.25D, 5.0D, 24.0D, 0.12D);
+    }
+
+    public static AttributeSupplier.Builder createAttributes(double health, double speed,
+                                                               double attack, double followRange,
+                                                               double knockbackResistance) {
         return PathfinderMob.createMobAttributes()
-            .add(Attributes.MAX_HEALTH, 24.0D)
-            .add(Attributes.MOVEMENT_SPEED, 0.25D)
-            .add(Attributes.ATTACK_DAMAGE, 5.0D)
-            .add(Attributes.FOLLOW_RANGE, 24.0D)
-            .add(Attributes.KNOCKBACK_RESISTANCE, 0.12D);
+            .add(Attributes.MAX_HEALTH, health)
+            .add(Attributes.MOVEMENT_SPEED, speed)
+            .add(Attributes.ATTACK_DAMAGE, attack)
+            .add(Attributes.FOLLOW_RANGE, followRange)
+            .add(Attributes.KNOCKBACK_RESISTANCE, knockbackResistance);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         if (isHostileVariant()) {
-            this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.12D, true));
+            double chaseSpeed = this.getType() == ModEntities.RIFT_STALKER.get() ? 1.28D : 0.82D;
+            this.goalSelector.addGoal(1, new MeleeAttackGoal(this, chaseSpeed, true));
             this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.72D));
             this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
         } else {
-            this.goalSelector.addGoal(1, new PanicGoal(this, 1.35D));
-            this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.82D));
+            this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 8.0F, 1.2D, 1.45D));
+            this.goalSelector.addGoal(2, new PanicGoal(this, 1.35D));
+            this.goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.82D));
         }
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
