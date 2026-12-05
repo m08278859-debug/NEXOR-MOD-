@@ -200,23 +200,40 @@ public final class SpaceProgramEvents {
                     launch.getZ() + 0.5D, 5, 0.55D, 0.2D, 0.55D, 0.01D);
             }
             if (timer == 80 || timer == 60 || timer == 40 || timer == 20 || timer == 0) {
-                liftRocket(player);
-                message(player, timer == 0 ? "РАКЕТА ПОКИНУЛА СТАРТОВУЮ ПЛОЩАДКУ. НАБОР ВЫСОТЫ..." : "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
+                message(player, timer == 0 ? "ЗАПУСК! ДВИГАТЕЛИ НА ПОЛНУЮ МОЩНОСТЬ..." : "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
             }
             if (timer == 0) {
                 player.getPersistentData().putInt("nexor_rocket_flight", 200);
-                level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.AMBIENT, 2.0F, 0.65F);
+                BlockPos engine = new BlockPos(level.getSharedSpawnPos().getX() + 52,
+                    player.getPersistentData().getInt("nexor_rocket_base_y") + 1,
+                    level.getSharedSpawnPos().getZ());
+                level.playSound(null, engine, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.BLOCKS, 2.4F, 0.55F);
             }
         }
         int flight = player.getPersistentData().getInt("nexor_rocket_flight");
         if (flight > 0) {
             flight--;
             player.getPersistentData().putInt("nexor_rocket_flight", flight);
-            if (flight % 20 == 0) {
-                liftRocket(player);
-                ServerLevel flightLevel = player.serverLevel();
-                flightLevel.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0D, player.getZ(), 12, 0.8D, 0.3D, 0.8D, 0.08D);
-                flightLevel.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 8, 0.6D, 0.2D, 0.6D, 0.04D);
+            ServerLevel flightLevel = player.serverLevel();
+            BlockPos spawn = flightLevel.getSharedSpawnPos();
+            int rise = (200 - flight) / 4;
+            BlockPos engine = new BlockPos(spawn.getX() + 52,
+                player.getPersistentData().getInt("nexor_rocket_base_y") + 1 + rise,
+                spawn.getZ());
+            // Move the assembled block-built rocket in short increments for a continuous ascent.
+            if (flight % 4 == 0) liftRocket(player);
+            // Exhaust remains attached to the moving engine instead of the player watching from the pad.
+            if (flight % 2 == 0) {
+                flightLevel.sendParticles(ParticleTypes.FLAME, engine.getX() + 0.5D, engine.getY() - 0.25D,
+                    engine.getZ() + 0.5D, 10, 0.42D, 0.12D, 0.42D, 0.045D);
+                flightLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, engine.getX() + 0.5D, engine.getY() - 0.45D,
+                    engine.getZ() + 0.5D, 6, 0.55D, 0.18D, 0.55D, 0.018D);
+                flightLevel.sendParticles(ParticleTypes.CLOUD, engine.getX() + 0.5D, engine.getY() - 0.8D,
+                    engine.getZ() + 0.5D, 3, 0.7D, 0.15D, 0.7D, 0.025D);
+            }
+            if (flight % 40 == 0) {
+                float pitch = 0.58F + (200 - flight) / 500.0F;
+                flightLevel.playSound(null, engine, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.BLOCKS, 1.7F, pitch);
             }
             if (flight == 0) {
                 player.getPersistentData().putInt(STAGE, 3);
