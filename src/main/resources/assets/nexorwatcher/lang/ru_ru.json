@@ -49,5 +49,6 @@
   "key.categories.nexorwatcher": "NEXOR",
   "key.nexorwatcher.assistant": "Открыть помощника NEXOR AI (очки)",
   "block.nexorwatcher.signal_cable": "Сигнальный кабель NEXOR",
-  "block.nexorwatcher.signal_relay": "Ретранслятор сигнала"
+  "block.nexorwatcher.signal_relay": "Ретранслятор сигнала",
+  "block.nexorwatcher.lab_generator": "Генератор лаборатории"
 }
