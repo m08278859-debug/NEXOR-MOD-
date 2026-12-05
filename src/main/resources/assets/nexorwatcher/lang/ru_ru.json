@@ -47,5 +47,7 @@
   "subtitles.nexorwatcher.space_creature_idle": "Зов космического существа",
   "item.nexorwatcher.research_goggles": "Исследовательские очки NEXOR",
   "key.categories.nexorwatcher": "NEXOR",
-  "key.nexorwatcher.assistant": "Открыть помощника NEXOR AI (очки)"
+  "key.nexorwatcher.assistant": "Открыть помощника NEXOR AI (очки)",
+  "block.nexorwatcher.signal_cable": "Сигнальный кабель NEXOR",
+  "block.nexorwatcher.signal_relay": "Ретранслятор сигнала"
 }
