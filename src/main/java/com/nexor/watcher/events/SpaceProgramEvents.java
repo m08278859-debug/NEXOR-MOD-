@@ -36,27 +36,6 @@ public final class SpaceProgramEvents {
     private SpaceProgramEvents() {}
 
     @SubscribeEvent
-    public static void onOrbitalBaseReturnTerminal(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)
-                || !(event.getLevel() instanceof ServerLevel level)
-                || !level.dimension().equals(SpaceNavigatorItem.SPACE_DIMENSION)) return;
-        var data = player.getPersistentData();
-        if (!data.getBoolean("nexor_shuttle_base_built")) return;
-        BlockPos base = new BlockPos(data.getInt("nexor_shuttle_base_x"),
-                data.getInt("nexor_shuttle_base_y"), data.getInt("nexor_shuttle_base_z"));
-        BlockPos terminal = base.offset(0, 1, -2);
-        if (!event.getPos().equals(terminal) || !level.getBlockState(terminal).is(Blocks.LECTERN)) return;
-        event.setCanceled(true);
-        ServerLevel overworld = player.getServer().overworld();
-        BlockPos orbital = new BlockPos(overworld.getSharedSpawnPos().getX() + 120, 220,
-                overworld.getSharedSpawnPos().getZ() + 120);
-        data.putBoolean("nexor_base_return_used", true);
-        player.teleportTo(overworld, orbital.getX() + 0.5D, orbital.getY() + 1.1D,
-                orbital.getZ() + 0.5D, player.getYRot(), player.getXRot());
-        player.displayClientMessage(Component.literal("§b[NEXOR BASE] §fМАРШРУТ ПОДТВЕРЖДЁН. ВОЗВРАТ НА ОРБИТАЛЬНЫЙ МОДУЛЬ ЗЕМЛИ."), false);
-    }
-
-    @SubscribeEvent
     public static void onRocketConsoleUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)) return;
         if (level.dimension() != Level.OVERWORLD) return;
