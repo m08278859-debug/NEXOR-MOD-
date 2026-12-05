@@ -136,7 +136,16 @@ public final class OtherSideEcologyEvents {
             BlockPos spawnPos = new BlockPos(x, y, z);
             if (level.getBlockState(spawnPos.below()).isSolid() && level.isEmptyBlock(spawnPos)
                 && level.isEmptyBlock(spawnPos.above())) {
-                boolean hostile = random.nextInt(100) < 42;
+                String spawnBiome = level.getBiome(spawnPos).unwrapKey()
+                    .map(key -> key.location().getPath()).orElse("");
+                int hostileChance = switch (spawnBiome) {
+                    case "violet_grove" -> 18;
+                    case "spore_marsh" -> 38;
+                    case "crystal_wastes" -> 52;
+                    case "thornwood" -> 68;
+                    default -> 42;
+                };
+                boolean hostile = random.nextInt(100) < hostileChance;
                 var type = hostile
                     ? (random.nextBoolean() ? ModEntities.RIFT_STALKER.get() : ModEntities.THORN_CRAWLER.get())
                     : (random.nextBoolean() ? ModEntities.MOON_GRAZER.get() : ModEntities.SPORE_HARE.get());
