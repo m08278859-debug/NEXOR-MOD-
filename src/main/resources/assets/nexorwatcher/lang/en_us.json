@@ -47,5 +47,7 @@
   "subtitles.nexorwatcher.space_creature_idle": "Space creature call",
   "item.nexorwatcher.research_goggles": "NEXOR Research Goggles",
   "key.categories.nexorwatcher": "NEXOR",
-  "key.nexorwatcher.assistant": "Open NEXOR AI assistant (goggles)"
+  "key.nexorwatcher.assistant": "Open NEXOR AI assistant (goggles)",
+  "block.nexorwatcher.signal_cable": "NEXOR Signal Cable",
+  "block.nexorwatcher.signal_relay": "Signal Relay"
 }
