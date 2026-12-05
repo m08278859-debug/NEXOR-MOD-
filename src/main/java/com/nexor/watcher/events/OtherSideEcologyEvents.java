@@ -1,0 +1,148 @@
+package com.nexor.watcher.events;
+
+import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.OtherSideCreatureEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraft.resources.ResourceLocation;
+
+/** Deterministic, chunk-local ecology for the Other Side. */
+@Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
+public final class OtherSideEcologyEvents {
+    private OtherSideEcologyEvents() {}
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!level.dimension().location().equals(new ResourceLocation(NexorWatcher.MODID, "other_side"))) return;
+        if (!(event.getChunk() instanceof LevelChunk chunk)) return;
+
+        ChunkPos cp = chunk.getPos();
+        long seed = level.getSeed() ^ (cp.toLong() * 0x9E3779B97F4A7C15L);
+        RandomSource random = RandomSource.create(seed);
+
+        // Stay well inside the chunk so trees and foliage never spill into unloaded neighbours.
+        for (int i = 0; i < 4; i++) {
+            int x = cp.getMinBlockX() + 3 + random.nextInt(10);
+            int z = cp.getMinBlockZ() + 3 + random.nextInt(10);
+            int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos ground = new BlockPos(x, surfaceY - 1, z);
+            if (!isNaturalGround(level.getBlockState(ground))) continue;
+
+            int feature = random.nextInt(100);
+            if (feature < 48) {
+                growAlienTree(level, ground, random.nextInt(4));
+            } else if (feature < 84) {
+                growMushroomPatch(level, ground, random);
+            } else {
+                BlockPos patch = ground;
+                level.setBlock(patch, random.nextBoolean() ? Blocks.MYCELIUM.defaultBlockState()
+                    : Blocks.MOSS_BLOCK.defaultBlockState(), 3);
+                if (level.isEmptyBlock(patch.above())) {
+                    level.setBlock(patch.above(), Blocks.FLOWERING_AZALEA.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        // A small number of fauna are introduced as chunks are first explored.
+        if (random.nextInt(100) < 22) {
+            int x = cp.getMinBlockX() + 4 + random.nextInt(8);
+            int z = cp.getMinBlockZ() + 4 + random.nextInt(8);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos spawnPos = new BlockPos(x, y, z);
+            if (level.getBlockState(spawnPos.below()).isSolid() && level.isEmptyBlock(spawnPos)
+                && level.isEmptyBlock(spawnPos.above())) {
+                boolean hostile = random.nextInt(100) < 42;
+                var type = hostile
+                    ? (random.nextBoolean() ? ModEntities.RIFT_STALKER.get() : ModEntities.THORN_CRAWLER.get())
+                    : (random.nextBoolean() ? ModEntities.MOON_GRAZER.get() : ModEntities.SPORE_HARE.get());
+                AABB nearby = new AABB(spawnPos).inflate(20.0D);
+                if (level.getEntitiesOfClass(OtherSideCreatureEntity.class, nearby).isEmpty()) {
+                    Mob mob = type.create(level);
+                    if (mob != null) {
+                        mob.moveTo(x + 0.5D, y, z + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.NATURAL, null, null);
+                        level.addFreshEntity(mob);
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean isNaturalGround(BlockState state) {
+        return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT)
+            || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM) || state.is(Blocks.MOSS_BLOCK)
+            || state.is(Blocks.ROOTED_DIRT);
+    }
+
+    private static void growAlienTree(ServerLevel level, BlockPos ground, int variant) {
+        Block log = switch (variant) {
+            case 0 -> Blocks.CHERRY_LOG;
+            case 1 -> Blocks.ACACIA_LOG;
+            case 2 -> Blocks.MANGROVE_LOG;
+            default -> Blocks.DARK_OAK_LOG;
+        };
+        Block leaves = switch (variant) {
+            case 0 -> Blocks.CHERRY_LEAVES;
+            case 1 -> Blocks.AZALEA_LEAVES;
+            case 2 -> Blocks.MANGROVE_LEAVES;
+            default -> Blocks.DARK_OAK_LEAVES;
+        };
+        int height = 4 + (variant % 2);
+        for (int dy = 1; dy <= height + 2; dy++) {
+            if (!level.isEmptyBlock(ground.above(dy))) return;
+        }
+        for (int dy = 1; dy <= height; dy++) level.setBlock(ground.above(dy), log.defaultBlockState(), 3);
+        BlockState foliage = leaves.defaultBlockState();
+        if (foliage.hasProperty(LeavesBlock.PERSISTENT)) foliage = foliage.setValue(LeavesBlock.PERSISTENT, true);
+        int crownY = height;
+        for (int dy = -1; dy <= 2; dy++) {
+            int radius = dy == 2 ? 1 : 2;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.abs(dx) == radius && Math.abs(dz) == radius && (dx + dz + variant) % 2 == 0) continue;
+                    BlockPos leafPos = ground.offset(dx, crownY + dy, dz);
+                    if (level.isEmptyBlock(leafPos)) level.setBlock(leafPos, foliage, 3);
+                }
+            }
+        }
+    }
+
+    private static void growMushroomPatch(ServerLevel level, BlockPos ground, RandomSource random) {
+        BlockPos base = ground;
+        if (random.nextBoolean()) level.setBlock(base, Blocks.MYCELIUM.defaultBlockState(), 3);
+        for (int i = 0; i < 3; i++) {
+            int dx = random.nextInt(5) - 2;
+            int dz = random.nextInt(5) - 2;
+            BlockPos pos = base.offset(dx, 1, dz);
+            if (!level.isEmptyBlock(pos)) continue;
+            int kind = random.nextInt(4);
+            if (kind == 0) {
+                level.setBlock(pos, Blocks.RED_MUSHROOM.defaultBlockState(), 3);
+            } else if (kind == 1) {
+                level.setBlock(pos, Blocks.BROWN_MUSHROOM.defaultBlockState(), 3);
+            } else if (kind == 2) {
+                level.setBlock(pos.below(), Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
+                level.setBlock(pos, Blocks.CRIMSON_FUNGUS.defaultBlockState(), 3);
+            } else {
+                level.setBlock(pos.below(), Blocks.WARPED_NYLIUM.defaultBlockState(), 3);
+                level.setBlock(pos, Blocks.WARPED_FUNGUS.defaultBlockState(), 3);
+            }
+        }
+    }
+}
