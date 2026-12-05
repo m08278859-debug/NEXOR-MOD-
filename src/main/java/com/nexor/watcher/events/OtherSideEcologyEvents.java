@@ -79,6 +79,7 @@ public final class OtherSideEcologyEvents {
                 }
                 level.setBlock(centre, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
                 level.setBlock(centre.above(), com.nexor.watcher.block.ModBlocks.ANCIENT_RESONATOR.get().defaultBlockState(), 3);
+                level.setBlock(centre.offset(0, 1, -2), com.nexor.watcher.block.ModBlocks.ANCIENT_GATE.get().defaultBlockState(), 3);
                 level.setBlock(centre.offset(0, 0, -1), Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
                 level.setBlock(centre.offset(0, 0, 1), Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
             }
