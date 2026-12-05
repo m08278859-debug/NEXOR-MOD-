@@ -14,9 +14,9 @@ public final class ModEventBusEvents {
         event.put(ModEntities.WATCHER.get(), WatcherEntity.createAttributes().build());
         event.put(ModEntities.VOID_DRIFTER.get(), SpaceCreatureEntity.createAttributes().build());
         event.put(ModEntities.CRYSTAL_MITE.get(), SpaceCreatureEntity.createAttributes().build());
-        event.put(ModEntities.MOON_GRAZER.get(), OtherSideCreatureEntity.createAttributes().build());
-        event.put(ModEntities.SPORE_HARE.get(), OtherSideCreatureEntity.createAttributes().build());
-        event.put(ModEntities.RIFT_STALKER.get(), OtherSideCreatureEntity.createAttributes().build());
-        event.put(ModEntities.THORN_CRAWLER.get(), OtherSideCreatureEntity.createAttributes().build());
+        event.put(ModEntities.MOON_GRAZER.get(), OtherSideCreatureEntity.createAttributes(18.0D, 0.22D, 1.0D, 18.0D, 0.05D).build());
+        event.put(ModEntities.SPORE_HARE.get(), OtherSideCreatureEntity.createAttributes(10.0D, 0.34D, 1.0D, 16.0D, 0.0D).build());
+        event.put(ModEntities.RIFT_STALKER.get(), OtherSideCreatureEntity.createAttributes(28.0D, 0.32D, 6.0D, 30.0D, 0.15D).build());
+        event.put(ModEntities.THORN_CRAWLER.get(), OtherSideCreatureEntity.createAttributes(40.0D, 0.17D, 8.0D, 20.0D, 0.35D).build());
     }
 }
