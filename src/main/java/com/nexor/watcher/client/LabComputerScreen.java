@@ -200,73 +200,25 @@ public final class LabComputerScreen extends Screen {
     private void askAssistant() {
         String command = promptBox.getValue().trim().toLowerCase(java.util.Locale.ROOT);
         if (command.isBlank()) return;
-        String moduleAnswer = NexorLabAiModule.answer(command, terminalPos);
-        if (moduleAnswer != null) {
-            answer = moduleAnswer;
-            promptBox.setValue("");
-            return;
+
+        if (command.equals("камеры") || command.equals("cameras") || command.contains("список камер")) {
+            cameraPanelVisible = true;
+            refreshCameras();
+            answer = cameraPositions.isEmpty()
+                ? "CCTV: КАМЕРЫ НЕ НАЙДЕНЫ. УСТАНОВИТЕ КАМЕРЫ И ПОДКЛЮЧИТЕ ИХ К СЕТИ."
+                : cameraStatus();
+            updateControlVisibility();
+        } else if (command.equals("camera next") || command.equals("камера следующая") || command.equals("камера далее")) {
+            cameraPanelVisible = true;
+            cycleCamera(1);
+            updateControlVisibility();
+        } else if (command.equals("camera prev") || command.equals("camera previous") || command.equals("камера предыдущая")) {
+            cameraPanelVisible = true;
+            cycleCamera(-1);
+            updateControlVisibility();
+        } else {
+            answer = NexorLabAiModule.answer(command, terminalPos);
         }
-        if (signalQuality <= 0) {
-            answer = "СВЯЗЬ ПОТЕРЯНА. ПРОВЕРЬТЕ ПИТАНИЕ И КАБЕЛЬ РЕТРАНСЛЯТОРА.";
-            return;
-        }
-        switch (command) {
-            case "help":
-            case "помощь":
-                answer = "КОМАНДЫ:\nHELP — список команд\nSTATUS — состояние терминала\nPOWER — сведения о питании\nCAMERAS — сведения о видеонаблюдении\nACCESS — уровни допуска\nINCIDENT — сводка инцидента 872";
-                break;
-            case "status":
-            case "статус":
-                answer = "ТЕРМИНАЛ: ONLINE\nКАНАЛ СВЯЗИ: " + signalQuality + "%\nУЗЕЛ: " + (terminalPos == null ? "LOCAL" : terminalPos.toShortString());
-                break;
-            case "power":
-            case "питание": {
-                boolean powered = hasPhysicalSignal();
-                signalQuality = powered ? 100 : 20;
-                answer = powered
-                    ? "POWER GRID // ONLINE\\nФизический сигнал обнаружен на терминале.\\nКабельная сеть получает питание.\\nГенератор работает ограниченное время — следите за запасом топливных модулей."
-                    : "POWER GRID // OFFLINE\\nСигнал питания отсутствует.\\nПроверьте генератор, ретранслятор и соединение кабелей.";
-                break;
-            }
-            case "cameras":
-            case "камеры": {
-                cameraPanelVisible = true;
-                refreshCameras();
-                boolean powered = hasPhysicalSignal();
-                signalQuality = powered ? 100 : 20;
-                answer = cameraPositions.isEmpty()
-                    ? "CCTV: КАМЕРЫ НЕ НАЙДЕНЫ. УСТАНОВИТЕ КАМЕРЫ В СЕКТОРАХ И ПОДКЛЮЧИТЕ ИХ К СЕТИ."
-                    : cameraStatus();
-                updateControlVisibility();
-                break;
-            }
-            case "camera next":
-            case "камера следующая":
-            case "камера далее":
-                cameraPanelVisible = true;
-                cycleCamera(1);
-                updateControlVisibility();
-                break;
-            case "camera prev":
-            case "camera previous":
-            case "камера предыдущая":
-                cameraPanelVisible = true;
-                cycleCamera(-1);
-                updateControlVisibility();
-                break;
-            case "access":
-            case "доступ":
-                answer = "ACCESS LEVELS\nBLUE / 1 — служебные помещения\nRED / 2 — исследовательские сектора\nBLACK / 3 — особо закрытые зоны";
-                break;
-            case "incident":
-            case "инцидент":
-                answer = "INCIDENT 872\nОбнаружено движение в вентиляции.\nСотрудникам запрещено входить в сектор C в одиночку.";
-                break;
-            default:
-                answer = "НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ HELP / ПОМОЩЬ.";
-                break;
-        }
-        signalQuality = Math.max(0, signalQuality - 4);
         promptBox.setValue("");
     }
 
