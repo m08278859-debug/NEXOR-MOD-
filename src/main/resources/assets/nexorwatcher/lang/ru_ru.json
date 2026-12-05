@@ -50,5 +50,11 @@
   "key.nexorwatcher.assistant": "Открыть помощника NEXOR AI (очки)",
   "block.nexorwatcher.signal_cable": "Сигнальный кабель NEXOR",
   "block.nexorwatcher.signal_relay": "Ретранслятор сигнала",
-  "block.nexorwatcher.lab_generator": "Генератор лаборатории"
+  "block.nexorwatcher.lab_generator": "Генератор лаборатории",
+  "item.nexorwatcher.access_card_blue": "Синяя карта доступа — уровень 1",
+  "item.nexorwatcher.access_card_red": "Красная карта доступа — уровень 2",
+  "item.nexorwatcher.access_card_black": "Чёрная карта доступа — уровень 3",
+  "block.nexorwatcher.lab_access_door_1": "Дверь лаборатории — уровень 1",
+  "block.nexorwatcher.lab_access_door_2": "Защитная дверь — уровень 2",
+  "block.nexorwatcher.lab_access_door_3": "Дверь сектора — уровень 3"
 }
