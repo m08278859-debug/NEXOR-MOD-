@@ -2,6 +2,8 @@ package com.nexor.watcher.client;
 
 import net.minecraft.client.Minecraft;
 import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.ai.NexorGeneralChat;
+import com.nexor.watcher.ai.NexorLabAiModule;
 import java.util.ArrayList;
 import java.util.Comparator;
 import net.minecraft.client.gui.GuiGraphics;
@@ -209,6 +211,21 @@ public final class LabComputerScreen extends Screen {
     private void askAssistant() {
         String command = promptBox.getValue().trim().toLowerCase(java.util.Locale.ROOT);
         if (command.isBlank()) return;
+        if (scientificModule) {
+            String moduleAnswer = NexorLabAiModule.answer(command, terminalPos);
+            if (moduleAnswer != null) {
+                answer = moduleAnswer;
+                promptBox.setValue("");
+                return;
+            }
+        } else {
+            answer = "NEXOR GENERAL AI // ОБРАБАТЫВАЮ ЗАПРОС...";
+            promptBox.setValue("");
+            NexorGeneralChat.ask(command, result -> {
+                if (Minecraft.getInstance().screen == this) answer = result;
+            });
+            return;
+        }
         if (signalQuality <= 0) {
             answer = "СВЯЗЬ ПОТЕРЯНА. ПРОВЕРЬТЕ ПИТАНИЕ И КАБЕЛЬ РЕТРАНСЛЯТОРА.";
             return;
