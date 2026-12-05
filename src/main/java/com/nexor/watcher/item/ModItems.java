@@ -22,6 +22,9 @@ public final class ModItems {
  public static final RegistryObject<Item> CASSETTE_01=ITEMS.register("cassette_01",()->new ArchiveCassetteItem("Доктор Гарретт: Объект 872 снова активен.","Не приближайтесь к стеклу. Камеры фиксируют движение в вентиляции.","Если услышите три сигнала тревоги — покиньте сектор."));
  public static final RegistryObject<Item> CASSETTE_02=ITEMS.register("cassette_02",()->new ArchiveCassetteItem("Доктор Бирин: Мы нашли следы наблюдения за пределами комплекса.","Смотритель не просто охотится. Кажется, он проверяет, кто за ним наблюдает.","Запись оборвана."));
  public static final RegistryObject<Item> SCREWDRIVER=ITEMS.register("screwdriver",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> GAS_VALVE_KEY=ITEMS.register("gas_valve_key",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PIPE_WRENCH=ITEMS.register("pipe_wrench",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> SEALANT_KIT=ITEMS.register("sealant_kit",()->new Item(new Item.Properties().stacksTo(8)));
  public static final RegistryObject<Item> VENT_PANEL=ITEMS.register("vent_panel",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> WHITE_EYE=ITEMS.register("white_eye",()->new OtherSideKeyItem());
  public static final RegistryObject<Item> WATER_FLASK=ITEMS.register("water_flask",()->new WaterFlaskItem());
