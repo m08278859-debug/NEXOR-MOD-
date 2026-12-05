@@ -17,7 +17,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> ANCIENT_RESONATOR = BLOCKS.register("ancient_resonator",
         () -> new AncientResonatorBlock(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).lightLevel(s -> s.getValue(AncientResonatorBlock.ACTIVE) ? 10 : 3)));
-    public static final RegistryObject<Block> CONTAINMENT_WALL = BLOCKS.register("containment_wall",
+    public static final RegistryObject<Block> ANCIENT_GATE = BLOCKS.register("ancient_gate",\n        () -> new AncientGateBlock(BlockBehaviour.Properties.of().strength(8.0F, 16.0F).noOcclusion()));\n    public static final RegistryObject<Block> CONTAINMENT_WALL = BLOCKS.register("containment_wall",
         () -> new Block(BlockBehaviour.Properties.of().strength(8.0F, 18.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> LAB_PANEL = BLOCKS.register("lab_panel",
         () -> new Block(BlockBehaviour.Properties.of().strength(3.0F, 6.0F)));
@@ -63,7 +63,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<Item> ANCIENT_RESONATOR_ITEM = BLOCK_ITEMS.register("ancient_resonator",
         () -> new BlockItem(ANCIENT_RESONATOR.get(), new Item.Properties()));
-    public static final RegistryObject<Item> CONTAINMENT_WALL_ITEM = BLOCK_ITEMS.register("containment_wall",
+    public static final RegistryObject<Item> ANCIENT_GATE_ITEM = BLOCK_ITEMS.register("ancient_gate",\n        () -> new BlockItem(ANCIENT_GATE.get(), new Item.Properties()));\n    public static final RegistryObject<Item> CONTAINMENT_WALL_ITEM = BLOCK_ITEMS.register("containment_wall",
         () -> new BlockItem(CONTAINMENT_WALL.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_PANEL_ITEM = BLOCK_ITEMS.register("lab_panel",
         () -> new BlockItem(LAB_PANEL.get(), new Item.Properties()));
