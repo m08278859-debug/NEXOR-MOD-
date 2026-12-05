@@ -378,12 +378,35 @@ public final class FirstLabGeneration {
                     "Если терминал снова заблокируется, используй номер главного инцидента.\n\nКод доступа: 872.\n\nНе записывай его на панели — руководство проверяет журналы доступа."))));
                 memoTag.put("pages", memoPages);
                 archive.setItem(1, accessMemo);
-                ItemStack evacuation = new ItemStack(Items.PAPER);
-                evacuation.setHoverName(Component.literal("Листовка: эвакуация сектора 872"));
+                ItemStack evacuation = new ItemStack(Items.WRITTEN_BOOK);
+                CompoundTag evacuationTag = evacuation.getOrCreateTag();
+                evacuationTag.putString("title", "ЭКСТРЕННАЯ ЛИСТОВКА — ЭВАКУАЦИЯ");
+                evacuationTag.putString("author", "Штаб безопасности NEXOR");
+                ListTag evacuationPages = new ListTag();
+                evacuationPages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(
+                    "ВНИМАНИЕ: СЕКТОР 872 ЗАКРЫТ.\n\nСотрудникам следует пройти к западному эвакуационному коридору. Не пользоваться лифтами при аварийном освещении. Не открывать двери с синей маркировкой без разрешения службы безопасности.\n\nОбъявление выпущено до потери связи с центральным постом."))));
+                evacuationTag.put("pages", evacuationPages);
                 archive.setItem(2, evacuation);
-                ItemStack report = new ItemStack(Items.PAPER);
-                report.setHoverName(Component.literal("Фотоотчёт: эксперимент 872 (описание)"));
-                archive.setItem(3, report);
+
+                ItemStack photoReport = new ItemStack(Items.WRITTEN_BOOK);
+                CompoundTag photoTag = photoReport.getOrCreateTag();
+                photoTag.putString("title", "ФОТОАРХИВ — ЭКСПЕРИМЕНТ 872");
+                photoTag.putString("author", "Отдел визуальной документации");
+                ListTag photoPages = new ListTag();
+                photoPages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(
+                    "КАДР 01: камера наблюдения фиксирует силуэт за стеклом камеры содержания.\n\nКАДР 02: на полу обнаружены следы перемещения оборудования.\n\nКАДР 03: изображение испорчено помехами; в отражении заметны два ярких глаза.\n\nПримечание: оригинальные фотопластины изъяты службой безопасности. Ищите их в архивном отделе."))));
+                photoTag.put("pages", photoPages);
+                archive.setItem(3, photoReport);
+
+                ItemStack newspaper = new ItemStack(Items.WRITTEN_BOOK);
+                CompoundTag newsTag = newspaper.getOrCreateTag();
+                newsTag.putString("title", "NEXOR DAILY — ПОСЛЕДНИЙ ВЫПУСК");
+                newsTag.putString("author", "Редакция комплекса");
+                ListTag newsPages = new ListTag();
+                newsPages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(
+                    "КОМПЛЕКС NEXOR ПРИОСТАНОВИЛ ЭКСПЕРИМЕНТЫ\n\nРуководство объявило временное закрытие исследовательского крыла после серии технических сбоев. Официальная причина — неисправность системы питания.\n\nВнизу страницы от руки приписано: «Это не из-за электричества. Они что-то скрывают»."))));
+                newsTag.put("pages", newsPages);
+                archive.setItem(4, newspaper);
             }
         });
         BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);
