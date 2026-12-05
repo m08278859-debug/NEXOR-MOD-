@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "powered=false": { "model": "nexorwatcher:block/lab_generator" },
+    "powered=true": { "model": "nexorwatcher:block/lab_generator_active" }
+  }
+}
