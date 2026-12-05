@@ -66,6 +66,7 @@ public final class ClientModEvents {
  @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){
   event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);
   event.registerLayerDefinition(SpaceCreatureModel.LAYER,SpaceCreatureModel::createBodyLayer);
+  event.registerLayerDefinition(OtherSideCreatureModel.LAYER,OtherSideCreatureModel::createBodyLayer);
   event.registerLayerDefinition(SpaceShuttleModel.LAYER,SpaceShuttleModel::createBodyLayer);
   event.registerLayerDefinition(HeavyRocketModel.LAYER,HeavyRocketModel::createBodyLayer);
  }
@@ -80,7 +81,7 @@ public final class ClientModEvents {
   event.registerEntityRenderer(ModEntities.CRYSTAL_MITE.get(),context->new MobRenderer<SpaceCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.34F){
    @Override public ResourceLocation getTextureLocation(SpaceCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/crystal_mite.png");}
   });
-  event.registerEntityRenderer(ModEntities.MOON_GRAZER.get(),context->new MobRenderer<OtherSideCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.35F){
+  event.registerEntityRenderer(ModEntities.MOON_GRAZER.get(),context->new MobRenderer<OtherSideCreatureEntity,OtherSideCreatureModel>(context,new OtherSideCreatureModel(context.bakeLayer(OtherSideCreatureModel.LAYER)),0.35F){
    @Override public ResourceLocation getTextureLocation(OtherSideCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/void_drifter.png");}
   });
   event.registerEntityRenderer(ModEntities.SPORE_HARE.get(),context->new MobRenderer<OtherSideCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.30F){
