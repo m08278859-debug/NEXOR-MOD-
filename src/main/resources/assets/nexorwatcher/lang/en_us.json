@@ -66,5 +66,9 @@
   "entity.nexorwatcher.spore_hare": "Spore Hare",
   "entity.nexorwatcher.rift_stalker": "Rift Stalker",
   "entity.nexorwatcher.thorn_crawler": "Thorn Crawler",
-  "block.nexorwatcher.ancient_resonator": "Ancient Resonator"
+  "block.nexorwatcher.ancient_resonator": "Ancient Resonator",
+  "biome.nexorwatcher.violet_grove": "Violet Grove",
+  "biome.nexorwatcher.spore_marsh": "Spore Marsh",
+  "biome.nexorwatcher.crystal_wastes": "Crystal Wastes",
+  "biome.nexorwatcher.thornwood": "Thornwood"
 }
