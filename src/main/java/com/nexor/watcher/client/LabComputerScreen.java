@@ -70,11 +70,11 @@ public final class LabComputerScreen extends Screen {
             }
         }
 
-        scienceButton = addRenderableWidget(Button.builder(Component.literal("АРХИВНЫЙ РЕЖИМ"), b -> {
+        scienceButton = addRenderableWidget(Button.builder(Component.literal("NEXOR LAB CORE"), b -> {
             scientificModule = true;
             answer = "АРХИВНЫЙ РЕЖИМ АКТИВЕН. ВВЕДИТЕ HELP ДЛЯ СПИСКА КОМАНД.";
         }).bounds(panelX + 154, panelY + 34, 118, 20).build());
-        generalButton = addRenderableWidget(Button.builder(Component.literal("КОМАНДНЫЙ РЕЖИМ"), b -> {
+        generalButton = addRenderableWidget(Button.builder(Component.literal("GENERAL AI"), b -> {
             scientificModule = false;
             answer = "КОМАНДНЫЙ РЕЖИМ АКТИВЕН. ВВЕДИТЕ КОМАНДУ.";
         }).bounds(panelX + 276, panelY + 34, 122, 20).build());
@@ -338,7 +338,7 @@ public final class LabComputerScreen extends Screen {
             }
             int aiX = glassesMode ? panelX + 12 : panelX + 154;
             int aiY = panelY + 62;
-            g.drawString(font, scientificModule ? "NEXOR // АРХИВ / КОМАНДЫ" : "NEXOR // TEXT CONSOLE",
+            g.drawString(font, scientificModule ? "NEXOR LAB CORE" : "NEXOR GENERAL AI",
                 aiX, aiY, 0xFF7ED6E8, false);
             g.drawString(font, "SIGNAL: " + signalQuality + "%", aiX, aiY + 14,
                 signalQuality > 24 ? 0xFF64C98B : 0xFFFF7777, false);
