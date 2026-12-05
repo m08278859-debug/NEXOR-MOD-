@@ -1,7 +1,6 @@
 package com.nexor.watcher.events;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -16,8 +15,8 @@ public final class OtherSideGenerationData extends SavedData {
 
     public static OtherSideGenerationData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(OtherSideGenerationData::new,
-                OtherSideGenerationData::load, DataFixTypes.LEVEL),
+            OtherSideGenerationData::load,
+            OtherSideGenerationData::new,
             STORAGE_ID
         );
     }
