@@ -22,7 +22,8 @@ public class ShuttleControlPacket {
     public static void handle(ShuttleControlPacket msg, Supplier<NetworkEvent.Context> ctx) {
         NetworkEvent.Context context=ctx.get();
         context.enqueueWork(()->{
-            if (!(context.getSender() instanceof ServerPlayer player)) return;
+            ServerPlayer player = context.getSender();
+            if (player == null) return;
             if (!(player.getVehicle() instanceof SpaceShuttleEntity shuttle)) return;
             var data=player.getPersistentData();
             switch(msg.action) {
