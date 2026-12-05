@@ -1,0 +1,1 @@
+{"variants":{"leaking=false":{"model":"nexorwatcher:block/gas_pipe"},"leaking=true":{"model":"nexorwatcher:block/gas_pipe_leaking"}}}
