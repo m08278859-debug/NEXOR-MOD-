@@ -69,5 +69,9 @@
   "block.nexorwatcher.ferrum_surface": "Вулканическая поверхность Феррума",
   "block.nexorwatcher.security_camera": "Камера видеонаблюдения NEXOR",
   "block.nexorwatcher.gas_pipe": "Газовая труба",
-  "block.nexorwatcher.reinforced_window": "Укреплённое лабораторное стекло"
+  "block.nexorwatcher.reinforced_window": "Укреплённое лабораторное стекло",
+  "entity.nexorwatcher.moon_grazer": "Лунный травояд",
+  "entity.nexorwatcher.spore_hare": "Споровый заяц",
+  "entity.nexorwatcher.rift_stalker": "Разломный охотник",
+  "entity.nexorwatcher.thorn_crawler": "Шипастый ползун"
 }
