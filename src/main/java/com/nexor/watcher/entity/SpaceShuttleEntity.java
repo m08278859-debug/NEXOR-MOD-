@@ -1,6 +1,7 @@
 package com.nexor.watcher.entity;
 
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
@@ -37,5 +38,5 @@ public class SpaceShuttleEntity extends Entity {
  }
  @Override protected boolean canAddPassenger(Entity passenger){return this.getPassengers().isEmpty()&&passenger instanceof Player;}
  @Override public double getPassengersRidingOffset(){return 0.52D;}
- @Override public Packet<?> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
+ @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }
