@@ -99,6 +99,35 @@ public final class OtherSideEcologyEvents {
             }
         }
 
+        // Very rare ancient observatories mark places where the dimension's energy gathers.
+        if (random.nextInt(100) < 2) {
+            int sx = cp.getMinBlockX() + 4 + random.nextInt(8);
+            int sz = cp.getMinBlockZ() + 4 + random.nextInt(8);
+            int sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz);
+            BlockPos base = new BlockPos(sx, sy - 1, sz);
+            if (isNaturalGround(level.getBlockState(base))) {
+                for (int dx = -2; dx <= 2; dx++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
+                            level.setBlock(base.offset(dx, 0, dz), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+                        }
+                    }
+                }
+                for (int dx : new int[]{-2, 2}) {
+                    for (int dz : new int[]{-2, 2}) {
+                        for (int dy = 1; dy <= 4; dy++) {
+                            level.setBlock(base.offset(dx, dy, dz), Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState(), 3);
+                        }
+                        level.setBlock(base.offset(dx, 5, dz), Blocks.CALCITE.defaultBlockState(), 3);
+                    }
+                }
+                level.setBlock(base.above(), Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
+                level.setBlock(base.above(2), com.nexor.watcher.block.ModBlocks.ANCIENT_RESONATOR.get().defaultBlockState(), 3);
+                level.setBlock(base.offset(0, 0, -1), Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+                level.setBlock(base.offset(0, 0, 1), Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+            }
+        }
+
         // A small number of fauna are introduced as chunks are first explored.
         if (random.nextInt(100) < 22) {
             int x = cp.getMinBlockX() + 4 + random.nextInt(8);
