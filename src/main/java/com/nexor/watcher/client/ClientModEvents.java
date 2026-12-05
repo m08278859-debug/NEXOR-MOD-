@@ -39,7 +39,7 @@ public final class ClientModEvents {
    int x=(width-faceSize)/2;
    int y=(height-faceSize)/2;
    ResourceLocation face=new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher_super.png");
-   graphics.blit(face,x,y,0,8.0F,8.0F,9,9,64,64);
+   graphics.blit(face,x,y,0,0.0F,0.0F,64,64,64,64);
    graphics.fill(0,0,width,Math.max(5,height/36),0xA0A00000);
    graphics.fill(0,height-Math.max(5,height/36),width,height,0xA0A00000);
    if(jumpscareTicks<8)graphics.fill(0,0,width,height,0x60FFFFFF);
