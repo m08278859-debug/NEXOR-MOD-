@@ -115,7 +115,8 @@ public final class GameplayEvents {
         if (level.random.nextFloat() < 0.28F) {
             long current = level.getDayTime() % 24000L;
             boolean night = current >= 13000L && current < 23000L;
-            level.setDayTime(night ? 1000L : 14000L);
+            long dayStart = level.getDayTime() - current;
+            level.setDayTime(dayStart + (night ? 1000L : 14000L));
             for (ServerPlayer player : level.players()) {
                 player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     night ? "§eВРЕМЯ РЕЗКО СДВИНУЛОСЬ... НАСТУПИЛО УТРО." :
