@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 
 public class LabAccessDoorBlock extends Block {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
@@ -36,7 +37,7 @@ public class LabAccessDoorBlock extends Block {
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(OPEN) ? Block.box(0, 0, 0, 16, 0, 16) : Block.box(0, 0, 0, 16, 16, 16);
+        return state.getValue(OPEN) ? Shapes.empty() : Block.box(0, 0, 0, 16, 16, 16);
     }
 
     @Override
