@@ -1,6 +1,9 @@
 package com.nexor.watcher.client;
 
 import net.minecraft.client.Minecraft;
+import com.nexor.watcher.block.ModBlocks;
+import java.util.ArrayList;
+import java.util.Comparator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -39,6 +42,11 @@ public final class LabComputerScreen extends Screen {
     private Button generalButton;
     private Button calibrateButton;
     private Button closeButton;
+    private Button cameraPreviousButton;
+    private Button cameraNextButton;
+    private final List<BlockPos> cameraPositions = new ArrayList<>();
+    private int selectedCamera;
+    private boolean cameraPanelVisible;
 
     public LabComputerScreen() { this(null, false); }
     public LabComputerScreen(BlockPos terminalPos, boolean glassesMode) {
@@ -87,6 +95,12 @@ public final class LabComputerScreen extends Screen {
         closeButton = addRenderableWidget(Button.builder(Component.literal("ЗАКРЫТЬ"), b -> onClose())
             .bounds(panelX + 322, panelY + 220, 76, 20).build());
 
+        cameraPreviousButton = addRenderableWidget(Button.builder(Component.literal("◀ ПРЕД."), b -> cycleCamera(-1))
+            .bounds(panelX + 154, panelY + 126, 112, 20).build());
+        cameraNextButton = addRenderableWidget(Button.builder(Component.literal("СЛЕД. ▶"), b -> cycleCamera(1))
+            .bounds(panelX + 276, panelY + 126, 122, 20).build());
+        refreshCameras();
+
         accessCodeBox = new EditBox(font, panelX + 128, panelY + 150, 150, 20, Component.literal("Код доступа"));
         accessCodeBox.setMaxLength(8);
         addRenderableWidget(accessCodeBox);
@@ -111,6 +125,8 @@ public final class LabComputerScreen extends Screen {
         if (generalButton != null) generalButton.visible = showMain;
         if (calibrateButton != null) calibrateButton.visible = showMain && !glassesMode;
         if (closeButton != null) closeButton.visible = showMain;
+        if (cameraPreviousButton != null) cameraPreviousButton.visible = showMain && !glassesMode && cameraPanelVisible;
+        if (cameraNextButton != null) cameraNextButton.visible = showMain && !glassesMode && cameraPanelVisible;
     }
 
     @Override public void tick() {
@@ -137,6 +153,50 @@ public final class LabComputerScreen extends Screen {
         BlockPos checkPos = terminalPos != null ? terminalPos
             : mc.player != null ? mc.player.blockPosition() : null;
         return checkPos != null && mc.level.hasNeighborSignal(checkPos);
+    }
+
+    private void refreshCameras() {
+        cameraPositions.clear();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        BlockPos origin = terminalPos != null ? terminalPos
+            : mc.player != null ? mc.player.blockPosition() : null;
+        if (origin == null) return;
+
+        for (int x = -24; x <= 24; x++) {
+            for (int y = -8; y <= 8; y++) {
+                for (int z = -24; z <= 24; z++) {
+                    BlockPos cameraPos = origin.offset(x, y, z);
+                    if (!mc.level.hasChunkAt(cameraPos)) continue;
+                    if (mc.level.getBlockState(cameraPos).is(ModBlocks.SECURITY_CAMERA.get())) {
+                        cameraPositions.add(cameraPos.immutable());
+                    }
+                }
+            }
+        }
+        cameraPositions.sort(Comparator.comparingDouble(pos -> pos.distSqr(origin)));
+        if (cameraPositions.isEmpty()) selectedCamera = 0;
+        else selectedCamera = Math.floorMod(selectedCamera, cameraPositions.size());
+    }
+
+    private void cycleCamera(int direction) {
+        refreshCameras();
+        if (cameraPositions.isEmpty()) {
+            answer = "CCTV: КАМЕРЫ НЕ НАЙДЕНЫ. УСТАНОВИТЕ УЗЛЫ КАМЕР И ПОДКЛЮЧИТЕ КАБЕЛЬ.";
+            return;
+        }
+        selectedCamera = Math.floorMod(selectedCamera + direction, cameraPositions.size());
+        answer = cameraStatus();
+    }
+
+    private String cameraStatus() {
+        if (cameraPositions.isEmpty()) return "CCTV: НЕТ ЗАРЕГИСТРИРОВАННЫХ КАМЕР.";
+        Minecraft mc = Minecraft.getInstance();
+        BlockPos pos = cameraPositions.get(selectedCamera);
+        boolean online = mc.level != null && mc.level.hasNeighborSignal(pos);
+        return "КАМЕРА " + (selectedCamera + 1) + "/" + cameraPositions.size()
+            + " | СЕКТОР: " + pos.toShortString()
+            + " | " + (online ? "ONLINE" : "NO SIGNAL");
     }
 
     private void refreshSignal() {
@@ -173,13 +233,30 @@ public final class LabComputerScreen extends Screen {
             }
             case "cameras":
             case "камеры": {
+                cameraPanelVisible = true;
+                refreshCameras();
                 boolean powered = hasPhysicalSignal();
                 signalQuality = powered ? 100 : 20;
-                answer = powered
-                    ? "CCTV NETWORK // SIGNAL ONLINE\\nПитание линии видеонаблюдения восстановлено.\\nСистема безопасности отвечает.\\nЕсли изображение пропало, проверьте ближайший ретранслятор и батареи камер."
-                    : "CCTV NETWORK // NO SIGNAL\\nКамеры не получают питание.\\nНайдите батарею камеры, активируйте ретранслятор и восстановите физическую линию.";
+                answer = cameraPositions.isEmpty()
+                    ? "CCTV: КАМЕРЫ НЕ НАЙДЕНЫ. УСТАНОВИТЕ КАМЕРЫ В СЕКТОРАХ И ПОДКЛЮЧИТЕ ИХ К СЕТИ."
+                    : cameraStatus();
+                updateControlVisibility();
                 break;
             }
+            case "camera next":
+            case "камера следующая":
+            case "камера далее":
+                cameraPanelVisible = true;
+                cycleCamera(1);
+                updateControlVisibility();
+                break;
+            case "camera prev":
+            case "camera previous":
+            case "камера предыдущая":
+                cameraPanelVisible = true;
+                cycleCamera(-1);
+                updateControlVisibility();
+                break;
             case "access":
             case "доступ":
                 answer = "ACCESS LEVELS\nBLUE / 1 — служебные помещения\nRED / 2 — исследовательские сектора\nBLACK / 3 — особо закрытые зоны";
@@ -248,9 +325,17 @@ public final class LabComputerScreen extends Screen {
                 aiX, aiY, 0xFF7ED6E8, false);
             g.drawString(font, "SIGNAL: " + signalQuality + "%", aiX, aiY + 14,
                 signalQuality > 24 ? 0xFF64C98B : 0xFFFF7777, false);
-            List<FormattedCharSequence> wrapped = font.split(Component.literal(answer), glassesMode ? 380 : 240);
-            for (int i = 0; i < Math.min(7, wrapped.size()); i++)
-                g.drawString(font, wrapped.get(i), aiX, aiY + 36 + i * 12, 0xFFD0D8DC, false);
+            if (cameraPanelVisible && !glassesMode) {
+                g.drawString(font, cameraStatus(), aiX, aiY + 36, 0xFF8DEBFF, false);
+                g.drawString(font, "ПРЕД./СЛЕД. — ПЕРЕКЛЮЧИТЬ КАНАЛ CCTV", aiX, aiY + 51, 0xFFB4C7D0, false);
+                List<FormattedCharSequence> wrapped = font.split(Component.literal(answer), 240);
+                for (int i = 0; i < Math.min(3, wrapped.size()); i++)
+                    g.drawString(font, wrapped.get(i), aiX, aiY + 72 + i * 12, 0xFFD0D8DC, false);
+            } else {
+                List<FormattedCharSequence> wrapped = font.split(Component.literal(answer), glassesMode ? 380 : 240);
+                for (int i = 0; i < Math.min(7, wrapped.size()); i++)
+                    g.drawString(font, wrapped.get(i), aiX, aiY + 36 + i * 12, 0xFFD0D8DC, false);
+            }
         }
         super.render(g, mouseX, mouseY, partialTick);
     }
