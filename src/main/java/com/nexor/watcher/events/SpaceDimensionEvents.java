@@ -229,6 +229,8 @@ public final class SpaceDimensionEvents {
             }
         }
 
+        if (index == 3) addEarthLandmarks(level, cx, cy, cz, radius);
+
         // Small impact craters: a broken mineral rim and a darker centre on each world.
         int[][] craters = {{8, -9}, {-8, 10}, {15, 1}};
         for (int[] crater : craters) {
@@ -245,6 +247,83 @@ public final class SpaceDimensionEvents {
                     level.setBlock(new BlockPos(cx + px, surfaceY + 1, cz + pz), rim.defaultBlockState(), 3);
                 }
             }
+        }
+    }
+
+
+    /**
+     * Earth-only scenery built as actual multi-block 3D structures.
+     * Each landmark is placed against the spherical surface so it does not float.
+     */
+    private static void addEarthLandmarks(ServerLevel level, int cx, int cy, int cz, int radius) {
+        // Several distinct tree silhouettes: tall conifers, broad crowns and small saplings.
+        int[][] trees = {{-13, -2, 0}, {12, 8, 1}, {-5, 13, 2}, {15, -7, 0}, {-15, 8, 1}};
+        for (int[] tree : trees) {
+            int dx = tree[0], dz = tree[1], style = tree[2];
+            if (!isEarthLand(dx, dz)) continue;
+            int groundY = cy + (int)Math.floor(Math.sqrt(Math.max(0, radius * radius - dx * dx - dz * dz)));
+            BlockPos base = new BlockPos(cx + dx, groundY + 1, cz + dz);
+            int trunk = style == 0 ? 7 : style == 1 ? 5 : 4;
+            for (int y = 0; y < trunk; y++) {
+                level.setBlock(base.above(y), Blocks.SPRUCE_LOG.defaultBlockState(), 3);
+            }
+            int crown = style == 0 ? 3 : 2;
+            for (int y = -1; y <= crown; y++) {
+                int radiusAtLayer = y == crown ? 1 : (y < 1 ? 2 : 1);
+                for (int ox = -radiusAtLayer; ox <= radiusAtLayer; ox++) {
+                    for (int oz = -radiusAtLayer; oz <= radiusAtLayer; oz++) {
+                        if (Math.abs(ox) == radiusAtLayer && Math.abs(oz) == radiusAtLayer && y != 0) continue;
+                        BlockPos leaf = base.offset(ox, trunk - 2 + y, oz);
+                        if (level.isEmptyBlock(leaf)) level.setBlock(leaf, Blocks.SPRUCE_LEAVES.defaultBlockState(), 3);
+                    }
+                }
+            }
+            if (style == 1) {
+                for (int side : new int[]{-1, 1}) {
+                    level.setBlock(base.offset(side, 3, 0), Blocks.OAK_LEAVES.defaultBlockState(), 3);
+                    level.setBlock(base.offset(0, 3, side), Blocks.OAK_LEAVES.defaultBlockState(), 3);
+                }
+            }
+        }
+
+        // Natural rock clusters with irregular stepped silhouettes.
+        int[][] rocks = {{-10, -10}, {8, -12}, {14, 2}, {-3, 15}, {-16, -5}, {5, 10}};
+        for (int i = 0; i < rocks.length; i++) {
+            int dx = rocks[i][0], dz = rocks[i][1];
+            if (!isEarthLand(dx, dz)) continue;
+            int groundY = cy + (int)Math.floor(Math.sqrt(Math.max(0, radius * radius - dx * dx - dz * dz)));
+            BlockPos base = new BlockPos(cx + dx, groundY + 1, cz + dz);
+            var stone = i % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.ANDESITE;
+            for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {
+                if (Math.abs(ox) + Math.abs(oz) > 2) continue;
+                level.setBlock(base.offset(ox, 0, oz), stone.defaultBlockState(), 3);
+            }
+            level.setBlock(base.above(), (i % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState(), 3);
+            if (i % 3 == 0) level.setBlock(base.above(2).east(), Blocks.MOSS_CARPET.defaultBlockState(), 3);
+        }
+
+        // Abandoned field-research outpost: broken walls, a doorway and a lit console.
+        int ruinX = cx + 10, ruinZ = cz - 10;
+        if (isEarthLand(10, -10)) {
+            int groundY = cy + (int)Math.floor(Math.sqrt(Math.max(0, radius * radius - 200)));
+            BlockPos origin = new BlockPos(ruinX, groundY + 1, ruinZ);
+            for (int x = 0; x < 7; x++) for (int z = 0; z < 6; z++) {
+                if (x == 0 || x == 6 || z == 0 || z == 5) {
+                    if (!(x == 3 && z == 0)) level.setBlock(origin.offset(x, 0, z), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 3);
+                }
+            }
+            for (int y = 1; y <= 3; y++) {
+                for (int x : new int[]{0, 6}) {
+                    level.setBlock(origin.offset(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(x, y, 5), Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), 3);
+                }
+                level.setBlock(origin.offset(0, y, 3), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                level.setBlock(origin.offset(6, y, 3), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            }
+            level.setBlock(origin.offset(3, 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
+            level.setBlock(origin.offset(4, 1, 2), Blocks.LANTERN.defaultBlockState(), 3);
+            level.setBlock(origin.offset(2, 1, 4), Blocks.BARREL.defaultBlockState(), 3);
+            level.setBlock(origin.offset(3, 4, 2), Blocks.OAK_FENCE.defaultBlockState(), 3);
         }
     }
 
