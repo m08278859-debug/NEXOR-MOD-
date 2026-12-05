@@ -303,7 +303,7 @@ public final class FirstLabGeneration {
                         place(level, pos, ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
                     } else if (edge) {
                         if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
-                            place(level, pos, Blocks.TINTED_GLASS.defaultBlockState(), 3);
+                            place(level, pos, ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
                         } else if (dx == -9 && dz == 0 && dy <= 3) {
                             if (dy == 1) {
                                 place(level, pos, Blocks.IRON_DOOR.defaultBlockState()
