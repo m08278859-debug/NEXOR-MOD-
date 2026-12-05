@@ -35,6 +35,8 @@ public final class ModBlocks {
         () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
     public static final RegistryObject<Block> SPACE_STATION_COMPUTER = BLOCKS.register("space_station_computer",
         () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 9)));
+    public static final RegistryObject<Block> LAB_GENERATOR = BLOCKS.register("lab_generator",
+        () -> new LabGeneratorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).lightLevel(s -> s.getValue(LabGeneratorBlock.ACTIVE) ? 12 : 0)));
     public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
         () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
     public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
@@ -60,6 +62,8 @@ public final class ModBlocks {
         () -> new BlockItem(LOCATION_COMPUTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> SPACE_STATION_COMPUTER_ITEM = BLOCK_ITEMS.register("space_station_computer",
         () -> new BlockItem(SPACE_STATION_COMPUTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_GENERATOR_ITEM = BLOCK_ITEMS.register("lab_generator",
+        () -> new BlockItem(LAB_GENERATOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
         () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
