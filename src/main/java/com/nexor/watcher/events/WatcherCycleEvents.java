@@ -118,7 +118,7 @@ public final class WatcherCycleEvents {
             }
         }
         final WatcherEntity currentHunter = existing;
-        ServerPlayer target = level.players().stream().filter(Player::isAlive)
+        ServerPlayer target = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator())
             .min(java.util.Comparator.comparingDouble(p ->
                 currentHunter == null ? 0.0D : p.distanceToSqr(currentHunter))).orElse(null);
         if (currentHunter != null) {
@@ -148,7 +148,7 @@ public final class WatcherCycleEvents {
         if (watcher.getAttribute(Attributes.MOVEMENT_SPEED) != null)
             watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.34D);
         if (watcher.getAttribute(Attributes.ATTACK_DAMAGE) != null)
-            watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0D);
+            watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(16.0D);
         if (watcher.getAttribute(Attributes.FOLLOW_RANGE) != null)
             watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(112.0D);
         if (watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
@@ -255,9 +255,16 @@ public final class WatcherCycleEvents {
         // Reacquire a player if the original target escaped the normal follow range.
         if (watcher.tickCount % 20 == 0) {
             LivingEntity current = watcher.getTarget();
-            if (current == null || !current.isAlive()) {
-                Player nearest = level.getNearestPlayer(watcher, 192.0D);
-                if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
+            // Never waste the hunt on a dead or spectator target. Reacquire a real
+            // survivor across a wider radius so the hunter does not become idle.
+            if (current == null || !current.isAlive()
+                    || (current instanceof Player p && p.isSpectator())) {
+                Player nearest = level.players().stream()
+                    .filter(p -> p.isAlive() && !p.isSpectator())
+                    .min(java.util.Comparator.comparingDouble(watcher::distanceToSqr))
+                    .filter(p -> watcher.distanceToSqr(p) <= 192.0D * 192.0D)
+                    .orElse(null);
+                watcher.setTarget(nearest);
             }
         }
 
