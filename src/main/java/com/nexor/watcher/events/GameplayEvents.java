@@ -23,9 +23,12 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import java.util.Map;
+import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID)
 public final class GameplayEvents {
     private static final String LIVES_KEY = "nexor_watcher_lives";
+    private static final Map<ServerLevel, Long> NEXT_TIME_GLITCH = new WeakHashMap<>();
     private GameplayEvents() {}
     private static int getLives(Player p) {
         if (!p.getPersistentData().contains(LIVES_KEY)) p.getPersistentData().putInt(LIVES_KEY, 3);
@@ -97,6 +100,31 @@ public final class GameplayEvents {
             p.setGameMode(GameType.SPECTATOR);
         }
     }
+    @SubscribeEvent public static void onOverworldTimeGlitch(TickEvent.LevelTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD) return;
+        long now = level.getGameTime();
+        Long next = NEXT_TIME_GLITCH.get(level);
+        if (next == null) {
+            NEXT_TIME_GLITCH.put(level, now + 20L * (8L * 60L + level.random.nextInt(7 * 60)));
+            return;
+        }
+        if (now < next) return;
+
+        // Rare time distortions: most of the time the normal day/night cycle remains untouched.
+        if (level.random.nextFloat() < 0.28F) {
+            long current = level.getDayTime() % 24000L;
+            boolean night = current >= 13000L && current < 23000L;
+            level.setDayTime(night ? 1000L : 14000L);
+            for (ServerPlayer player : level.players()) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    night ? "§eВРЕМЯ РЕЗКО СДВИНУЛОСЬ... НАСТУПИЛО УТРО." :
+                            "§4ВРЕМЯ ИСКАЖЕНО... НАСТУПИЛА НОЧЬ."), true);
+            }
+        }
+        NEXT_TIME_GLITCH.put(level, now + 20L * (10L * 60L + level.random.nextInt(9 * 60)));
+    }
+
     @SubscribeEvent public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
         Player p = e.player;
