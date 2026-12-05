@@ -71,7 +71,7 @@ public class GasPipeBlock extends Block {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(LEAKING) && random.nextInt(2400) == 0) {
+        if (!state.getValue(LEAKING) && random.nextInt(180) == 0) {
             level.setBlock(pos, state.setValue(LEAKING, true), 3);
             level.scheduleTick(pos, this, 20);
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.45F, 0.65F);
