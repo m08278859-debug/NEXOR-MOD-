@@ -1,0 +1,19 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cable": "minecraft:block/redstone_dust_line0",
+    "particle": "minecraft:block/redstone_dust_line0"
+  },
+  "elements": [
+    {
+      "from": [0, 7, 7],
+      "to": [16, 9, 9],
+      "faces": {
+        "up": {"uv": [0, 0, 16, 2], "texture": "#cable"},
+        "down": {"uv": [0, 0, 16, 2], "texture": "#cable"},
+        "north": {"uv": [0, 0, 16, 2], "texture": "#cable"},
+        "south": {"uv": [0, 0, 16, 2], "texture": "#cable"}
+      }
+    }
+  ]
+}
