@@ -9,7 +9,10 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Use the pinned Ubuntu image instead of the moving ubuntu-latest alias.
+    # This is a runner-allocation workaround; the previous failures happened
+    # before checkout or any build step could execute.
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
