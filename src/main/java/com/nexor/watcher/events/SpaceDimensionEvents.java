@@ -334,17 +334,42 @@ public final class SpaceDimensionEvents {
         ServerLevel level = player.serverLevel();
         if (level.getGameTime() % 240L == 0L) player.playSound(ModSounds.SPACE_AMBIENCE.get(), 0.16F, 1.0F);
 
-        // Rare, harmless anomaly waves: a brief low-gravity pulse and visible spatial distortion.
-        if (player.getRandom().nextInt(2400) == 0) {
-            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.SLOW_FALLING, 80, 0, true, false));
-            level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
-                42, 2.2D, 1.4D, 2.2D, 0.08D);
-            level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0D, player.getZ(),
-                12, 1.4D, 1.0D, 1.4D, 0.015D);
-            player.displayClientMessage(Component.literal("§d[NEXOR ANOMALY] §fПРОСТРАНСТВЕННАЯ ВОЛНА. ГРАВИТАЦИЯ ВРЕМЕННО ИЗМЕНЕНА."), false);
+        // Anomalies use a per-player cooldown instead of a per-tick lottery:
+        // the event is predictable for testing, but remains rare during exploration.
+        var data = player.getPersistentData();
+        long now = level.getGameTime();
+        if (!data.contains("nexor_next_space_anomaly")) {
+            data.putLong("nexor_next_space_anomaly", now + 2400L + player.getRandom().nextInt(3600));
+        } else if (now >= data.getLong("nexor_next_space_anomaly")) {
+            int anomaly = player.getRandom().nextInt(3);
+            if (anomaly == 0) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING, 100, 0, true, false));
+                level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    64, 2.8D, 1.8D, 2.8D, 0.09D);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    20, 1.8D, 1.2D, 1.8D, 0.02D);
+                player.displayClientMessage(Component.literal("§d[NEXOR ANOMALY] §fГРАВИТАЦИОННЫЙ СДВИГ — ВЕС ТЕЛА ИЗМЕНЁН."), false);
+            } else if (anomaly == 1) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.DARKNESS, 45, 0, true, false));
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    72, 3.0D, 1.7D, 3.0D, 0.12D);
+                level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    30, 1.6D, 1.0D, 1.6D, 0.025D);
+                player.displayClientMessage(Component.literal("§5[NEXOR ANOMALY] §fПРОСТРАНСТВЕННОЕ ЗАТМЕНИЕ — СИГНАЛ ПОТЕРЯН."), false);
+            } else {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 70, 1, true, false));
+                level.sendParticles(ParticleTypes.DRAGON_BREATH, player.getX(), player.getY() + 0.8D, player.getZ(),
+                    54, 2.2D, 1.0D, 2.2D, 0.035D);
+                level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    32, 1.4D, 1.4D, 1.4D, 0.06D);
+                player.displayClientMessage(Component.literal("§d[NEXOR ANOMALY] §fПРОСТРАНСТВЕННЫЙ ИМПУЛЬС — ДВИЖЕНИЕ ЗАМЕДЛЕНО."), false);
+            }
             level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
-                net.minecraft.sounds.SoundSource.AMBIENT, 0.7F, 0.65F);
+                net.minecraft.sounds.SoundSource.AMBIENT, 0.85F, 0.55F + player.getRandom().nextFloat() * 0.45F);
+            data.putLong("nexor_next_space_anomaly", now + 6000L + player.getRandom().nextInt(6000));
         }
 
         // Two peaceful native space species appear occasionally near explored planet surfaces.
