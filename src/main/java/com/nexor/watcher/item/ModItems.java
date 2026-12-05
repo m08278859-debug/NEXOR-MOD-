@@ -27,5 +27,11 @@ public final class ModItems {
  public static final RegistryObject<Item> OXYGEN_CANISTER=ITEMS.register("oxygen_canister",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> STATION_HULL=ITEMS.register("station_hull",()->new Item(new Item.Properties().stacksTo(64)));
  public static final RegistryObject<Item> STATION_KIT=ITEMS.register("station_kit",()->new StationKitItem());
+ public static final RegistryObject<Item> STAFF_CARD=ITEMS.register("staff_card",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> ENGINEERING_CARD=ITEMS.register("engineering_card",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> MEDICAL_CARD=ITEMS.register("medical_card",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> STORAGE_CARD=ITEMS.register("storage_card",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> SECURITY_CARD=ITEMS.register("security_card",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> BLACK_ACCESS_CARD=ITEMS.register("black_access_card",()->new Item(new Item.Properties().stacksTo(1)));
  private ModItems(){}
 }
