@@ -52,19 +52,40 @@ public final class LabComputerScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("ОТПРАВИТЬ"), b -> askAssistant())
             .bounds(panelX + 302, panelY + 194, 96, 20).build());
         addRenderableWidget(Button.builder(Component.literal("НАСТРОИТЬ СВЯЗЬ"), b -> {
-            signalQuality = 100;
-            answer = "КАНАЛ ПЕРЕНАСТРОЕН. СИГНАЛ СТАБИЛЕН — 100%.";
+            if (hasPhysicalSignal()) {
+                signalQuality = 100;
+                answer = "КАНАЛ ПЕРЕНАСТРОЕН. СИГНАЛ СТАБИЛЕН — 100%.";
+            } else {
+                signalQuality = 20;
+                answer = "НЕ НАЙДЕН СИГНАЛЬНЫЙ КАБЕЛЬ ИЛИ АКТИВНЫЙ РЕТРАНСЛЯТОР. ПОДКЛЮЧИТЕ КАБЕЛЬ К ВКЛЮЧЁННОМУ РЕТРАНСЛЯТОРУ И ПОДВЕДИТЕ ЕГО К ТЕРМИНАЛУ.";
+            }
         }).bounds(panelX + 12, panelY + 220, 145, 20).build());
         addRenderableWidget(Button.builder(Component.literal("ЗАКРЫТЬ"), b -> onClose())
             .bounds(panelX + 322, panelY + 220, 76, 20).build());
+        refreshSignal();
         setInitialFocus(promptBox);
+    }
+
+    private boolean hasPhysicalSignal() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return false;
+        BlockPos checkPos = terminalPos != null ? terminalPos
+            : mc.player != null ? mc.player.blockPosition() : null;
+        return checkPos != null && mc.level.hasNeighborSignal(checkPos);
+    }
+
+    private void refreshSignal() {
+        signalQuality = hasPhysicalSignal() ? 100 : 35;
+        if (signalQuality < 100) {
+            answer = "СИГНАЛ НЕ ПОДКЛЮЧЁН. ПОМОЩНИК РАБОТАЕТ В АВАРИЙНОМ ЛОКАЛЬНОМ РЕЖИМЕ. ДЛЯ ПОЛНОЙ СВЯЗИ ПОДКЛЮЧИТЕ КАБЕЛЬ К АКТИВНОМУ РЕТРАНСЛЯТОРУ.";
+        }
     }
 
     private void askAssistant() {
         String prompt = promptBox.getValue();
         if (prompt.isBlank()) return;
-        if (signalQuality <= 0) {
-            answer = "СВЯЗЬ ПОТЕРЯНА. НАЖМИТЕ «НАСТРОИТЬ СВЯЗЬ», ЧТОБЫ ПЕРЕКАЛИБРОВАТЬ КАНАЛ.";
+        if (signalQuality <= 0 || (!hasPhysicalSignal() && signalQuality <= 35)) {
+            answer = "СВЯЗЬ ПОТЕРЯНА. ВОССТАНОВИТЕ ПИТАНИЕ РЕТРАНСЛЯТОРА И ПОДКЛЮЧЕНИЕ КАБЕЛЯ.";
             return;
         }
         answer = NexorAssistantBrain.answer(prompt, Minecraft.getInstance().level, terminalPos);
