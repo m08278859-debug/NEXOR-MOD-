@@ -79,5 +79,9 @@
   "biome.nexorwatcher.spore_marsh": "Споровое болото",
   "biome.nexorwatcher.crystal_wastes": "Кристальные пустоши",
   "biome.nexorwatcher.thornwood": "Терновый лес",
-  "block.nexorwatcher.ancient_gate": "Древние врата"
+  "block.nexorwatcher.ancient_gate": "Древние врата",
+  "item.nexorwatcher.berry_juice": "Ягодный сок",
+  "item.nexorwatcher.cooling_soda": "Охлаждающая газировка",
+  "item.nexorwatcher.hot_tea": "Горячий чай",
+  "item.nexorwatcher.electrolyte_drink": "Электролитический напиток"
 }

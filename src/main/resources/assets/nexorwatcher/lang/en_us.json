@@ -71,5 +71,9 @@
   "biome.nexorwatcher.spore_marsh": "Spore Marsh",
   "biome.nexorwatcher.crystal_wastes": "Crystal Wastes",
   "biome.nexorwatcher.thornwood": "Thornwood",
-  "block.nexorwatcher.ancient_gate": "Ancient Gate"
+  "block.nexorwatcher.ancient_gate": "Ancient Gate",
+  "item.nexorwatcher.berry_juice": "Berry Juice",
+  "item.nexorwatcher.cooling_soda": "Cooling Soda",
+  "item.nexorwatcher.hot_tea": "Hot Tea",
+  "item.nexorwatcher.electrolyte_drink": "Electrolyte Drink"
 }

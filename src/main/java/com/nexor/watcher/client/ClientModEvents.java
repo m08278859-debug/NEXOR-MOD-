@@ -45,6 +45,23 @@ public final class ClientModEvents {
    graphics.fill(0,height-Math.max(5,height/36),width,height,0xA0A00000);
    if(jumpscareTicks<8)graphics.fill(0,0,width,height,0x60FFFFFF);
   });
+  event.registerAboveAll("nexor_survival_needs",(gui,graphics,partialTick,width,height)->{
+   var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||mc.player.isCreative()||mc.player.isSpectator())return;
+   int thirst=ClientPacketHandler.getSurvivalThirst();
+   int temperature=ClientPacketHandler.getBodyTemperature();
+   int waterColor=thirst<=4?0xFFFF5555:thirst<=9?0xFFFFCC55:0xFF55DDF5;
+   int tempColor=temperature<20?0xFF65BFFF:temperature>80?0xFFFF7048:0xFF78D88A;
+   int x=10,y=34,barWidth=112;
+   graphics.drawString(mc.font,Component.literal("ВОДА  "+thirst+"/20"),x,y,waterColor,true);
+   graphics.fill(x,y+11,x+barWidth,y+16,0xA0000000);
+   graphics.fill(x,y+11,x+(barWidth*thirst/20),y+16,waterColor);
+   String tempLabel=temperature<35?"ХОЛОД":temperature>65?"ЖАРА":"ТЕМПЕРАТУРА";
+   graphics.drawString(mc.font,Component.literal(tempLabel+"  "+temperature+"°"),x,y+23,tempColor,true);
+   graphics.fill(x,y+34,x+barWidth,y+39,0xA0000000);
+   int marker=x+(barWidth*temperature/100);
+   graphics.fill(x,y+34,marker,y+39,tempColor);
+   graphics.fill(x+barWidth/2-1,y+32,x+barWidth/2+1,y+41,0xFFFFFFFF);
+  });
   event.registerAboveAll("nexor_lives",(gui,graphics,partialTick,width,height)->{
    var player=Minecraft.getInstance().player;if(player==null)return;
    int lives=player.getPersistentData().contains("nexor_watcher_lives")?player.getPersistentData().getInt("nexor_watcher_lives"):3;
