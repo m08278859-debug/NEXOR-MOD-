@@ -25,8 +25,6 @@ public final class ModBlocks {
         () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 9.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> ROCKET_HULL = BLOCKS.register("rocket_hull",
         () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()));
-    // Full-cube collision keeps the installed flight hardware physically solid in the world;
-    // the block models provide the visible stepped 3D nozzle and aerodynamic fins.
     public static final RegistryObject<Block> ROCKET_ENGINE_BLOCK = BLOCKS.register("rocket_engine_block",
         () -> new RocketEngineBlock(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).noOcclusion().requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> ROCKET_FIN_BLOCK = BLOCKS.register("rocket_fin_block",
@@ -37,6 +35,10 @@ public final class ModBlocks {
         () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
     public static final RegistryObject<Block> SPACE_STATION_COMPUTER = BLOCKS.register("space_station_computer",
         () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 9)));
+    public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
+        () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
+    public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
+        () -> new SignalRelayBlock(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).lightLevel(s -> s.getValue(SignalRelayBlock.ACTIVE) ? 7 : 0)));
 
     public static final RegistryObject<Item> CONTAINMENT_WALL_ITEM = BLOCK_ITEMS.register("containment_wall",
         () -> new BlockItem(CONTAINMENT_WALL.get(), new Item.Properties()));
@@ -56,9 +58,12 @@ public final class ModBlocks {
         () -> new BlockItem(SOLAR_PANEL_SURFACE.get(), new Item.Properties()));
     public static final RegistryObject<Item> LOCATION_COMPUTER_ITEM = BLOCK_ITEMS.register("location_computer",
         () -> new BlockItem(LOCATION_COMPUTER.get(), new Item.Properties()));
-
     public static final RegistryObject<Item> SPACE_STATION_COMPUTER_ITEM = BLOCK_ITEMS.register("space_station_computer",
         () -> new BlockItem(SPACE_STATION_COMPUTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
+        () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
+        () -> new BlockItem(SIGNAL_RELAY.get(), new Item.Properties()));
 
     private ModBlocks() {}
 }
