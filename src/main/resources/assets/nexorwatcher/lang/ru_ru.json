@@ -65,5 +65,6 @@
   "block.nexorwatcher.cryon_surface": "Ледяная поверхность Криона",
   "block.nexorwatcher.ferrum_surface": "Вулканическая поверхность Феррума",
   "block.nexorwatcher.security_camera": "Камера видеонаблюдения NEXOR",
-  "block.nexorwatcher.gas_pipe": "Газовая труба"
+  "block.nexorwatcher.gas_pipe": "Газовая труба",
+  "block.nexorwatcher.reinforced_window": "Укреплённое лабораторное стекло"
 }
