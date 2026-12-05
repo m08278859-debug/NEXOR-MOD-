@@ -36,7 +36,7 @@
   "advancements.nexorwatcher.complete_orbital_survey.description": "Find and study four asteroid types at the orbital station, including the polar ice deposit.",
   "item.nexorwatcher.space_navigator": "Space Shuttle Navigator",
   "advancements.nexorwatcher.satellite_network.title": "Interplanetary Communications",
-  "advancements.nexorwatcher.satellite_network.description": "Restore all three satellite relay links.",
+  "advancements.nexorwatcher.satellite_network.description": "Restore all four satellite relay links.",
   "block.nexorwatcher.space_station_computer": "Space Station Research Computer",
   "entity.nexorwatcher.void_drifter": "Void Drifter",
   "entity.nexorwatcher.crystal_mite": "Crystal Crawler",
@@ -49,5 +49,10 @@
   "key.categories.nexorwatcher": "NEXOR",
   "key.nexorwatcher.assistant": "Open NEXOR AI assistant (goggles)",
   "block.nexorwatcher.signal_cable": "NEXOR Signal Cable",
-  "block.nexorwatcher.signal_relay": "Signal Relay"
+  "block.nexorwatcher.signal_relay": "Signal Relay",
+  "block.nexorwatcher.earth_ocean": "Earth Ocean Surface",
+  "block.nexorwatcher.earth_land": "Earth Continental Surface",
+  "block.nexorwatcher.astra_surface": "Astra Surface",
+  "block.nexorwatcher.cryon_surface": "Cryon Ice Surface",
+  "block.nexorwatcher.ferrum_surface": "Ferrum Volcanic Surface"
 }
