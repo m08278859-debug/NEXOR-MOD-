@@ -57,5 +57,6 @@
   "block.nexorwatcher.cryon_surface": "Cryon Ice Surface",
   "block.nexorwatcher.ferrum_surface": "Ferrum Volcanic Surface",
   "block.nexorwatcher.security_camera": "NEXOR Security Camera",
-  "block.nexorwatcher.gas_pipe": "Gas Pipe"
+  "block.nexorwatcher.gas_pipe": "Gas Pipe",
+  "block.nexorwatcher.reinforced_window": "Reinforced Laboratory Window"
 }
