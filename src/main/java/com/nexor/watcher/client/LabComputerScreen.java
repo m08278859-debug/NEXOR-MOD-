@@ -2,7 +2,6 @@ package com.nexor.watcher.client;
 
 import net.minecraft.client.Minecraft;
 import com.nexor.watcher.block.ModBlocks;
-import com.nexor.watcher.ai.NexorGeneralChat;
 import com.nexor.watcher.ai.NexorLabAiModule;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,14 +33,11 @@ public final class LabComputerScreen extends Screen {
     private int signalQuality = 100;
     private int bootTicks;
     private boolean unlocked;
-    private boolean scientificModule = true;
     private String answer = "NEXOR TERMINAL READY. ВВЕДИТЕ HELP.";
     private EditBox promptBox;
     private EditBox accessCodeBox;
     private Button submitButton;
     private Button accessButton;
-    private Button scienceButton;
-    private Button generalButton;
     private Button calibrateButton;
     private Button closeButton;
     private Button cameraPreviousButton;
@@ -70,14 +66,9 @@ public final class LabComputerScreen extends Screen {
             }
         }
 
-        scienceButton = addRenderableWidget(Button.builder(Component.literal("NEXOR LAB CORE"), b -> {
-            scientificModule = true;
-            answer = "АРХИВНЫЙ РЕЖИМ АКТИВЕН. ВВЕДИТЕ HELP ДЛЯ СПИСКА КОМАНД.";
-        }).bounds(panelX + 154, panelY + 34, 118, 20).build());
-        generalButton = addRenderableWidget(Button.builder(Component.literal("GENERAL AI"), b -> {
-            scientificModule = false;
-            answer = "КОМАНДНЫЙ РЕЖИМ АКТИВЕН. ВВЕДИТЕ КОМАНДУ.";
-        }).bounds(panelX + 276, panelY + 34, 122, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("NEXOR LAB AI"), b -> {
+            answer = "NEXOR LAB AI АКТИВЕН. ЗАДАЙТЕ ВОПРОС О ЛАБОРАТОРИИ ИЛИ ЭКСПЕРИМЕНТАХ. ВВЕДИТЕ HELP ДЛЯ СПРАВКИ.";
+        }).bounds(panelX + 154, panelY + 34, 244, 20).build());
 
         promptBox = new EditBox(font, panelX + 154, panelY + 194, 240, 20, Component.literal("Введите команду"));
         promptBox.setMaxLength(180);
@@ -123,8 +114,6 @@ public final class LabComputerScreen extends Screen {
         if (accessButton != null) accessButton.visible = showAccess;
         if (promptBox != null) promptBox.visible = showMain;
         if (submitButton != null) submitButton.visible = showMain;
-        if (scienceButton != null) scienceButton.visible = showMain;
-        if (generalButton != null) generalButton.visible = showMain;
         if (calibrateButton != null) calibrateButton.visible = showMain && !glassesMode;
         if (closeButton != null) closeButton.visible = showMain;
         if (cameraPreviousButton != null) cameraPreviousButton.visible = showMain && !glassesMode && cameraPanelVisible;
@@ -211,19 +200,10 @@ public final class LabComputerScreen extends Screen {
     private void askAssistant() {
         String command = promptBox.getValue().trim().toLowerCase(java.util.Locale.ROOT);
         if (command.isBlank()) return;
-        if (scientificModule) {
-            String moduleAnswer = NexorLabAiModule.answer(command, terminalPos);
-            if (moduleAnswer != null) {
-                answer = moduleAnswer;
-                promptBox.setValue("");
-                return;
-            }
-        } else {
-            answer = "NEXOR GENERAL AI // ОБРАБАТЫВАЮ ЗАПРОС...";
+        String moduleAnswer = NexorLabAiModule.answer(command, terminalPos);
+        if (moduleAnswer != null) {
+            answer = moduleAnswer;
             promptBox.setValue("");
-            NexorGeneralChat.ask(command, result -> {
-                if (Minecraft.getInstance().screen == this) answer = result;
-            });
             return;
         }
         if (signalQuality <= 0) {
@@ -338,7 +318,7 @@ public final class LabComputerScreen extends Screen {
             }
             int aiX = glassesMode ? panelX + 12 : panelX + 154;
             int aiY = panelY + 62;
-            g.drawString(font, scientificModule ? "NEXOR LAB CORE" : "NEXOR GENERAL AI",
+            g.drawString(font, "NEXOR LAB AI",
                 aiX, aiY, 0xFF7ED6E8, false);
             g.drawString(font, "SIGNAL: " + signalQuality + "%", aiX, aiY + 14,
                 signalQuality > 24 ? 0xFF64C98B : 0xFFFF7777, false);
