@@ -37,6 +37,12 @@ public final class ModBlocks {
         () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 9)));
     public static final RegistryObject<Block> LAB_GENERATOR = BLOCKS.register("lab_generator",
         () -> new LabGeneratorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).lightLevel(s -> s.getValue(LabGeneratorBlock.ACTIVE) ? 12 : 0)));
+    public static final RegistryObject<Block> LAB_ACCESS_DOOR_1 = BLOCKS.register("lab_access_door_1",
+        () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 1));
+    public static final RegistryObject<Block> LAB_ACCESS_DOOR_2 = BLOCKS.register("lab_access_door_2",
+        () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 2));
+    public static final RegistryObject<Block> LAB_ACCESS_DOOR_3 = BLOCKS.register("lab_access_door_3",
+        () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 3));
     public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
         () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
     public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
@@ -64,6 +70,12 @@ public final class ModBlocks {
         () -> new BlockItem(SPACE_STATION_COMPUTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_GENERATOR_ITEM = BLOCK_ITEMS.register("lab_generator",
         () -> new BlockItem(LAB_GENERATOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_ACCESS_DOOR_1_ITEM = BLOCK_ITEMS.register("lab_access_door_1",
+        () -> new BlockItem(LAB_ACCESS_DOOR_1.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_ACCESS_DOOR_2_ITEM = BLOCK_ITEMS.register("lab_access_door_2",
+        () -> new BlockItem(LAB_ACCESS_DOOR_2.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_ACCESS_DOOR_3_ITEM = BLOCK_ITEMS.register("lab_access_door_3",
+        () -> new BlockItem(LAB_ACCESS_DOOR_3.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
         () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
