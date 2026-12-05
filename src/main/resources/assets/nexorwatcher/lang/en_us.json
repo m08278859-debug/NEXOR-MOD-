@@ -44,5 +44,8 @@
   "advancements.nexorwatcher.space_research_complete.description": "Restore the satellite network and survey four types of cosmic objects.",
   "subtitles.nexorwatcher.space_ambience": "Deep-space hum",
   "subtitles.nexorwatcher.orbital_scan": "Orbital scanner ping",
-  "subtitles.nexorwatcher.space_creature_idle": "Space creature call"
+  "subtitles.nexorwatcher.space_creature_idle": "Space creature call",
+  "item.nexorwatcher.research_goggles": "NEXOR Research Goggles",
+  "key.categories.nexorwatcher": "NEXOR",
+  "key.nexorwatcher.assistant": "Open NEXOR AI assistant (goggles)"
 }
