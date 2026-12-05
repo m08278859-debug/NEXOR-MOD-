@@ -62,7 +62,7 @@ public final class WatcherCycleEvents {
             if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
             if (now >= data.getLong(NEXT_SIGHTING)) {
                 spawnSighting(level, player, now);
-                data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
+                data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
             }
         }
     }
