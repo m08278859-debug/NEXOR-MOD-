@@ -14,8 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
@@ -23,9 +22,7 @@ public final class ClientModEvents {
  public static final KeyMapping ASSISTANT_KEY = new KeyMapping("key.nexorwatcher.assistant", InputConstants.Type.KEYSYM, InputConstants.KEY_F, "key.categories.nexorwatcher");
  private static int jumpscareTicks;
  private ClientModEvents(){}
- @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event){
-  event.enqueueWork(() -> ClientRegistry.registerKeyBinding(ASSISTANT_KEY));
- }
+  @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event){ event.register(ASSISTANT_KEY); }
  public static void triggerJumpscare(int durationTicks){
   jumpscareTicks=Math.max(jumpscareTicks,Math.min(80,durationTicks));
   var mc=Minecraft.getInstance();
