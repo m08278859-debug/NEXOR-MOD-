@@ -20,6 +20,13 @@ The first automated build is a compile check. Further content (custom models/tex
 
 
 
+
+## The Watcher encrypted chat
+- Talk to the Watcher in chat with `!watcher <message>`; ordinary player chat remains unchanged.
+- The Watcher answers with a different cipher from the previous message: Caesar, Atbash, Vigenere, a Bill-inspired symbol substitution, or Morse.
+- The Watcher can also send occasional unsolicited encrypted messages, more often at night or while it is nearby.
+- Cipher names are shown in the chat prefix so players know which decoding method to investigate. Replies are local authored dialogue, not a live AI service.
+
 ## NEXOR laboratory AI
 The lab terminal contains one dedicated offline module: **NEXOR LAB AI**.
 - Answers questions about Experiment 872, the parallel-dimension research, the Watcher archive, ventilation, security access, cameras, gas pipes, generators and the rocket project.
