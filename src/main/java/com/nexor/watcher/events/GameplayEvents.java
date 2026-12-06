@@ -16,9 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -27,13 +25,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID)
 public final class GameplayEvents {
-    private static final String LIVES_KEY = "nexor_watcher_lives";
     private static final Map<ServerLevel, Long> NEXT_TIME_GLITCH = new WeakHashMap<>();
     private GameplayEvents() {}
-    private static int getLives(Player p) {
-        if (!p.getPersistentData().contains(LIVES_KEY)) p.getPersistentData().putInt(LIVES_KEY, 3);
-        return p.getPersistentData().getInt(LIVES_KEY);
-    }
     @SubscribeEvent public static void onWatcherHurt(LivingHurtEvent e) {
         if (!(e.getEntity() instanceof WatcherEntity) || !(e.getSource().getEntity() instanceof Player attacker)) return;
         if (attacker.getMainHandItem().is(ModItems.GOD_SWORD.get())) e.setAmount(e.getAmount() * 2.5F);
@@ -48,58 +41,12 @@ public final class GameplayEvents {
         }
     }
     @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        int lives = getLives(e.getEntity());
-        if (e.getEntity() instanceof ServerPlayer p) {
-            ModNetwork.syncLives(p, lives);
-            if (!p.getPersistentData().getBoolean("nexor_intro_sighting_done"))
-                p.getPersistentData().putInt("nexor_first_sighting_timer", 1);
+        if (e.getEntity() instanceof ServerPlayer p
+                && !p.getPersistentData().getBoolean("nexor_intro_sighting_done")) {
+            p.getPersistentData().putInt("nexor_first_sighting_timer", 1);
         }
-    }
-    @SubscribeEvent public static void onClone(PlayerEvent.Clone e) {
-        e.getOriginal().reviveCaps();
-        e.getEntity().getPersistentData().putInt(LIVES_KEY, getLives(e.getOriginal()));
-        e.getOriginal().invalidateCaps();
     }
 
-    private static void triggerDeathScreamer(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        com.nexor.watcher.network.ModNetwork.showJumpscare(player, 32);
-        double yaw = Math.toRadians(player.getYRot());
-        WatcherEntity apparition = ModEntities.WATCHER.get().create(level);
-        if (apparition != null) {
-            apparition.moveTo(player.getX() - Math.sin(yaw) * 1.15D,
-                player.getY() + 0.15D, player.getZ() + Math.cos(yaw) * 1.15D,
-                player.getYRot() + 180.0F, player.getXRot());
-            apparition.setNoAi(true);
-            apparition.setInvulnerable(true);
-            apparition.getPersistentData().putBoolean("nexor_sighting", true);
-            apparition.getPersistentData().putLong("nexor_remove_at", level.getGameTime() + 28L);
-            level.addFreshEntity(apparition);
-        }
-        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_ROAR,
-            net.minecraft.sounds.SoundSource.HOSTILE, 1.8F, 0.72F);
-        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 28, 0, false, false, false));
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 1, false, false, false));
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal("§4§lTHE WATCHER FOUND YOU"), true);
-    }
-
-    @SubscribeEvent public static void onPlayerDeath(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        e.setCanceled(true);
-        triggerDeathScreamer(p);
-        int lives = Math.max(0, getLives(p) - 1);
-        p.getPersistentData().putInt(LIVES_KEY, lives);
-        ModNetwork.syncLives(p, lives);
-        if (lives > 0) {
-            p.setHealth(p.getMaxHealth());
-            p.removeAllEffects();
-            var spawn = p.serverLevel().getSharedSpawnPos();
-            p.teleportTo(p.serverLevel(), spawn.getX()+0.5D, spawn.getY()+1.0D, spawn.getZ()+0.5D, p.getYRot(), p.getXRot());
-        } else {
-            p.setHealth(1.0F);
-            p.setGameMode(GameType.SPECTATOR);
-        }
-    }
     @SubscribeEvent public static void onOverworldTimeGlitch(TickEvent.LevelTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel level)
                 || level.dimension() != Level.OVERWORLD) return;
