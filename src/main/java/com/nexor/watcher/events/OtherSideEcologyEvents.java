@@ -40,7 +40,7 @@ public final class OtherSideEcologyEvents {
         RandomSource random = RandomSource.create(seed);
 
         // Stay well inside the chunk so trees and foliage never spill into unloaded neighbours.
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 7; i++) {
             int x = cp.getMinBlockX() + 3 + random.nextInt(10);
             int z = cp.getMinBlockZ() + 3 + random.nextInt(10);
             int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -173,13 +173,14 @@ public final class OtherSideEcologyEvents {
 
     private static void growAlienTree(ServerLevel level, BlockPos ground, int variant) {
         Block log = switch (variant) {
-            case 0 -> Blocks.CHERRY_LOG;
+            case 0, 3 -> com.nexor.watcher.block.ModBlocks.OTHER_SIDE_HEARTWOOD.get();
             case 1 -> Blocks.ACACIA_LOG;
             case 2 -> Blocks.MANGROVE_LOG;
             default -> Blocks.DARK_OAK_LOG;
         };
         Block leaves = switch (variant) {
-            case 0 -> Blocks.CHERRY_LEAVES;
+            case 0 -> com.nexor.watcher.block.ModBlocks.OTHER_SIDE_VIOLET_LEAVES.get();
+            case 3 -> com.nexor.watcher.block.ModBlocks.OTHER_SIDE_THORN_LEAVES.get();
             case 1 -> Blocks.AZALEA_LEAVES;
             case 2 -> Blocks.MANGROVE_LEAVES;
             default -> Blocks.DARK_OAK_LEAVES;
