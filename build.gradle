@@ -233,9 +233,12 @@ tasks.register('generateNexorTextures') {
             [name:'lab_cobalt_glass', base:[38,79,106], accent:[91,153,178]],
             [name:'space_impact_breccia', base:[82,72,66], accent:[147,126,105]],
             [name:'tech_graphite_ceramic', base:[57,61,65], accent:[112,119,118]],
-            [name:'lab_phosphor_panel', base:[48,85,72], accent:[113,172,129]]
+            [name:'lab_phosphor_panel', base:[48,85,72], accent:[113,172,129]],
+            [name:'other_side_heartwood_bark', base:[61,35,78], accent:[133,70,119]],
+            [name:'other_side_violet_foliage', base:[78,35,126], accent:[171,88,207]],
+            [name:'other_side_thorn_foliage', base:[71,28,45], accent:[151,54,79]]
         ]
-        if (palettes.size() != 161) throw new GradleException("Expected 161 texture definitions, found ${palettes.size()}")
+        if (palettes.size() != 164) throw new GradleException("Expected 164 texture definitions, found ${palettes.size()}")
         if (palettes.collect { it.name }.toSet().size() != palettes.size()) throw new GradleException("Duplicate texture names detected")
         def imageHashes = [] as Set
         palettes.eachWithIndex { p, index ->
