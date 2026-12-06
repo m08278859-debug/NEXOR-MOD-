@@ -229,7 +229,11 @@ tasks.register('generateNexorTextures') {
             [name:'tech_blue_insulation', base:[36,65,112], accent:[91,133,184]],
             [name:'tech_fiber_composite', base:[46,55,61], accent:[99,112,117]],
             [name:'tech_machined_steel', base:[91,103,111], accent:[158,169,172]],
-            [name:'tech_power_connector', base:[52,69,76], accent:[109,137,140]]
+            [name:'tech_power_connector', base:[52,69,76], accent:[109,137,140]],
+            [name:'lab_cobalt_glass', base:[38,79,106], accent:[91,153,178]],
+            [name:'space_impact_breccia', base:[82,72,66], accent:[147,126,105]],
+            [name:'tech_graphite_ceramic', base:[57,61,65], accent:[112,119,118]],
+            [name:'lab_phosphor_panel', base:[48,85,72], accent:[113,172,129]]
         ]
         if (palettes.size() != 161) throw new GradleException("Expected 161 texture definitions, found ${palettes.size()}")
         if (palettes.collect { it.name }.toSet().size() != palettes.size()) throw new GradleException("Duplicate texture names detected")
