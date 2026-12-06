@@ -58,7 +58,8 @@ public class SpaceNavigatorItem extends Item {
                 serverPlayer.getPersistentData().putInt(OxygenCanisterItem.OXYGEN_KEY, OxygenCanisterItem.OXYGEN_CAPACITY);
                 serverPlayer.displayClientMessage(Component.literal("§bСИСТЕМА ЖИЗНЕОБЕСПЕЧЕНИЯ: НАЧАЛЬНЫЙ ЗАПАС КИСЛОРОДА — 5 МИНУТ."), false);
             }
-            serverPlayer.teleportTo(space, 0.5D, 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
+            // Land beside the central beacon; the block at (0, 102, 0) is solid.
+            serverPlayer.teleportTo(space, 1.5D, 102.2D, 1.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
             serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fЧЕЛНОК ПРИБЫЛ НА ПЛАНЕТУ АСТРА. ПРАВЫЙ КЛИК — СЕСТЬ В КОСМИЧЕСКИЙ ЧЕЛНОК."), false);
             return InteractionResultHolder.success(stack);
         }
@@ -70,11 +71,13 @@ public class SpaceNavigatorItem extends Item {
             if (next == 3) {
                 // Earth is the fourth planet in the deep-space dimension, not a
                 // high-altitude waypoint in the Overworld above the laboratory.
-                serverPlayer.teleportTo(space, -499.5D, 102.2D, 0.5D,
+                // Keep the arrival point clear of the central beacon and computer blocks.
+                serverPlayer.teleportTo(space, -498.5D, 102.2D, 1.5D,
                     serverPlayer.getYRot(), serverPlayer.getXRot());
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: ЗЕМЛЯ. ПОСАДКА НА ПЛАНЕТАРНУЮ ПЛОЩАДКУ."), false);
             } else {
-                double[] xs = {0.5D, 500.5D, 1000.5D};
+                // Offset each landing point from the solid central beacon.
+                double[] xs = {1.5D, 501.5D, 1001.5D};
                 String[] names = {"АСТРА", "КРИОН", "ФЕРРУМ"};
                 serverPlayer.teleportTo(space, xs[next], 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: " + names[next] + ". ПЕРЕМЕЩЕНИЕ ЗАВЕРШЕНО."), false);
