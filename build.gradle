@@ -62,7 +62,7 @@ tasks.named('jar', Jar).configure {
 }
 
 
-// Generate three batches (80 total) of original 16x16 tileable material textures.
+// Generate four batches (120 total) of original 16x16 tileable material textures.
 // They are packaged into the mod JAR as normal Minecraft block texture resources.
 def generatedTextureDir = layout.buildDirectory.dir('generated/nexorTextures')
 sourceSets.main.resources.srcDir(generatedTextureDir)
@@ -150,7 +150,46 @@ tasks.register('generateNexorTextures') {
             [name:'tech_warning_orange', base:[151,73,27], accent:[218,126,43]],
             [name:'tech_optical_fiber', base:[56,93,105], accent:[115,178,183]],
             [name:'tech_reactor_graphite', base:[43,48,52], accent:[91,100,101]],
-            [name:'tech_magnetic_alloy', base:[69,84,105], accent:[119,143,161]]
+            [name:'tech_magnetic_alloy', base:[69,84,105], accent:[119,143,161]],
+            [name:'lab_floor_drain', base:[58,68,69], accent:[104,116,112]],
+            [name:'lab_wall_padded', base:[119,126,119], accent:[158,165,153]],
+            [name:'lab_ceiling_acoustic', base:[95,105,104], accent:[139,148,143]],
+            [name:'lab_sterile_blue', base:[111,145,154], accent:[166,193,194]],
+            [name:'lab_specimen_cabinet', base:[67,83,87], accent:[121,141,140]],
+            [name:'lab_frosted_polycarbonate', base:[121,153,156], accent:[184,207,202]],
+            [name:'lab_black_glass', base:[27,39,46], accent:[62,83,91]],
+            [name:'lab_door_seal', base:[34,42,43], accent:[73,84,81]],
+            [name:'lab_oxidized_pipe', base:[81,92,72], accent:[129,133,87]],
+            [name:'lab_floor_grating', base:[67,76,77], accent:[117,128,126]],
+            [name:'lab_control_console', base:[48,62,74], accent:[93,116,129]],
+            [name:'lab_ceramic_white', base:[190,193,184], accent:[229,228,213]],
+            [name:'lab_dark_concrete', base:[61,65,65], accent:[104,108,104]],
+            [name:'lab_safety_orange', base:[160,78,30], accent:[224,131,48]],
+            [name:'lab_bio_residue', base:[68,91,54], accent:[119,139,69]],
+            [name:'space_hull_white', base:[163,174,180], accent:[211,217,215]],
+            [name:'space_hull_blue', base:[49,75,103], accent:[96,132,158]],
+            [name:'space_hull_red', base:[107,49,46], accent:[165,82,68]],
+            [name:'space_engine_soot', base:[38,42,45], accent:[80,83,82]],
+            [name:'space_lava_rock', base:[72,48,39], accent:[137,75,49]],
+            [name:'space_frozen_metal', base:[92,125,144], accent:[157,188,197]],
+            [name:'space_crater_dust', base:[108,101,91], accent:[157,146,128]],
+            [name:'space_asteroid_crust', base:[75,70,66], accent:[124,112,98]],
+            [name:'space_planet_sand', base:[151,121,79], accent:[204,173,118]],
+            [name:'space_deep_rock', base:[43,47,53], accent:[88,94,99]],
+            [name:'space_solar_backing', base:[34,48,66], accent:[74,91,111]],
+            [name:'space_antenna_alloy', base:[105,116,123], accent:[165,174,175]],
+            [name:'space_cargo_canvas', base:[106,100,76], accent:[153,143,104]],
+            [name:'space_landing_concrete', base:[91,98,99], accent:[139,145,141]],
+            [name:'tech_screen_dark', base:[17,34,45], accent:[39,79,96]],
+            [name:'tech_screen_phosphor', base:[30,83,68], accent:[79,174,126]],
+            [name:'tech_copper_busbar', base:[139,83,45], accent:[204,135,72]],
+            [name:'tech_anodized_aluminum', base:[105,119,130], accent:[169,181,186]],
+            [name:'tech_gear_steel', base:[73,82,88], accent:[137,147,149]],
+            [name:'tech_black_enamel', base:[33,39,44], accent:[76,83,87]],
+            [name:'tech_yellow_polymer', base:[161,126,35], accent:[220,183,61]],
+            [name:'tech_blue_polymer', base:[43,78,116], accent:[87,132,174]],
+            [name:'tech_cable_braid', base:[54,56,55], accent:[105,99,87]],
+            [name:'tech_insulation_foam', base:[145,145,127], accent:[190,188,162]]
         ]
         palettes.eachWithIndex { p, index ->
             def image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
