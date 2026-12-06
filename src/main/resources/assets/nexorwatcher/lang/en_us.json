@@ -87,5 +87,11 @@
   "item.nexorwatcher.planet_ferrum_globe": "Ferrum 3D Globe",
   "item.nexorwatcher.planet_cryon_globe": "Cryon 3D Globe",
   "item.nexorwatcher.planet_astra_globe": "Astra 3D Globe",
-  "item.nexorwatcher.planet_earth_globe": "Earth 3D Globe"
+  "item.nexorwatcher.planet_earth_globe": "Earth 3D Globe",
+  "block.nexorwatcher.containment_chamber": "Containment Chamber",
+  "block.nexorwatcher.sample_container": "Sample Container",
+  "block.nexorwatcher.research_unit": "Research Unit",
+  "block.nexorwatcher.medical_pod": "Medical Pod",
+  "block.nexorwatcher.monitor": "Laboratory Monitor",
+  "block.nexorwatcher.server_rack": "Server Rack"
 }

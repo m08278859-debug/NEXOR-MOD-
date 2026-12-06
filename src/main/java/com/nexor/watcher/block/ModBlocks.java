@@ -111,5 +111,18 @@ public final class ModBlocks {
     public static final RegistryObject<Item> CRYON_SURFACE_ITEM = BLOCK_ITEMS.register("cryon_surface", () -> new BlockItem(CRYON_SURFACE.get(), new Item.Properties()));
     public static final RegistryObject<Item> FERRUM_SURFACE_ITEM = BLOCK_ITEMS.register("ferrum_surface", () -> new BlockItem(FERRUM_SURFACE.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> CONTAINMENT_CHAMBER = BLOCKS.register("containment_chamber", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> SAMPLE_CONTAINER = BLOCKS.register("sample_container", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> RESEARCH_UNIT = BLOCKS.register("research_unit", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> MEDICAL_POD = BLOCKS.register("medical_pod", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> MONITOR = BLOCKS.register("monitor", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> SERVER_RACK = BLOCKS.register("server_rack", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Item> CONTAINMENT_CHAMBER_ITEM = BLOCK_ITEMS.register("containment_chamber", () -> new BlockItem(CONTAINMENT_CHAMBER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SAMPLE_CONTAINER_ITEM = BLOCK_ITEMS.register("sample_container", () -> new BlockItem(SAMPLE_CONTAINER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> RESEARCH_UNIT_ITEM = BLOCK_ITEMS.register("research_unit", () -> new BlockItem(RESEARCH_UNIT.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MEDICAL_POD_ITEM = BLOCK_ITEMS.register("medical_pod", () -> new BlockItem(MEDICAL_POD.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MONITOR_ITEM = BLOCK_ITEMS.register("monitor", () -> new BlockItem(MONITOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SERVER_RACK_ITEM = BLOCK_ITEMS.register("server_rack", () -> new BlockItem(SERVER_RACK.get(), new Item.Properties()));
+
     private ModBlocks() {}
 }

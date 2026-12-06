@@ -95,5 +95,11 @@
   "item.nexorwatcher.planet_ferrum_globe": "Феррум — 3D модель",
   "item.nexorwatcher.planet_cryon_globe": "Крион — 3D модель",
   "item.nexorwatcher.planet_astra_globe": "Астра — 3D модель",
-  "item.nexorwatcher.planet_earth_globe": "Земля — 3D модель"
+  "item.nexorwatcher.planet_earth_globe": "Земля — 3D модель",
+  "block.nexorwatcher.containment_chamber": "Камера содержания",
+  "block.nexorwatcher.sample_container": "Контейнер образцов",
+  "block.nexorwatcher.research_unit": "Исследовательский модуль",
+  "block.nexorwatcher.medical_pod": "Медицинская капсула",
+  "block.nexorwatcher.monitor": "Монитор лаборатории",
+  "block.nexorwatcher.server_rack": "Серверная стойка"
 }
