@@ -82,13 +82,14 @@ public final class ClientModEvents {
  }
  @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){
   event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);
+  event.registerLayerDefinition(WatcherPackModel.LAYER,WatcherPackModel::createBodyLayer);
   event.registerLayerDefinition(SpaceCreatureModel.LAYER,SpaceCreatureModel::createBodyLayer);
   event.registerLayerDefinition(OtherSideCreatureModel.LAYER,OtherSideCreatureModel::createBodyLayer);
   event.registerLayerDefinition(SpaceShuttleModel.LAYER,SpaceShuttleModel::createBodyLayer);
   event.registerLayerDefinition(HeavyRocketModel.LAYER,HeavyRocketModel::createBodyLayer);
  }
  @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event){
-  event.registerEntityRenderer(ModEntities.WATCHER.get(),context->new MobRenderer<WatcherEntity,WatcherModel>(context,new WatcherModel(context.bakeLayer(WatcherModel.LAYER)),0.72F){
+  event.registerEntityRenderer(ModEntities.WATCHER.get(),context->new MobRenderer<WatcherEntity,WatcherPackModel>(context,new WatcherPackModel(context.bakeLayer(WatcherPackModel.LAYER)),0.72F){
    @Override public ResourceLocation getTextureLocation(WatcherEntity entity){return new ResourceLocation(NexorWatcher.MODID,entity.isSuperForm()?"textures/entity/watcher_super.png":"textures/entity/watcher.png");}
    @Override protected void scale(WatcherEntity entity,PoseStack poseStack,float partialTick){super.scale(entity,poseStack,partialTick);}
   });
