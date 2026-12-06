@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nexorwatcher:item/station_core"
+    "layer0": "nexorwatcher:item/space_navigator"
   }
 }
