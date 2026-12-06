@@ -60,3 +60,77 @@ tasks.named('jar', Jar).configure {
     }
     finalizedBy 'reobfJar'
 }
+
+
+// Validate the merged resource pack (including the bundled model ZIPs) before a release.
+// This catches missing custom textures/models and malformed JSON before players see
+// purple-black missing-texture cubes in game.
+tasks.register('verifyNexorAssets') {
+    dependsOn tasks.named('processResources')
+    doLast {
+        def root = layout.buildDirectory.dir('resources/main').get().asFile
+        def assets = new File(root, 'assets')
+        def errors = []
+        def parser = new groovy.json.JsonSlurper()
+
+        fileTree(new File(assets, 'nexorwatcher')).matching {
+            include '**/models/**/*.json'
+            include '**/blockstates/**/*.json'
+        }.files.each { jsonFile ->
+            def data
+            try {
+                data = parser.parse(jsonFile)
+            } catch (Exception ex) {
+                errors << "Invalid JSON: ${jsonFile}: ${ex.message}"
+                return
+            }
+
+            if (jsonFile.path.replace('\\\\', '/').contains('/models/')) {
+                (data.textures ?: [:]).each { key, value ->
+                    if (!(value instanceof String) || value.startsWith('#')) return
+                    def parts = value.split(':', 2)
+                    def namespace = parts.length == 2 ? parts[0] : 'nexorwatcher'
+                    def texturePath = parts.length == 2 ? parts[1] : parts[0]
+                    if (namespace == 'nexorwatcher') {
+                        def textureFile = new File(assets, "${namespace}/textures/${texturePath}.png")
+                        if (!textureFile.isFile()) errors << "Missing texture ${value} referenced by ${jsonFile}"
+                    }
+                }
+                if (data.parent instanceof String && data.parent.startsWith('nexorwatcher:')) {
+                    def parentPath = data.parent.substring('nexorwatcher:'.length())
+                    def parentFile = new File(assets, "nexorwatcher/models/${parentPath}.json")
+                    if (!parentFile.isFile()) errors << "Missing parent model ${data.parent} referenced by ${jsonFile}"
+                }
+            } else {
+                def inspectModels
+                inspectModels = { value ->
+                    if (value instanceof Map) value.each { k, v -> if (k == 'model' && v instanceof String && v.startsWith('nexorwatcher:')) {
+                        def modelPath = v.substring('nexorwatcher:'.length())
+                        if (!new File(assets, "nexorwatcher/models/${modelPath}.json").isFile())
+                            errors << "Missing blockstate model ${v} referenced by ${jsonFile}"
+                    } else inspectModels(v) }
+                    else if (value instanceof List) value.each { inspectModels(it) }
+                }
+                inspectModels(data)
+            }
+        }
+
+        fileTree(new File(assets, 'nexorwatcher/textures')).matching { include '**/*.png' }.files.each { png ->
+            try {
+                if (javax.imageio.ImageIO.read(png) == null) errors << "Unreadable PNG: ${png}"
+            } catch (Exception ex) {
+                errors << "Unreadable PNG: ${png}: ${ex.message}"
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            errors.each { logger.error(it) }
+            throw new GradleException("NEXOR asset verification failed with ${errors.size()} problem(s).")
+        }
+        logger.lifecycle("NEXOR asset verification passed: custom model, blockstate and PNG references are valid.")
+    }
+}
+
+tasks.named('build').configure {
+    dependsOn tasks.named('verifyNexorAssets')
+}
