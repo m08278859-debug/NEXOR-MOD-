@@ -275,6 +275,23 @@ tasks.register('generateNexorTextures') {
     }
 }
 
+// Parse every source JSON resource during the build. Minecraft can otherwise
+// accept a JAR that only fails later when a datapack, blockstate or model is loaded.
+tasks.register('validateNexorJsonResources') {
+    inputs.files(fileTree('src/main/resources') { include '**/*.json' })
+    doLast {
+        def parser = new groovy.json.JsonSlurper()
+        fileTree('src/main/resources').matching { include '**/*.json' }.files.each { jsonFile ->
+            try {
+                parser.parse(jsonFile)
+            } catch (Exception error) {
+                throw new GradleException("Invalid JSON resource: ${jsonFile} — ${error.message}", error)
+            }
+        }
+    }
+}
+
 tasks.named('processResources').configure {
     dependsOn tasks.named('generateNexorTextures')
+    dependsOn tasks.named('validateNexorJsonResources')
 }
