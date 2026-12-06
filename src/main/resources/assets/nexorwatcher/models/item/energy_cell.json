@@ -1,7 +1,7 @@
 {
   "credit": "NEXOR THE WATCHER - 3D item model using supplied material atlas",
   "textures": {
-    "atlas": "nexorwatcher:block/nexor_material_atlas"
+    "atlas": "nexorwatcher:item/energy_cell"
   },
   "elements": [
     {
@@ -18,55 +18,55 @@
       "faces": {
         "north": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         }
@@ -86,55 +86,55 @@
       "faces": {
         "north": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
-            48,
+            0,
             0,
             64,
-            16
+            64
           ],
           "texture": "#atlas"
         }
@@ -212,5 +212,9 @@
         0.7
       ]
     }
-  }
+  },
+  "texture_size": [
+    64,
+    64
+  ]
 }
