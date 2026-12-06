@@ -1,7 +1,7 @@
 {
   "textures": {
     "particle": "nexorwatcher:block/terminal_display_pro",
-    "all": "nexorwatcher:block/computer_shell_pro",
+    "all": "nexorwatcher:block/security_camera_housing_pro",
     "screen": "nexorwatcher:block/terminal_display_pro"
   },
   "elements": [

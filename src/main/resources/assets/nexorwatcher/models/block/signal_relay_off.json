@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "nexorwatcher:block/lab_panel",
-    "metal": "nexorwatcher:block/lab_panel",
+    "particle": "nexorwatcher:block/signal_relay_housing_pro",
+    "metal": "nexorwatcher:block/signal_relay_housing_pro",
     "solar": "nexorwatcher:block/solar_panel_surface",
     "screen": "nexorwatcher:block/space_terminal",
     "light": "nexorwatcher:block/location_computer"

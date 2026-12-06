@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "nexorwatcher:block/solar_panel_surface",
-    "all": "nexorwatcher:block/solar_panel_surface"
+    "particle": "nexorwatcher:block/solar_panel_cells_pro",
+    "all": "nexorwatcher:block/solar_panel_cells_pro"
   },
   "elements": [
     {

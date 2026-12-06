@@ -1,8 +1,8 @@
 {
   "render_type": "minecraft:cutout",
   "textures": {
-    "cable": "minecraft:block/redstone_dust_line0",
-    "particle": "minecraft:block/redstone_dust_line0"
+    "cable": "nexorwatcher:block/signal_cable_braided_pro",
+    "particle": "nexorwatcher:block/signal_cable_braided_pro"
   },
   "elements": [
     {
