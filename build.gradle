@@ -60,3 +60,69 @@ tasks.named('jar', Jar).configure {
     }
     finalizedBy 'reobfJar'
 }
+
+
+// Generate a first batch of 20 original 16x16 tileable material textures.
+// They are packaged into the mod JAR as normal Minecraft block texture resources.
+def generatedTextureDir = layout.buildDirectory.dir('generated/nexorTextures')
+sourceSets.main.resources.srcDir(generatedTextureDir)
+
+tasks.register('generateNexorTextures') {
+    outputs.dir(generatedTextureDir)
+    doLast {
+        def root = generatedTextureDir.get().dir('assets/nexor/textures/block/generated').asFile
+        root.mkdirs()
+        def palettes = [
+            [name:'lab_brushed_steel', base:[104,116,126], accent:[151,163,171]],
+            [name:'lab_dark_alloy', base:[43,53,62], accent:[83,96,106]],
+            [name:'lab_white_composite', base:[190,198,199], accent:[224,229,226]],
+            [name:'lab_warning_yellow', base:[178,139,35], accent:[225,190,65]],
+            [name:'lab_reinforced_glass_frame', base:[38,65,78], accent:[80,130,145]],
+            [name:'lab_ceramic', base:[151,158,153], accent:[184,191,185]],
+            [name:'lab_rubber', base:[31,35,38], accent:[54,60,63]],
+            [name:'lab_copper_pipe', base:[142,83,48], accent:[190,123,74]],
+            [name:'lab_coolant_blue', base:[30,91,132], accent:[53,151,190]],
+            [name:'lab_energy_teal', base:[18,93,88], accent:[42,165,145]],
+            [name:'space_hull_titanium', base:[88,101,119], accent:[137,151,168]],
+            [name:'space_carbon_panel', base:[29,37,51], accent:[61,75,91]],
+            [name:'space_thermal_gold', base:[153,112,43], accent:[210,169,83]],
+            [name:'space_thermal_silver', base:[145,154,164], accent:[202,211,218]],
+            [name:'space_asteroid_rock', base:[69,65,62], accent:[111,103,93]],
+            [name:'space_moon_regolith', base:[121,124,126], accent:[157,160,161]],
+            [name:'tech_circuit_board', base:[24,75,58], accent:[58,137,91]],
+            [name:'tech_power_cell', base:[37,66,112], accent:[70,125,191]],
+            [name:'tech_rusty_iron', base:[91,61,47], accent:[145,91,62]],
+            [name:'tech_composite_panel', base:[83,91,99], accent:[128,139,147]]
+        ]
+        palettes.eachWithIndex { p, index ->
+            def image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def rng = new Random(872L + index * 7919L)
+            def base = p.base
+            def accent = p.accent
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int n = rng.nextInt(19) - 9
+                    double blend = 0.10
+                    if (index in [0,1,10,11,19]) {
+                        blend = (x % 8 == 0 || y % 8 == 0) ? 0.48 : 0.08
+                    } else if (index in [3,8,9,16,17]) {
+                        blend = ((x + y + index) % 7 == 0) ? 0.62 : 0.06
+                    } else if (index in [14,15,18]) {
+                        blend = rng.nextDouble() * 0.28
+                    } else {
+                        blend = ((x % 4 == 0 || y % 4 == 0) ? 0.25 : 0.07)
+                    }
+                    int r = Math.max(0, Math.min(255, (int)(base[0] * (1-blend) + accent[0] * blend) + n))
+                    int g = Math.max(0, Math.min(255, (int)(base[1] * (1-blend) + accent[1] * blend) + n))
+                    int b = Math.max(0, Math.min(255, (int)(base[2] * (1-blend) + accent[2] * blend) + n))
+                    image.setRGB(x, y, (255 << 24) | (r << 16) | (g << 8) | b)
+                }
+            }
+            javax.imageio.ImageIO.write(image, 'png', new File(root, p.name + '.png'))
+        }
+    }
+}
+
+tasks.named('processResources').configure {
+    dependsOn tasks.named('generateNexorTextures')
+}
