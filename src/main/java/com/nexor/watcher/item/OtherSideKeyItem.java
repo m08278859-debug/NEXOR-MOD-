@@ -19,44 +19,74 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
-import java.util.function.Function;
 
 public class OtherSideKeyItem extends Item {
     public static final ResourceKey<Level> OTHER_SIDE = ResourceKey.create(
         Registries.DIMENSION, new ResourceLocation(NexorWatcher.MODID, "other_side"));
-    public OtherSideKeyItem() { super(new Item.Properties().stacksTo(1)); }
+
+    public OtherSideKeyItem() {
+        super(new Item.Properties().stacksTo(1).fireResistant());
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            boolean returning = serverPlayer.serverLevel().dimension().equals(OTHER_SIDE);
-            ServerLevel destination = returning
-                ? serverPlayer.server.getLevel(Level.OVERWORLD)
-                : serverPlayer.server.getLevel(OTHER_SIDE);
-            if (destination == null) {
-                serverPlayer.displayClientMessage(Component.literal("§cИЗМЕРЕНИЕ ДРУГОЙ СТОРОНЫ НЕ ЗАГРУЖЕНО. ПРОВЕРЬТЕ ВЕРСИЮ МОДА."), true);
-                return InteractionResultHolder.fail(stack);
-            }
-            BlockPos target;
-            if (returning) {
-                target = destination.getSharedSpawnPos();
-            } else {
-                destination.getChunk(0, 0);
-                int surfaceY = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-                target = new BlockPos(0, surfaceY + 2, 0);
-            }
-            serverPlayer.changeDimension(destination, new ITeleporter() {
-                @Override
-                public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
-                                                Function<ServerLevel, PortalInfo> defaultInfo) {
-                    return new PortalInfo(new Vec3(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D),
-                        Vec3.ZERO, entity.getYRot(), entity.getXRot());
-                }
-            });
-            serverPlayer.displayClientMessage(Component.literal(returning
-                ? "§bВОЗВРАЩЕНИЕ В ОСНОВНОЙ МИР."
-                : "§5ТЫ ПЕРЕШЁЛ В ОТДЕЛЬНОЕ ИЗМЕРЕНИЕ: ДРУГАЯ СТОРОНА."), false);
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResultHolder.fail(stack);
+        }
+
+        boolean returning = serverPlayer.serverLevel().dimension().equals(OTHER_SIDE);
+        ServerLevel destination = serverPlayer.server.getLevel(returning ? Level.OVERWORLD : OTHER_SIDE);
+        if (destination == null) {
+            serverPlayer.displayClientMessage(Component.literal(
+                "§cИзмерение «Другая сторона» не зарегистрировано сервером. Перезапустите мир после установки мода и проверьте datapack."), true);
+            return InteractionResultHolder.fail(stack);
+        }
+
+        BlockPos target;
+        if (returning) {
+            target = destination.getSharedSpawnPos();
+            destination.getChunkAt(target);
+            int surface = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                target.getX(), target.getZ());
+            target = new BlockPos(target.getX(), Math.max(target.getY(), surface + 1), target.getZ());
+        } else {
+            destination.getChunk(0, 0);
+            int surfaceY = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+            target = new BlockPos(0, surfaceY + 1, 0);
+            destination.getChunkAt(target);
+        }
+
+        final BlockPos landing = target;
+        Entity moved = serverPlayer.changeDimension(destination, new ITeleporter() {
+            @Override
+            public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
+                                            java.util.function.Function<ServerLevel, PortalInfo> defaultInfo) {
+                return new PortalInfo(
+                    new Vec3(landing.getX() + 0.5D, landing.getY(), landing.getZ() + 0.5D),
+                    Vec3.ZERO, entity.getYRot(), entity.getXRot());
+            }
+        });
+
+        if (moved == null) {
+            serverPlayer.displayClientMessage(Component.literal(
+                "§cТелепортация отменена Forge. Проверьте журнал latest.log."), true);
+            return InteractionResultHolder.fail(stack);
+        }
+
+        if (moved instanceof ServerPlayer movedPlayer) {
+            movedPlayer.fallDistance = 0.0F;
+            movedPlayer.setDeltaMovement(Vec3.ZERO);
+            movedPlayer.displayClientMessage(Component.literal(returning
+                ? "§bВы вернулись в основной мир."
+                : "§5Вы перешли в измерение «Другая сторона»."), false);
+            movedPlayer.serverLevel().playSound(null, movedPlayer.blockPosition(),
+                net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 0.75F);
+        }
+        return InteractionResultHolder.sidedSuccess(stack, false);
     }
 }
