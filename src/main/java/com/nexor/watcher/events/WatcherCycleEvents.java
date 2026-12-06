@@ -118,7 +118,7 @@ public final class WatcherCycleEvents {
             }
         }
         final WatcherEntity currentHunter = existing;
-        ServerPlayer target = level.players().stream().filter(Player::isAlive)
+        ServerPlayer target = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator())
             .min(java.util.Comparator.comparingDouble(p ->
                 currentHunter == null ? 0.0D : p.distanceToSqr(currentHunter))).orElse(null);
         if (currentHunter != null) {
@@ -148,7 +148,7 @@ public final class WatcherCycleEvents {
         if (watcher.getAttribute(Attributes.MOVEMENT_SPEED) != null)
             watcher.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.34D);
         if (watcher.getAttribute(Attributes.ATTACK_DAMAGE) != null)
-            watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0D);
+            watcher.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(16.0D);
         if (watcher.getAttribute(Attributes.FOLLOW_RANGE) != null)
             watcher.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(112.0D);
         if (watcher.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
@@ -158,11 +158,15 @@ public final class WatcherCycleEvents {
     }
 
     private static void endNightForAllPlayers(ServerLevel level) {
-        for (ServerPlayer player : level.players()) {
-            for (WatcherEntity watcher : level.getEntitiesOfClass(
-                    WatcherEntity.class, player.getBoundingBox().inflate(160.0D))) {
-                if (watcher.getPersistentData().getBoolean(NIGHT_FORM)) watcher.discard();
+        // There is one shared hunter for the whole dimension. Remove it globally:
+        // it may have followed a player far beyond the old 160-block cleanup radius.
+        for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+            if (entity instanceof WatcherEntity watcher
+                    && watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
+                watcher.discard();
             }
+        }
+        for (ServerPlayer player : level.players()) {
             player.displayClientMessage(Component.literal("§eРАССВЕТ... ПОГОНЯ ОКОНЧЕНА."), true);
         }
     }
@@ -208,6 +212,7 @@ public final class WatcherCycleEvents {
         double oldX = watcher.getX();
         double oldY = watcher.getY() + 0.9D;
         double oldZ = watcher.getZ();
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, oldX, oldY, oldZ, 8, 0.28D, 0.42D, 0.28D, 0.012D);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, oldX, oldY, oldZ, 24, 0.45D, 0.75D, 0.45D, 0.035D);
         level.sendParticles(ParticleTypes.SMOKE, oldX, oldY, oldZ, 18, 0.35D, 0.6D, 0.35D, 0.02D);
         level.sendParticles(ParticleTypes.POOF, oldX, oldY, oldZ, 10, 0.3D, 0.45D, 0.3D, 0.04D);
@@ -221,6 +226,8 @@ public final class WatcherCycleEvents {
         watcher.setYHeadRot(facing);
         watcher.setTarget(target);
 
+        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, watcher.getX(), watcher.getY() + 0.9D,
+            watcher.getZ(), 10, 0.32D, 0.5D, 0.32D, 0.014D);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, watcher.getX(), watcher.getY() + 0.9D,
             watcher.getZ(), 28, 0.5D, 0.8D, 0.5D, 0.04D);
         level.sendParticles(ParticleTypes.SMOKE, watcher.getX(), watcher.getY() + 0.9D,
@@ -248,9 +255,16 @@ public final class WatcherCycleEvents {
         // Reacquire a player if the original target escaped the normal follow range.
         if (watcher.tickCount % 20 == 0) {
             LivingEntity current = watcher.getTarget();
-            if (current == null || !current.isAlive()) {
-                Player nearest = level.getNearestPlayer(watcher, 192.0D);
-                if (nearest != null && nearest.isAlive()) watcher.setTarget(nearest);
+            // Never waste the hunt on a dead or spectator target. Reacquire a real
+            // survivor across a wider radius so the hunter does not become idle.
+            if (current == null || !current.isAlive()
+                    || (current instanceof Player p && p.isSpectator())) {
+                Player nearest = level.players().stream()
+                    .filter(p -> p.isAlive() && !p.isSpectator())
+                    .min(java.util.Comparator.comparingDouble(watcher::distanceToSqr))
+                    .filter(p -> watcher.distanceToSqr(p) <= 192.0D * 192.0D)
+                    .orElse(null);
+                watcher.setTarget(nearest);
             }
         }
 

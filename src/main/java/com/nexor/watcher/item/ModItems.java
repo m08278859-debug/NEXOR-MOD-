@@ -22,8 +22,16 @@ public final class ModItems {
  public static final RegistryObject<Item> CASSETTE_01=ITEMS.register("cassette_01",()->new ArchiveCassetteItem("Доктор Гарретт: Объект 872 снова активен.","Не приближайтесь к стеклу. Камеры фиксируют движение в вентиляции.","Если услышите три сигнала тревоги — покиньте сектор."));
  public static final RegistryObject<Item> CASSETTE_02=ITEMS.register("cassette_02",()->new ArchiveCassetteItem("Доктор Бирин: Мы нашли следы наблюдения за пределами комплекса.","Смотритель не просто охотится. Кажется, он проверяет, кто за ним наблюдает.","Запись оборвана."));
  public static final RegistryObject<Item> SCREWDRIVER=ITEMS.register("screwdriver",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> GAS_VALVE_KEY=ITEMS.register("gas_valve_key",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PIPE_WRENCH=ITEMS.register("pipe_wrench",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> SEALANT_KIT=ITEMS.register("sealant_kit",()->new Item(new Item.Properties().stacksTo(8)));
  public static final RegistryObject<Item> VENT_PANEL=ITEMS.register("vent_panel",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> WHITE_EYE=ITEMS.register("white_eye",()->new OtherSideKeyItem());
+ public static final RegistryObject<Item> WATER_FLASK=ITEMS.register("water_flask",()->new WaterFlaskItem());
+ public static final RegistryObject<Item> BERRY_JUICE=ITEMS.register("berry_juice",()->new SurvivalDrinkItem(8,-2));
+ public static final RegistryObject<Item> COOLING_SODA=ITEMS.register("cooling_soda",()->new SurvivalDrinkItem(7,-14));
+ public static final RegistryObject<Item> HOT_TEA=ITEMS.register("hot_tea",()->new SurvivalDrinkItem(6,14));
+ public static final RegistryObject<Item> ELECTROLYTE_DRINK=ITEMS.register("electrolyte_drink",()->new SurvivalDrinkItem(12,0));
  public static final RegistryObject<Item> CAMERA_BATTERY=ITEMS.register("camera_battery",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> ROCKET_ENGINE=ITEMS.register("rocket_engine",()->new Item(new Item.Properties().stacksTo(4)));
  public static final RegistryObject<Item> ROCKET_FINS=ITEMS.register("rocket_fins",()->new Item(new Item.Properties().stacksTo(8)));
@@ -37,5 +45,27 @@ public final class ModItems {
  public static final RegistryObject<Item> ORBITAL_SURVEY_SCANNER=ITEMS.register("orbital_survey_scanner",()->new OrbitalSurveyScannerItem());
  public static final RegistryObject<Item> ORBITAL_DATA_LOG=ITEMS.register("orbital_data_log",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> SPACE_NAVIGATOR=ITEMS.register("space_navigator",()->new SpaceNavigatorItem());
+ public static final RegistryObject<Item> PLANET_SUN_GLOBE=ITEMS.register("planet_sun_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_NEPTUNE_GLOBE=ITEMS.register("planet_neptune_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_URANUS_GLOBE=ITEMS.register("planet_uranus_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_SATURN_GLOBE=ITEMS.register("planet_saturn_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_JUPITER_GLOBE=ITEMS.register("planet_jupiter_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_MARS_GLOBE=ITEMS.register("planet_mars_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_VENUS_GLOBE=ITEMS.register("planet_venus_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_MERCURY_GLOBE=ITEMS.register("planet_mercury_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_FERRUM_GLOBE=ITEMS.register("planet_ferrum_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_CRYON_GLOBE=ITEMS.register("planet_cryon_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_ASTRA_GLOBE=ITEMS.register("planet_astra_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_EARTH_GLOBE=ITEMS.register("planet_earth_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> SPARE_PARTS=ITEMS.register("spare_parts",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> MECHANICAL_PARTS=ITEMS.register("mechanical_parts",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> ENERGY_CELL=ITEMS.register("energy_cell",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> FUSE=ITEMS.register("fuse",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> ELECTRICAL_COMPONENTS=ITEMS.register("electrical_components",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> CABLES=ITEMS.register("cables",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> SUPPLY_CRATE=ITEMS.register("supply_crate",()->new Item(new Item.Properties().stacksTo(8)));
+ public static final RegistryObject<Item> MEDKIT=ITEMS.register("medkit",()->new Item(new Item.Properties().stacksTo(8)));
+ public static final RegistryObject<Item> ACCUMULATOR=ITEMS.register("accumulator",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> BATTERY=ITEMS.register("battery",()->new Item(new Item.Properties().stacksTo(16)));
  private ModItems(){}
 }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "damage=0": {
+      "model": "nexorwatcher:block/reinforced_window"
+    },
+    "damage=1": {
+      "model": "nexorwatcher:block/reinforced_window_cracked_1"
+    },
+    "damage=2": {
+      "model": "nexorwatcher:block/reinforced_window_cracked_2"
+    },
+    "damage=3": {
+      "model": "nexorwatcher:block/reinforced_window_cracked_3"
+    }
+  }
+}

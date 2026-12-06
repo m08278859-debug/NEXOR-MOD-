@@ -24,14 +24,21 @@ public final class SpaceDimensionEvents {
     private static final String[] PLANET_NAMES = {"АСТРА", "КРИОН", "ФЕРРУМ", "ЗЕМЛЯ"};
     private SpaceDimensionEvents() {}
 
+    /**
+     * Prepare the starting planet first. Other planets are generated only when the
+     * player selects them, avoiding a large synchronous multi-planet build on entry.
+     */
     public static void ensureSpaceWorld(ServerLevel level) {
-        for (int i = 0; i < PLANET_X.length; i++) {
-            BlockPos marker = new BlockPos(PLANET_X[i], 80, 0);
-            level.getChunkAt(marker);
-            if (!level.getBlockState(marker).is(Blocks.BEDROCK)) buildPlanet(level, i);
-            // Additive visual upgrade also runs in worlds where the planets already exist.
-            upgradeFixedRelay(level, i);
-        }
+        ensurePlanet(level, 0);
+    }
+
+    public static void ensurePlanet(ServerLevel level, int index) {
+        if (index < 0 || index >= PLANET_X.length) return;
+        BlockPos marker = new BlockPos(PLANET_X[index], 80, 0);
+        level.getChunkAt(marker);
+        if (!level.getBlockState(marker).is(Blocks.BEDROCK)) buildPlanet(level, index);
+        // Additive relay upgrade remains safe for worlds created by earlier mod versions.
+        upgradeFixedRelay(level, index);
     }
 
     private static void buildPlanet(ServerLevel level, int index) {
@@ -66,23 +73,23 @@ public final class SpaceDimensionEvents {
                             block = com.nexor.watcher.block.ModBlocks.EARTH_OCEAN.get();
                         }
                     }
-                    level.setBlock(pos, block.defaultBlockState(), 3);
+                    level.setBlock(pos, block.defaultBlockState(), 2);
                 }
             }
         }
-        level.setBlock(new BlockPos(cx, cy, cz), Blocks.BEDROCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(cx, cy, cz), Blocks.BEDROCK.defaultBlockState(), 2);
         addPlanetSurfaceDetails(level, index, cx, cy, cz, radius);
         addMountainRanges(level, index, cx, cy, cz, radius);
         // Landing pad and a small habitat marker on each world.
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
             level.setBlock(new BlockPos(cx + dx, 101, cz + dz),
-                edge ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+                edge ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
         }
-        level.setBlock(new BlockPos(cx, 102, cz), Blocks.SEA_LANTERN.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(cx - 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(cx + 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(cx + 2, 102, cz + 2), com.nexor.watcher.block.ModBlocks.SPACE_STATION_COMPUTER.get().defaultBlockState(), 3);
+        level.setBlock(new BlockPos(cx, 102, cz), Blocks.SEA_LANTERN.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(cx - 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(cx + 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(cx + 2, 102, cz + 2), com.nexor.watcher.block.ModBlocks.SPACE_STATION_COMPUTER.get().defaultBlockState(), 2);
         // Fixed-orbit relay satellite: reinforced service bus with two broad solar wings.
         // Its position is intentionally stable; the player can approach and repair it.
         int sx = cx + 34, sy = 126, sz = 0;
@@ -90,29 +97,29 @@ public final class SpaceDimensionEvents {
         for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++) {
             boolean frame = Math.abs(dx) == 3 || Math.abs(dz) == 2;
             level.setBlock(new BlockPos(sx + dx, sy, sz + dz),
-                frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+                frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 2);
         }
         // Twin photovoltaic arrays, each with a metal perimeter and separated cell rows.
         for (int side : new int[]{-1, 1}) {
             for (int dx = 5; dx <= 11; dx++) for (int dz = -3; dz <= 3; dz++) {
                 boolean frame = dx == 5 || dx == 11 || dz == -3 || dz == 3;
                 level.setBlock(new BlockPos(sx + side * dx, sy, sz + dz),
-                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 2);
             }
-            level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 2);
             level.setBlock(new BlockPos(sx + side * 2, sy + 2, sz),
-                Blocks.SEA_LANTERN.defaultBlockState(), 3);
+                Blocks.SEA_LANTERN.defaultBlockState(), 2);
         }
         // Armoured equipment bus, blue-glass service windows and a raised communications mast.
-        level.setBlock(new BlockPos(sx, sy + 1, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 1, sz), Blocks.IRON_BLOCK.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 2);
         // Small service antennae on the bus sides make the satellite silhouette readable at distance.
-        level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 2);
     }
 
     private static void upgradeFixedRelay(ServerLevel level, int index) {
@@ -122,17 +129,17 @@ public final class SpaceDimensionEvents {
             for (int dx = 5; dx <= 11; dx++) for (int dz = -3; dz <= 3; dz++) {
                 boolean frame = dx == 5 || dx == 11 || dz == -3 || dz == 3;
                 level.setBlock(new BlockPos(sx + side * dx, sy, sz + dz),
-                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 2);
             }
-            level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 2);
             level.setBlock(new BlockPos(sx + side * 2, sy + 2, sz),
-                Blocks.SEA_LANTERN.defaultBlockState(), 3);
+                Blocks.SEA_LANTERN.defaultBlockState(), 2);
         }
         // Side windows and antennae are added without touching the repairable mast at y=129.
-        level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 2);
+        level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 2);
     }
 
     private static boolean isEarthLand(int x, int z) {
@@ -170,7 +177,7 @@ public final class SpaceDimensionEvents {
                                 : index == 2
                                     ? (layer > height - 3 ? Blocks.BLACKSTONE : Blocks.BASALT)
                                     : com.nexor.watcher.block.ModBlocks.EARTH_LAND.get();
-                        level.setBlock(pos, material.defaultBlockState(), 3);
+                        level.setBlock(pos, material.defaultBlockState(), 2);
                     }
                 }
             }
@@ -179,10 +186,10 @@ public final class SpaceDimensionEvents {
             int summitZ = cz + pz;
             int summitY = cy + (int) Math.floor(Math.sqrt(Math.max(0,
                 radius * radius - px * px - pz * pz))) + height;
-            if (index == 0) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 3);
-            else if (index == 1) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.BLUE_ICE.defaultBlockState(), 3);
-            else if (index == 2) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
-            else level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.EMERALD_BLOCK.defaultBlockState(), 3);
+            if (index == 0) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 2);
+            else if (index == 1) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.BLUE_ICE.defaultBlockState(), 2);
+            else if (index == 2) level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+            else level.setBlock(new BlockPos(summitX, summitY, summitZ), Blocks.EMERALD_BLOCK.defaultBlockState(), 2);
         }
     }
 
@@ -197,35 +204,35 @@ public final class SpaceDimensionEvents {
 
             if (index == 0) {
                 // Astra: moss-covered mineral outcrops and a softly lit survey marker.
-                level.setBlock(base, com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get().defaultBlockState(), 3);
-                level.setBlock(base.above(), Blocks.MOSS_BLOCK.defaultBlockState(), 3);
-                level.setBlock(base.east(), com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get().defaultBlockState(), 3);
-                level.setBlock(base.west(), Blocks.END_STONE_BRICKS.defaultBlockState(), 3);
-                if (i == 0 || i == 3) level.setBlock(base.above(2), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+                level.setBlock(base, com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get().defaultBlockState(), 2);
+                level.setBlock(base.above(), Blocks.MOSS_BLOCK.defaultBlockState(), 2);
+                level.setBlock(base.east(), com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get().defaultBlockState(), 2);
+                level.setBlock(base.west(), Blocks.END_STONE_BRICKS.defaultBlockState(), 2);
+                if (i == 0 || i == 3) level.setBlock(base.above(2), Blocks.SEA_LANTERN.defaultBlockState(), 2);
             } else if (index == 1) {
                 // Cryon: layered ice ridges with blue-ice tips.
-                level.setBlock(base, com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get().defaultBlockState(), 3);
-                level.setBlock(base.above(), Blocks.BLUE_ICE.defaultBlockState(), 3);
-                level.setBlock(base.east(), com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get().defaultBlockState(), 3);
-                level.setBlock(base.west(), Blocks.PACKED_ICE.defaultBlockState(), 3);
-                if (i % 2 == 0) level.setBlock(base.above(2), Blocks.BLUE_ICE.defaultBlockState(), 3);
+                level.setBlock(base, com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get().defaultBlockState(), 2);
+                level.setBlock(base.above(), Blocks.BLUE_ICE.defaultBlockState(), 2);
+                level.setBlock(base.east(), com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get().defaultBlockState(), 2);
+                level.setBlock(base.west(), Blocks.PACKED_ICE.defaultBlockState(), 2);
+                if (i % 2 == 0) level.setBlock(base.above(2), Blocks.BLUE_ICE.defaultBlockState(), 2);
             } else if (index == 2) {
                 // Ferrum: volcanic basalt deposits with exposed metal ore.
-                level.setBlock(base, com.nexor.watcher.block.ModBlocks.FERRUM_SURFACE.get().defaultBlockState(), 3);
-                level.setBlock(base.above(), Blocks.TUFF.defaultBlockState(), 3);
-                level.setBlock(base.east(), Blocks.IRON_ORE.defaultBlockState(), 3);
-                level.setBlock(base.west(), Blocks.COPPER_ORE.defaultBlockState(), 3);
-                if (i == 1 || i == 3) level.setBlock(base.above(2), Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
+                level.setBlock(base, com.nexor.watcher.block.ModBlocks.FERRUM_SURFACE.get().defaultBlockState(), 2);
+                level.setBlock(base.above(), Blocks.TUFF.defaultBlockState(), 2);
+                level.setBlock(base.east(), Blocks.IRON_ORE.defaultBlockState(), 2);
+                level.setBlock(base.west(), Blocks.COPPER_ORE.defaultBlockState(), 2);
+                if (i == 1 || i == 3) level.setBlock(base.above(2), Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
             } else {
                 // Earth: shoreline markers alternate between ocean and continent biomes.
                 var surface = isEarthLand(dx, dz)
                     ? com.nexor.watcher.block.ModBlocks.EARTH_LAND.get()
                     : com.nexor.watcher.block.ModBlocks.EARTH_OCEAN.get();
-                level.setBlock(base, surface.defaultBlockState(), 3);
-                level.setBlock(base.above(), isEarthLand(dx, dz) ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.PRISMARINE.defaultBlockState(), 3);
-                level.setBlock(base.east(), Blocks.STONE.defaultBlockState(), 3);
-                level.setBlock(base.west(), Blocks.SAND.defaultBlockState(), 3);
-                if (i == 0 || i == 2) level.setBlock(base.above(2), Blocks.SNOW_BLOCK.defaultBlockState(), 3);
+                level.setBlock(base, surface.defaultBlockState(), 2);
+                level.setBlock(base.above(), isEarthLand(dx, dz) ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.PRISMARINE.defaultBlockState(), 2);
+                level.setBlock(base.east(), Blocks.STONE.defaultBlockState(), 2);
+                level.setBlock(base.west(), Blocks.SAND.defaultBlockState(), 2);
+                if (i == 0 || i == 2) level.setBlock(base.above(2), Blocks.SNOW_BLOCK.defaultBlockState(), 2);
             }
         }
 
@@ -244,7 +251,7 @@ public final class SpaceDimensionEvents {
                     int pz = dz + oz;
                     int surfaceY = cy + (int) Math.floor(Math.sqrt(Math.max(0, radius * radius - px * px - pz * pz)));
                     var rim = index == 1 ? Blocks.BLUE_ICE : index == 2 ? Blocks.BLACKSTONE : index == 3 ? Blocks.STONE : Blocks.TUFF;
-                    level.setBlock(new BlockPos(cx + px, surfaceY + 1, cz + pz), rim.defaultBlockState(), 3);
+                    level.setBlock(new BlockPos(cx + px, surfaceY + 1, cz + pz), rim.defaultBlockState(), 2);
                 }
             }
         }
@@ -265,7 +272,7 @@ public final class SpaceDimensionEvents {
             BlockPos base = new BlockPos(cx + dx, groundY + 1, cz + dz);
             int trunk = style == 0 ? 7 : style == 1 ? 5 : 4;
             for (int y = 0; y < trunk; y++) {
-                level.setBlock(base.above(y), Blocks.SPRUCE_LOG.defaultBlockState(), 3);
+                level.setBlock(base.above(y), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
             }
             int crown = style == 0 ? 3 : 2;
             for (int y = -1; y <= crown; y++) {
@@ -274,14 +281,14 @@ public final class SpaceDimensionEvents {
                     for (int oz = -radiusAtLayer; oz <= radiusAtLayer; oz++) {
                         if (Math.abs(ox) == radiusAtLayer && Math.abs(oz) == radiusAtLayer && y != 0) continue;
                         BlockPos leaf = base.offset(ox, trunk - 2 + y, oz);
-                        if (level.isEmptyBlock(leaf)) level.setBlock(leaf, Blocks.SPRUCE_LEAVES.defaultBlockState(), 3);
+                        if (level.isEmptyBlock(leaf)) level.setBlock(leaf, Blocks.SPRUCE_LEAVES.defaultBlockState(), 2);
                     }
                 }
             }
             if (style == 1) {
                 for (int side : new int[]{-1, 1}) {
-                    level.setBlock(base.offset(side, 3, 0), Blocks.OAK_LEAVES.defaultBlockState(), 3);
-                    level.setBlock(base.offset(0, 3, side), Blocks.OAK_LEAVES.defaultBlockState(), 3);
+                    level.setBlock(base.offset(side, 3, 0), Blocks.OAK_LEAVES.defaultBlockState(), 2);
+                    level.setBlock(base.offset(0, 3, side), Blocks.OAK_LEAVES.defaultBlockState(), 2);
                 }
             }
         }
@@ -296,10 +303,10 @@ public final class SpaceDimensionEvents {
             var stone = i % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.ANDESITE;
             for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {
                 if (Math.abs(ox) + Math.abs(oz) > 2) continue;
-                level.setBlock(base.offset(ox, 0, oz), stone.defaultBlockState(), 3);
+                level.setBlock(base.offset(ox, 0, oz), stone.defaultBlockState(), 2);
             }
-            level.setBlock(base.above(), (i % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState(), 3);
-            if (i % 3 == 0) level.setBlock(base.above(2).east(), Blocks.MOSS_CARPET.defaultBlockState(), 3);
+            level.setBlock(base.above(), (i % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState(), 2);
+            if (i % 3 == 0) level.setBlock(base.above(2).east(), Blocks.MOSS_CARPET.defaultBlockState(), 2);
         }
 
         // Abandoned field-research outpost: broken walls, a doorway and a lit console.
@@ -309,21 +316,21 @@ public final class SpaceDimensionEvents {
             BlockPos origin = new BlockPos(ruinX, groundY + 1, ruinZ);
             for (int x = 0; x < 7; x++) for (int z = 0; z < 6; z++) {
                 if (x == 0 || x == 6 || z == 0 || z == 5) {
-                    if (!(x == 3 && z == 0)) level.setBlock(origin.offset(x, 0, z), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 3);
+                    if (!(x == 3 && z == 0)) level.setBlock(origin.offset(x, 0, z), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 2);
                 }
             }
             for (int y = 1; y <= 3; y++) {
                 for (int x : new int[]{0, 6}) {
-                    level.setBlock(origin.offset(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState(), 3);
-                    level.setBlock(origin.offset(x, y, 5), Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), 3);
+                    level.setBlock(origin.offset(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+                    level.setBlock(origin.offset(x, y, 5), Blocks.CRACKED_STONE_BRICKS.defaultBlockState(), 2);
                 }
-                level.setBlock(origin.offset(0, y, 3), Blocks.STONE_BRICKS.defaultBlockState(), 3);
-                level.setBlock(origin.offset(6, y, 3), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+                level.setBlock(origin.offset(0, y, 2), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+                level.setBlock(origin.offset(6, y, 2), Blocks.STONE_BRICKS.defaultBlockState(), 2);
             }
-            level.setBlock(origin.offset(3, 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 3);
-            level.setBlock(origin.offset(4, 1, 2), Blocks.LANTERN.defaultBlockState(), 3);
-            level.setBlock(origin.offset(2, 1, 4), Blocks.BARREL.defaultBlockState(), 3);
-            level.setBlock(origin.offset(3, 4, 2), Blocks.OAK_FENCE.defaultBlockState(), 3);
+            level.setBlock(origin.offset(3, 1, 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+            level.setBlock(origin.offset(4, 1, 2), Blocks.LANTERN.defaultBlockState(), 2);
+            level.setBlock(origin.offset(2, 1, 4), Blocks.BARREL.defaultBlockState(), 2);
+            level.setBlock(origin.offset(3, 4, 2), Blocks.OAK_FENCE.defaultBlockState(), 2);
         }
     }
 
@@ -334,17 +341,42 @@ public final class SpaceDimensionEvents {
         ServerLevel level = player.serverLevel();
         if (level.getGameTime() % 240L == 0L) player.playSound(ModSounds.SPACE_AMBIENCE.get(), 0.16F, 1.0F);
 
-        // Rare, harmless anomaly waves: a brief low-gravity pulse and visible spatial distortion.
-        if (player.getRandom().nextInt(2400) == 0) {
-            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.SLOW_FALLING, 80, 0, true, false));
-            level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
-                42, 2.2D, 1.4D, 2.2D, 0.08D);
-            level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0D, player.getZ(),
-                12, 1.4D, 1.0D, 1.4D, 0.015D);
-            player.displayClientMessage(Component.literal("§d[NEXOR ANOMALY] §fПРОСТРАНСТВЕННАЯ ВОЛНА. ГРАВИТАЦИЯ ВРЕМЕННО ИЗМЕНЕНА."), false);
+        // Anomalies use a per-player cooldown instead of a per-tick lottery:
+        // the event is predictable for testing, but remains rare during exploration.
+        var data = player.getPersistentData();
+        long now = level.getGameTime();
+        if (!data.contains("nexor_next_space_anomaly")) {
+            data.putLong("nexor_next_space_anomaly", now + 2400L + player.getRandom().nextInt(3600));
+        } else if (now >= data.getLong("nexor_next_space_anomaly")) {
+            int anomaly = player.getRandom().nextInt(3);
+            if (anomaly == 0) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING, 100, 0, true, false));
+                level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    64, 2.8D, 1.8D, 2.8D, 0.09D);
+                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    20, 1.8D, 1.2D, 1.8D, 0.02D);
+                player.displayClientMessage(Component.literal("§d[NEXOR ANOMALY] §fГРАВИТАЦИОННЫЙ СДВИГ — ВЕС ТЕЛА ИЗМЕНЁН."), false);
+            } else if (anomaly == 1) {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.DARKNESS, 45, 0, true, false));
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    72, 3.0D, 1.7D, 3.0D, 0.12D);
+                level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    30, 1.6D, 1.0D, 1.6D, 0.025D);
+                player.displayClientMessage(Component.literal("§5[NEXOR ANOMALY] §fПРОСТРАНСТВЕННОЕ ЗАТМЕНИЕ — СИГНАЛ ПОТЕРЯН."), false);
+            } else {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 70, 1, true, false));
+                level.sendParticles(ParticleTypes.DRAGON_BREATH, player.getX(), player.getY() + 0.8D, player.getZ(),
+                    54, 2.2D, 1.0D, 2.2D, 0.035D);
+                level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
+                    32, 1.4D, 1.4D, 1.4D, 0.06D);
+                player.displayClientMessage(Component.literal("§d[NEXOR ANOMALY] §fПРОСТРАНСТВЕННЫЙ ИМПУЛЬС — ДВИЖЕНИЕ ЗАМЕДЛЕНО."), false);
+            }
             level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
-                net.minecraft.sounds.SoundSource.AMBIENT, 0.7F, 0.65F);
+                net.minecraft.sounds.SoundSource.AMBIENT, 0.85F, 0.55F + player.getRandom().nextFloat() * 0.45F);
+            data.putLong("nexor_next_space_anomaly", now + 6000L + player.getRandom().nextInt(6000));
         }
 
         // Two peaceful native space species appear occasionally near explored planet surfaces.
@@ -388,7 +420,7 @@ public final class SpaceDimensionEvents {
             player.displayClientMessage(Component.literal("§cНУЖНО ДЛЯ РЕМОНТА: 3 МЕДНЫХ СЛИТКА И 2 РЕДСТОУНА."), true);
             return;
         }
-        consume(player, net.minecraft.world.item.Items.COPPER_INGOT, 3);
+        consume(player, net.minecraft.world.item.Items.COPPER_INGOT, 2);
         consume(player, net.minecraft.world.item.Items.REDSTONE, 2);
         player.getPersistentData().putBoolean(key, true);
         level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,

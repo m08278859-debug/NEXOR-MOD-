@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "nexorwatcher:block/generated/other_side_violet_foliage"
+  }
+}

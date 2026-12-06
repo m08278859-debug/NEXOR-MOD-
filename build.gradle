@@ -24,6 +24,8 @@ minecraft {
 repositories { }
 dependencies { minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}" }
 tasks.withType(ProcessResources).configureEach {
+    // Existing source resources take precedence over overlapping model-pack archives.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     var replaceProperties = [
         minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
         forge_version: forge_version, forge_version_range: forge_version_range,
@@ -33,6 +35,20 @@ tasks.withType(ProcessResources).configureEach {
     ]
     inputs.properties replaceProperties
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand replaceProperties + [project: project] }
+    // Extract the converted GEO planet meshes as normal Minecraft item model resources.
+    from(zipTree(file('NEXOR_Lab_Model_Pack_A.zip')))
+    from(zipTree(file('NEXOR_Item_Model_Pack_A.zip')))
+    // This archive stores resources under src/main/resources; strip that prefix
+    // so Forge receives the model and blockstate JSON files at the assets root.
+    from(zipTree(file('NEXOR_Dimension_Model_Batch_A.zip'))) {
+        eachFile { details ->
+            def resourcePrefix = 'src/main/resources/'
+            if (details.path.startsWith(resourcePrefix)) {
+                details.path = details.path.substring(resourcePrefix.length())
+            }
+        }
+        includeEmptyDirs = false
+    }
 }
 tasks.named('jar', Jar).configure {
     manifest {
@@ -43,4 +59,239 @@ tasks.named('jar', Jar).configure {
         ])
     }
     finalizedBy 'reobfJar'
+}
+
+
+// Generate 161 unique original material textures of original 16x16 tileable material textures.
+// They are packaged into the mod JAR as normal Minecraft block texture resources.
+def generatedTextureDir = layout.buildDirectory.dir('generated/nexorTextures')
+sourceSets.main.resources.srcDir(generatedTextureDir)
+
+tasks.register('generateNexorTextures') {
+    outputs.dir(generatedTextureDir)
+    doLast {
+        def root = generatedTextureDir.get().dir('assets/nexorwatcher/textures/block/generated').asFile
+        root.mkdirs()
+        def palettes = [
+            [name:'lab_brushed_steel', base:[104,116,126], accent:[151,163,171]],
+            [name:'lab_dark_alloy', base:[43,53,62], accent:[83,96,106]],
+            [name:'lab_white_composite', base:[190,198,199], accent:[224,229,226]],
+            [name:'lab_warning_yellow', base:[178,139,35], accent:[225,190,65]],
+            [name:'lab_reinforced_glass_frame', base:[38,65,78], accent:[80,130,145]],
+            [name:'lab_ceramic', base:[151,158,153], accent:[184,191,185]],
+            [name:'lab_rubber', base:[31,35,38], accent:[54,60,63]],
+            [name:'lab_copper_pipe', base:[142,83,48], accent:[190,123,74]],
+            [name:'lab_coolant_blue', base:[30,91,132], accent:[53,151,190]],
+            [name:'lab_energy_teal', base:[18,93,88], accent:[42,165,145]],
+            [name:'space_hull_titanium', base:[88,101,119], accent:[137,151,168]],
+            [name:'space_carbon_panel', base:[29,37,51], accent:[61,75,91]],
+            [name:'space_thermal_gold', base:[153,112,43], accent:[210,169,83]],
+            [name:'space_thermal_silver', base:[145,154,164], accent:[202,211,218]],
+            [name:'space_asteroid_rock', base:[69,65,62], accent:[111,103,93]],
+            [name:'space_moon_regolith', base:[121,124,126], accent:[157,160,161]],
+            [name:'tech_circuit_board', base:[24,75,58], accent:[58,137,91]],
+            [name:'tech_power_cell', base:[37,66,112], accent:[70,125,191]],
+            [name:'tech_rusty_iron', base:[91,61,47], accent:[145,91,62]],
+            [name:'tech_composite_panel', base:[83,91,99], accent:[128,139,147]],
+            [name:'lab_floor_epoxy', base:[91,103,108], accent:[130,143,146]],
+            [name:'lab_wall_insulation', base:[139,145,139], accent:[170,176,168]],
+            [name:'lab_ventilation_steel', base:[65,77,83], accent:[112,126,132]],
+            [name:'lab_biohazard_panel', base:[93,111,43], accent:[157,174,69]],
+            [name:'lab_containment_glass', base:[58,105,119], accent:[111,164,176]],
+            [name:'lab_cable_bundle', base:[37,42,48], accent:[92,98,103]],
+            [name:'lab_led_emitter', base:[21,83,102], accent:[73,185,210]],
+            [name:'lab_concrete', base:[102,104,99], accent:[142,143,135]],
+            [name:'lab_stained_tile', base:[75,81,82], accent:[112,119,117]],
+            [name:'lab_rusted_grate', base:[76,61,48], accent:[131,91,61]],
+            [name:'space_reactor_casing', base:[54,70,91], accent:[91,127,151]],
+            [name:'space_radiator_fin', base:[101,117,129], accent:[157,172,179]],
+            [name:'space_oxidized_copper', base:[47,101,91], accent:[91,150,128]],
+            [name:'space_lunar_basalt', base:[49,51,55], accent:[89,91,95]],
+            [name:'space_ice_crystal', base:[91,139,164], accent:[166,210,222]],
+            [name:'space_dusty_regolith', base:[112,99,84], accent:[159,145,125]],
+            [name:'tech_plastic_polymer', base:[46,61,73], accent:[87,106,119]],
+            [name:'tech_carbon_fiber', base:[28,33,39], accent:[66,74,82]],
+            [name:'tech_ceramic_insulator', base:[173,165,143], accent:[214,207,184]],
+            [name:'lab_floor_hazard_stripe', base:[135,105,34], accent:[207,174,62]],
+            [name:'lab_reinforced_concrete', base:[86,91,91], accent:[126,132,130]],
+            [name:'lab_air_filter_mesh', base:[57,69,71], accent:[103,119,119]],
+            [name:'lab_white_enamel', base:[180,185,179], accent:[224,226,215]],
+            [name:'lab_medical_polymer', base:[158,177,176], accent:[204,218,210]],
+            [name:'lab_pressure_door', base:[71,83,91], accent:[128,142,148]],
+            [name:'lab_caution_black', base:[35,39,41], accent:[78,83,82]],
+            [name:'lab_chemical_stain', base:[83,102,79], accent:[127,145,91]],
+            [name:'lab_dark_tile', base:[48,56,60], accent:[83,93,96]],
+            [name:'lab_vent_grime', base:[58,65,62], accent:[105,105,91]],
+            [name:'lab_copper_wiring', base:[111,68,43], accent:[178,112,57]],
+            [name:'lab_emergency_red', base:[111,36,34], accent:[181,64,51]],
+            [name:'lab_glass_frosted', base:[105,133,137], accent:[168,191,189]],
+            [name:'lab_panel_fasteners', base:[78,87,91], accent:[148,154,153]],
+            [name:'space_ship_bulkhead', base:[63,77,92], accent:[112,132,146]],
+            [name:'space_reactor_glowstone', base:[75,91,100], accent:[130,190,190]],
+            [name:'space_solar_array', base:[23,49,76], accent:[53,102,145]],
+            [name:'space_meteor_iron', base:[76,66,59], accent:[135,105,79]],
+            [name:'space_red_planet_soil', base:[111,57,43], accent:[173,91,60]],
+            [name:'space_ice_regolith', base:[121,151,159], accent:[186,211,213]],
+            [name:'space_dark_metal', base:[40,48,59], accent:[83,96,110]],
+            [name:'space_ceramic_tile', base:[145,151,153], accent:[190,197,196]],
+            [name:'space_cargo_crate', base:[104,82,57], accent:[157,126,82]],
+            [name:'space_landing_pad', base:[70,78,82], accent:[120,132,132]],
+            [name:'space_cable_insulation', base:[36,47,58], accent:[76,96,108]],
+            [name:'space_radiation_shield', base:[92,103,91], accent:[146,157,128]],
+            [name:'tech_display_glass', base:[21,58,73], accent:[54,119,139]],
+            [name:'tech_circuit_copper', base:[104,68,44], accent:[174,117,61]],
+            [name:'tech_power_conduit', base:[49,70,79], accent:[91,132,145]],
+            [name:'tech_black_polymer', base:[28,31,35], accent:[65,71,77]],
+            [name:'tech_white_polymer', base:[174,179,176], accent:[219,222,214]],
+            [name:'tech_rubber_ribbed', base:[29,32,34], accent:[70,75,75]],
+            [name:'tech_brass_machine', base:[125,91,42], accent:[184,144,72]],
+            [name:'tech_steel_mesh', base:[82,91,94], accent:[143,151,150]],
+            [name:'tech_battery_casing', base:[48,65,74], accent:[91,119,126]],
+            [name:'tech_warning_orange', base:[151,73,27], accent:[218,126,43]],
+            [name:'tech_optical_fiber', base:[56,93,105], accent:[115,178,183]],
+            [name:'tech_reactor_graphite', base:[43,48,52], accent:[91,100,101]],
+            [name:'tech_magnetic_alloy', base:[69,84,105], accent:[119,143,161]],
+            [name:'lab_floor_drain', base:[58,68,69], accent:[104,116,112]],
+            [name:'lab_wall_padded', base:[119,126,119], accent:[158,165,153]],
+            [name:'lab_ceiling_acoustic', base:[95,105,104], accent:[139,148,143]],
+            [name:'lab_sterile_blue', base:[111,145,154], accent:[166,193,194]],
+            [name:'lab_specimen_cabinet', base:[67,83,87], accent:[121,141,140]],
+            [name:'lab_frosted_polycarbonate', base:[121,153,156], accent:[184,207,202]],
+            [name:'lab_black_glass', base:[27,39,46], accent:[62,83,91]],
+            [name:'lab_door_seal', base:[34,42,43], accent:[73,84,81]],
+            [name:'lab_oxidized_pipe', base:[81,92,72], accent:[129,133,87]],
+            [name:'lab_floor_grating', base:[67,76,77], accent:[117,128,126]],
+            [name:'lab_control_console', base:[48,62,74], accent:[93,116,129]],
+            [name:'lab_ceramic_white', base:[190,193,184], accent:[229,228,213]],
+            [name:'lab_dark_concrete', base:[61,65,65], accent:[104,108,104]],
+            [name:'lab_safety_orange', base:[160,78,30], accent:[224,131,48]],
+            [name:'lab_bio_residue', base:[68,91,54], accent:[119,139,69]],
+            [name:'space_hull_white', base:[163,174,180], accent:[211,217,215]],
+            [name:'space_hull_blue', base:[49,75,103], accent:[96,132,158]],
+            [name:'space_hull_red', base:[107,49,46], accent:[165,82,68]],
+            [name:'space_engine_soot', base:[38,42,45], accent:[80,83,82]],
+            [name:'space_lava_rock', base:[72,48,39], accent:[137,75,49]],
+            [name:'space_frozen_metal', base:[92,125,144], accent:[157,188,197]],
+            [name:'space_crater_dust', base:[108,101,91], accent:[157,146,128]],
+            [name:'space_asteroid_crust', base:[75,70,66], accent:[124,112,98]],
+            [name:'space_planet_sand', base:[151,121,79], accent:[204,173,118]],
+            [name:'space_deep_rock', base:[43,47,53], accent:[88,94,99]],
+            [name:'space_solar_backing', base:[34,48,66], accent:[74,91,111]],
+            [name:'space_antenna_alloy', base:[105,116,123], accent:[165,174,175]],
+            [name:'space_cargo_canvas', base:[106,100,76], accent:[153,143,104]],
+            [name:'space_landing_concrete', base:[91,98,99], accent:[139,145,141]],
+            [name:'tech_screen_dark', base:[17,34,45], accent:[39,79,96]],
+            [name:'tech_screen_phosphor', base:[30,83,68], accent:[79,174,126]],
+            [name:'tech_copper_busbar', base:[139,83,45], accent:[204,135,72]],
+            [name:'tech_anodized_aluminum', base:[105,119,130], accent:[169,181,186]],
+            [name:'tech_gear_steel', base:[73,82,88], accent:[137,147,149]],
+            [name:'tech_black_enamel', base:[33,39,44], accent:[76,83,87]],
+            [name:'tech_yellow_polymer', base:[161,126,35], accent:[220,183,61]],
+            [name:'tech_blue_polymer', base:[43,78,116], accent:[87,132,174]],
+            [name:'tech_cable_braid', base:[54,56,55], accent:[105,99,87]],
+            [name:'tech_insulation_foam', base:[145,145,127], accent:[190,188,162]],
+            [name:'lab_quarantine_bulkhead', base:[56,67,73], accent:[101,119,126]],
+            [name:'lab_decontamination_tile', base:[132,150,143], accent:[184,199,185]],
+            [name:'lab_blue_epoxy_floor', base:[57,86,101], accent:[101,139,151]],
+            [name:'lab_yellow_safety_floor', base:[143,113,42], accent:[207,174,66]],
+            [name:'lab_vent_dust_filter', base:[91,98,91], accent:[147,151,132]],
+            [name:'lab_reactor_ceramic', base:[165,169,158], accent:[213,215,197]],
+            [name:'lab_ribbed_door_panel', base:[48,59,66], accent:[97,113,119]],
+            [name:'lab_green_status_lamp', base:[22,76,49], accent:[68,166,93]],
+            [name:'lab_red_status_lamp', base:[89,26,25], accent:[190,55,43]],
+            [name:'lab_blue_status_lamp', base:[24,53,91], accent:[63,132,201]],
+            [name:'lab_cable_tray', base:[52,60,64], accent:[102,113,113]],
+            [name:'lab_lead_shielding', base:[85,91,91], accent:[132,139,136]],
+            [name:'lab_rubber_floor_mat', base:[30,37,39], accent:[69,78,76]],
+            [name:'lab_cracked_plaster', base:[132,130,115], accent:[178,169,145]],
+            [name:'space_starship_deck', base:[72,84,96], accent:[123,139,148]],
+            [name:'space_engine_ceramic', base:[153,158,153], accent:[205,210,197]],
+            [name:'space_thruster_nozzle', base:[59,67,75], accent:[118,129,132]],
+            [name:'space_ablative_shield', base:[105,76,59], accent:[169,122,82]],
+            [name:'space_comet_ice', base:[105,157,174], accent:[181,218,222]],
+            [name:'space_martian_basalt', base:[77,48,43], accent:[145,78,57]],
+            [name:'space_sulfur_crust', base:[133,119,37], accent:[205,183,66]],
+            [name:'space_cryo_tank', base:[83,122,145], accent:[143,185,199]],
+            [name:'space_blackened_hull', base:[32,37,43], accent:[73,80,87]],
+            [name:'space_rocky_sediment', base:[116,94,72], accent:[174,144,106]],
+            [name:'space_metal_floor_grate', base:[66,78,87], accent:[127,140,145]],
+            [name:'space_thermal_blanket', base:[132,104,59], accent:[193,160,91]],
+            [name:'space_lunar_concrete', base:[109,113,113], accent:[164,168,163]],
+            [name:'space_greenhouse_glass', base:[51,91,80], accent:[111,161,133]],
+            [name:'space_satellite_panel', base:[34,53,80], accent:[76,111,150]],
+            [name:'tech_hologram_surface', base:[25,75,93], accent:[69,174,192]],
+            [name:'tech_touchscreen_frame', base:[37,45,54], accent:[89,105,116]],
+            [name:'tech_servo_housing', base:[82,93,101], accent:[145,155,157]],
+            [name:'tech_brushed_brass', base:[131,97,48], accent:[195,153,78]],
+            [name:'tech_tungsten_alloy', base:[62,68,76], accent:[119,128,134]],
+            [name:'tech_green_circuit_resin', base:[24,74,52], accent:[72,143,87]],
+            [name:'tech_orange_insulation', base:[148,70,26], accent:[218,126,44]],
+            [name:'tech_blue_insulation', base:[36,65,112], accent:[91,133,184]],
+            [name:'tech_fiber_composite', base:[46,55,61], accent:[99,112,117]],
+            [name:'tech_machined_steel', base:[91,103,111], accent:[158,169,172]],
+            [name:'tech_power_connector', base:[52,69,76], accent:[109,137,140]],
+            [name:'lab_cobalt_glass', base:[38,79,106], accent:[91,153,178]],
+            [name:'space_impact_breccia', base:[82,72,66], accent:[147,126,105]],
+            [name:'tech_graphite_ceramic', base:[57,61,65], accent:[112,119,118]],
+            [name:'lab_phosphor_panel', base:[48,85,72], accent:[113,172,129]],
+            [name:'other_side_heartwood_bark', base:[61,35,78], accent:[133,70,119]],
+            [name:'other_side_violet_foliage', base:[78,35,126], accent:[171,88,207]],
+            [name:'other_side_thorn_foliage', base:[71,28,45], accent:[151,54,79]]
+        ]
+        if (palettes.size() != 164) throw new GradleException("Expected 164 texture definitions, found ${palettes.size()}")
+        if (palettes.collect { it.name }.toSet().size() != palettes.size()) throw new GradleException("Duplicate texture names detected")
+        def imageHashes = [] as Set
+        palettes.eachWithIndex { p, index ->
+            def image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def rng = new Random(872L + index * 7919L)
+            def base = p.base
+            def accent = p.accent
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int n = rng.nextInt(19) - 9
+                    double blend = 0.10
+                    if (index in [0,1,10,11,19]) {
+                        blend = (x % 8 == 0 || y % 8 == 0) ? 0.48 : 0.08
+                    } else if (index in [3,8,9,16,17]) {
+                        blend = ((x + y + index) % 7 == 0) ? 0.62 : 0.06
+                    } else if (index in [14,15,18]) {
+                        blend = rng.nextDouble() * 0.28
+                    } else {
+                        blend = ((x % 4 == 0 || y % 4 == 0) ? 0.25 : 0.07)
+                    }
+                    int r = Math.max(0, Math.min(255, (int)(base[0] * (1-blend) + accent[0] * blend) + n))
+                    int g = Math.max(0, Math.min(255, (int)(base[1] * (1-blend) + accent[1] * blend) + n))
+                    int b = Math.max(0, Math.min(255, (int)(base[2] * (1-blend) + accent[2] * blend) + n))
+                    image.setRGB(x, y, (255 << 24) | (r << 16) | (g << 8) | b)
+                }
+            }
+            def output = new java.io.ByteArrayOutputStream()
+            javax.imageio.ImageIO.write(image, 'png', output)
+            byte[] pngBytes = output.toByteArray()
+            def hash = java.security.MessageDigest.getInstance('SHA-256').digest(pngBytes).encodeHex().toString()
+            if (!imageHashes.add(hash)) throw new GradleException("Duplicate texture image detected: ${p.name}")
+            new File(root, p.name + '.png').bytes = pngBytes
+        }
+    }
+}
+
+// Parse every source JSON resource during the build. Minecraft can otherwise
+// accept a JAR that only fails later when a datapack, blockstate or model is loaded.
+tasks.register('validateNexorJsonResources') {
+    inputs.files(fileTree('src/main/resources') { include '**/*.json' })
+    doLast {
+        def parser = new groovy.json.JsonSlurper()
+        fileTree('src/main/resources').matching { include '**/*.json' }.files.each { jsonFile ->
+            try {
+                parser.parse(jsonFile)
+            } catch (Exception error) {
+                throw new GradleException("Invalid JSON resource: ${jsonFile} — ${error.message}", error)
+            }
+        }
+    }
+}
+
+tasks.named('processResources').configure {
+    dependsOn tasks.named('generateNexorTextures')
+    dependsOn tasks.named('validateNexorJsonResources')
 }

@@ -1,1 +1,28 @@
-{"variants":{"open=false":{"model":"nexorwatcher:block/lab_access_door"},"open=true":{"model":"minecraft:block/air"}}}
+{
+  "variants": {
+    "open=false,damage=0": {
+      "model": "nexorwatcher:block/lab_access_door_3"
+    },
+    "open=true,damage=0": {
+      "model": "minecraft:block/air"
+    },
+    "open=false,damage=1": {
+      "model": "nexorwatcher:block/lab_access_door_damaged_1"
+    },
+    "open=true,damage=1": {
+      "model": "minecraft:block/air"
+    },
+    "open=false,damage=2": {
+      "model": "nexorwatcher:block/lab_access_door_damaged_2"
+    },
+    "open=true,damage=2": {
+      "model": "minecraft:block/air"
+    },
+    "open=false,damage=3": {
+      "model": "nexorwatcher:block/lab_access_door_damaged_3"
+    },
+    "open=true,damage=3": {
+      "model": "minecraft:block/air"
+    }
+  }
+}

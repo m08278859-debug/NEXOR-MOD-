@@ -303,7 +303,7 @@ public final class FirstLabGeneration {
                         place(level, pos, ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
                     } else if (edge) {
                         if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
-                            place(level, pos, Blocks.TINTED_GLASS.defaultBlockState(), 3);
+                            place(level, pos, ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
                         } else if (dx == -9 && dz == 0 && dy <= 3) {
                             if (dy == 1) {
                                 place(level, pos, Blocks.IRON_DOOR.defaultBlockState()
@@ -593,6 +593,17 @@ public final class FirstLabGeneration {
         placeTerminal(level, new BlockPos(securityX, y + 1, securityZ - 2), "SECURITY NETWORK",
             "SECURITY NETWORK / CAMERA GRID\n\nCamera feeds are unstable in the eastern corridor.\nOne maintenance route is hidden behind the entrance vent.\n\nThe repair workshop is north of this room. Restore the camera power there.");
 
+        // Three selectable CCTV nodes share a battery-powered relay in the security room.
+        place(level, new BlockPos(securityX, y + 1, securityZ + 2), ModBlocks.SIGNAL_RELAY.get().defaultBlockState(), 3);
+        for (int dx = -3; dx <= 3; dx++) {
+            place(level, new BlockPos(securityX + dx, y + 1, securityZ + 3),
+                ModBlocks.SIGNAL_CABLE.get().defaultBlockState(), 3);
+        }
+        for (int dx : new int[]{-3, 0, 3}) {
+            place(level, new BlockPos(securityX + dx, y + 2, securityZ + 3),
+                ModBlocks.SECURITY_CAMERA.get().defaultBlockState(), 3);
+        }
+
         BlockPos securityCrate = new BlockPos(securityX + 3, y + 1, securityZ + 1);
         place(level, securityCrate, Blocks.CHEST.defaultBlockState(), 3);
         afterPlacement(() -> {
@@ -622,6 +633,11 @@ public final class FirstLabGeneration {
         place(level, new BlockPos(securityX + 2, y + 1, workshopZ - 2), Blocks.ANVIL.defaultBlockState(), 3);
         placeTerminal(level, new BlockPos(securityX, y + 1, workshopZ - 3), "MAINTENANCE WORKSHOP",
             "MAINTENANCE / SERVICE BAY\n\nScrewdrivers are stored in the marked tool cabinet.\nCamera batteries can be installed at the security console.\n\nVent panels must be opened from the service side.");
+        // Service gas lines: intact at first, but can develop a leak and must be repaired.
+        place(level, new BlockPos(securityX - 3, y + 1, workshopZ - 3),
+            ModBlocks.GAS_PIPE.get().defaultBlockState(), 3);
+        place(level, new BlockPos(securityX + 3, y + 1, workshopZ - 3),
+            ModBlocks.GAS_PIPE.get().defaultBlockState(), 3);
         BlockPos toolBarrel = new BlockPos(securityX - 2, y + 1, workshopZ + 1);
         place(level, toolBarrel, Blocks.BARREL.defaultBlockState(), 3);
         afterPlacement(() -> {

@@ -3,8 +3,57 @@
   "generator": {
     "type": "minecraft:noise",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "minecraft:dark_forest"
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "nexorwatcher:violet_grove",
+          "parameters": {
+            "temperature": 0.55,
+            "humidity": 0.8,
+            "continentalness": 0.1,
+            "erosion": -0.5,
+            "depth": 0,
+            "weirdness": 0.3,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "nexorwatcher:spore_marsh",
+          "parameters": {
+            "temperature": 0.9,
+            "humidity": 1,
+            "continentalness": -0.3,
+            "erosion": 0.4,
+            "depth": 0,
+            "weirdness": -0.2,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "nexorwatcher:crystal_wastes",
+          "parameters": {
+            "temperature": -0.45,
+            "humidity": -0.8,
+            "continentalness": 0.2,
+            "erosion": 0.1,
+            "depth": 0,
+            "weirdness": 0.8,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "nexorwatcher:thornwood",
+          "parameters": {
+            "temperature": 0.35,
+            "humidity": -0.3,
+            "continentalness": 0.7,
+            "erosion": -0.8,
+            "depth": 0,
+            "weirdness": -0.7,
+            "offset": 0
+          }
+        }
+      ]
     },
     "settings": "minecraft:overworld"
   }
