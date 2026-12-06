@@ -62,23 +62,7 @@ public final class ClientModEvents {
    graphics.fill(x,y+34,marker,y+39,tempColor);
    graphics.fill(x+barWidth/2-1,y+32,x+barWidth/2+1,y+41,0xFFFFFFFF);
   });
-  event.registerAboveAll("nexor_lives",(gui,graphics,partialTick,width,height)->{
-   var player=Minecraft.getInstance().player;if(player==null)return;
-   int lives=player.getPersistentData().contains("nexor_watcher_lives")?player.getPersistentData().getInt("nexor_watcher_lives"):3;
-   String hearts="♥ ".repeat(Math.max(0,Math.min(3,lives))).trim();
-   graphics.drawString(Minecraft.getInstance().font,Component.literal("NEXOR  "+hearts),10,10,0xFFFF4040,true);
-   if(lives<=0)graphics.drawString(Minecraft.getInstance().font,Component.literal("SPECTATOR MODE"),10,22,0xFFE0E0E0,true);
-   var threats=player.level().getEntitiesOfClass(WatcherEntity.class,player.getBoundingBox().inflate(20.0D),w->!w.getPersistentData().getBoolean("nexor_sighting"));
-   if(!threats.isEmpty()){
-    double distance=player.distanceTo(threats.get(0));
-    int alpha=distance<7?76:distance<13?48:28;
-    if((player.level().getGameTime()/3)%2==0)alpha=Math.min(105,alpha+18);
-    int tint=(alpha<<24)|0x006000;
-    graphics.fill(0,0,width,7,tint);graphics.fill(0,height-7,width,height,tint);
-    graphics.fill(0,0,7,height,tint);graphics.fill(width-7,0,width,height,tint);
-    if(distance<7)graphics.drawString(Minecraft.getInstance().font,Component.literal("§4SIGNAL LOST"),width/2-38, height/2+24,0xFFFF5555,true);
-   }
-  });
+
  }
  @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){
   event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);
