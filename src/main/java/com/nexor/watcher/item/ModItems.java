@@ -57,5 +57,15 @@ public final class ModItems {
  public static final RegistryObject<Item> PLANET_CRYON_GLOBE=ITEMS.register("planet_cryon_globe",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> PLANET_ASTRA_GLOBE=ITEMS.register("planet_astra_globe",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> PLANET_EARTH_GLOBE=ITEMS.register("planet_earth_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> SPARE_PARTS=ITEMS.register("spare_parts",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> MECHANICAL_PARTS=ITEMS.register("mechanical_parts",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> ENERGY_CELL=ITEMS.register("energy_cell",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> FUSE=ITEMS.register("fuse",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> ELECTRICAL_COMPONENTS=ITEMS.register("electrical_components",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> CABLES=ITEMS.register("cables",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> SUPPLY_CRATE=ITEMS.register("supply_crate",()->new Item(new Item.Properties().stacksTo(8)));
+ public static final RegistryObject<Item> MEDKIT=ITEMS.register("medkit",()->new Item(new Item.Properties().stacksTo(8)));
+ public static final RegistryObject<Item> ACCUMULATOR=ITEMS.register("accumulator",()->new Item(new Item.Properties().stacksTo(16)));
+ public static final RegistryObject<Item> BATTERY=ITEMS.register("battery",()->new Item(new Item.Properties().stacksTo(16)));
  private ModItems(){}
 }

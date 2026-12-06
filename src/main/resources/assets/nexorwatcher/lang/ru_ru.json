@@ -107,5 +107,15 @@
   "block.nexorwatcher.test_tubes": "Набор пробирок",
   "block.nexorwatcher.flask": "Химическая колба",
   "block.nexorwatcher.chemical_station": "Химическая станция",
-  "block.nexorwatcher.lab_table": "Лабораторный стол"
+  "block.nexorwatcher.lab_table": "Лабораторный стол",
+  "item.nexorwatcher.spare_parts": "Запасные детали",
+  "item.nexorwatcher.mechanical_parts": "Механические детали",
+  "item.nexorwatcher.energy_cell": "Энергетическая ячейка",
+  "item.nexorwatcher.fuse": "Предохранитель",
+  "item.nexorwatcher.electrical_components": "Электрические компоненты",
+  "item.nexorwatcher.cables": "Кабели",
+  "item.nexorwatcher.supply_crate": "Ящик снабжения",
+  "item.nexorwatcher.medkit": "Аптечка",
+  "item.nexorwatcher.accumulator": "Аккумулятор",
+  "item.nexorwatcher.battery": "Батарея"
 }

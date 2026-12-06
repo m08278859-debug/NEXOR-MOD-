@@ -99,5 +99,15 @@
   "block.nexorwatcher.test_tubes": "Test Tube Rack",
   "block.nexorwatcher.flask": "Laboratory Flask",
   "block.nexorwatcher.chemical_station": "Chemical Station",
-  "block.nexorwatcher.lab_table": "Laboratory Table"
+  "block.nexorwatcher.lab_table": "Laboratory Table",
+  "item.nexorwatcher.spare_parts": "Spare Parts",
+  "item.nexorwatcher.mechanical_parts": "Mechanical Parts",
+  "item.nexorwatcher.energy_cell": "Energy Cell",
+  "item.nexorwatcher.fuse": "Fuse",
+  "item.nexorwatcher.electrical_components": "Electrical Components",
+  "item.nexorwatcher.cables": "Cables",
+  "item.nexorwatcher.supply_crate": "Supply Crate",
+  "item.nexorwatcher.medkit": "Medkit",
+  "item.nexorwatcher.accumulator": "Accumulator",
+  "item.nexorwatcher.battery": "Battery"
 }
