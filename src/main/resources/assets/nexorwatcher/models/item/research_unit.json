@@ -1,3 +1,6 @@
 {
-  "parent": "nexorwatcher:block/research_unit"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/research_unit"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "nexorwatcher:block/ancient_resonator"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/ancient_resonator"
+  }
 }

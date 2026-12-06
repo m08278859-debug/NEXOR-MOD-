@@ -1,3 +1,6 @@
 {
-  "parent": "nexorwatcher:block/monitor"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/monitor"
+  }
 }

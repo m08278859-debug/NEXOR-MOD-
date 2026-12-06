@@ -1,1 +1,6 @@
-{"parent":"nexorwatcher:block/location_computer"}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/location_computer"
+  }
+}

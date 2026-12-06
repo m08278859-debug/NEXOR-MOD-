@@ -1,3 +1,6 @@
 {
-  "parent": "nexorwatcher:block/lab_panel"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/lab_panel"
+  }
 }

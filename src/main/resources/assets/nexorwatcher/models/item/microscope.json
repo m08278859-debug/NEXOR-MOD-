@@ -1,1 +1,6 @@
-{"parent":"nexorwatcher:block/microscope"}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/microscope"
+  }
+}

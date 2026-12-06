@@ -1,1 +1,6 @@
-{"parent":"nexorwatcher:block/signal_relay_off"}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/signal_relay"
+  }
+}

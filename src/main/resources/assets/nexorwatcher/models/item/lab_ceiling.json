@@ -1,1 +1,6 @@
-{"parent":"nexorwatcher:block/lab_ceiling"}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nexorwatcher:item/lab_ceiling"
+  }
+}
