@@ -68,12 +68,14 @@ public class SpaceNavigatorItem extends Item {
             int next = (serverPlayer.getPersistentData().getInt(DESTINATION) + 1) % 4;
             serverPlayer.getPersistentData().putInt(DESTINATION, next);
             if (next == 3) {
+                SpaceDimensionEvents.ensurePlanet(space, 3);
                 ServerLevel overworld = serverPlayer.getServer().overworld();
                 var spawn = overworld.getSharedSpawnPos();
                 serverPlayer.teleportTo(overworld, spawn.getX() + 120.5D, 221.2D,
                     spawn.getZ() + 120.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: ВОЗВРАТ НА ОРБИТАЛЬНУЮ СТАНЦИЮ."), false);
             } else {
+                SpaceDimensionEvents.ensurePlanet(space, next);
                 double[] xs = {0.5D, 500.5D, 1000.5D};
                 String[] names = {"АСТРА", "КРИОН", "ФЕРРУМ"};
                 serverPlayer.teleportTo(space, xs[next], 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
