@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "nexorwatcher:block/location_computer",
-    "all": "nexorwatcher:block/location_computer"
+    "particle": "nexorwatcher:block/computer_shell_pro",
+    "all": "nexorwatcher:block/computer_shell_pro"
   },
   "elements": [
     {

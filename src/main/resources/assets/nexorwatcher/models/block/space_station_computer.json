@@ -1,8 +1,8 @@
 {
   "textures": {
-    "particle": "nexorwatcher:block/space_terminal",
-    "all": "nexorwatcher:block/location_computer",
-    "screen": "nexorwatcher:block/space_terminal"
+    "particle": "nexorwatcher:block/terminal_display_pro",
+    "all": "nexorwatcher:block/computer_shell_pro",
+    "screen": "nexorwatcher:block/terminal_display_pro"
   },
   "elements": [
     {
