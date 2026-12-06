@@ -62,7 +62,7 @@ tasks.named('jar', Jar).configure {
 }
 
 
-// Generate four batches (120 total) of original 16x16 tileable material textures.
+// Generate 161 unique original material textures of original 16x16 tileable material textures.
 // They are packaged into the mod JAR as normal Minecraft block texture resources.
 def generatedTextureDir = layout.buildDirectory.dir('generated/nexorTextures')
 sourceSets.main.resources.srcDir(generatedTextureDir)
@@ -189,8 +189,51 @@ tasks.register('generateNexorTextures') {
             [name:'tech_yellow_polymer', base:[161,126,35], accent:[220,183,61]],
             [name:'tech_blue_polymer', base:[43,78,116], accent:[87,132,174]],
             [name:'tech_cable_braid', base:[54,56,55], accent:[105,99,87]],
-            [name:'tech_insulation_foam', base:[145,145,127], accent:[190,188,162]]
+            [name:'tech_insulation_foam', base:[145,145,127], accent:[190,188,162]],
+            [name:'lab_quarantine_bulkhead', base:[56,67,73], accent:[101,119,126]],
+            [name:'lab_decontamination_tile', base:[132,150,143], accent:[184,199,185]],
+            [name:'lab_blue_epoxy_floor', base:[57,86,101], accent:[101,139,151]],
+            [name:'lab_yellow_safety_floor', base:[143,113,42], accent:[207,174,66]],
+            [name:'lab_vent_dust_filter', base:[91,98,91], accent:[147,151,132]],
+            [name:'lab_reactor_ceramic', base:[165,169,158], accent:[213,215,197]],
+            [name:'lab_ribbed_door_panel', base:[48,59,66], accent:[97,113,119]],
+            [name:'lab_green_status_lamp', base:[22,76,49], accent:[68,166,93]],
+            [name:'lab_red_status_lamp', base:[89,26,25], accent:[190,55,43]],
+            [name:'lab_blue_status_lamp', base:[24,53,91], accent:[63,132,201]],
+            [name:'lab_cable_tray', base:[52,60,64], accent:[102,113,113]],
+            [name:'lab_lead_shielding', base:[85,91,91], accent:[132,139,136]],
+            [name:'lab_rubber_floor_mat', base:[30,37,39], accent:[69,78,76]],
+            [name:'lab_cracked_plaster', base:[132,130,115], accent:[178,169,145]],
+            [name:'space_starship_deck', base:[72,84,96], accent:[123,139,148]],
+            [name:'space_engine_ceramic', base:[153,158,153], accent:[205,210,197]],
+            [name:'space_thruster_nozzle', base:[59,67,75], accent:[118,129,132]],
+            [name:'space_ablative_shield', base:[105,76,59], accent:[169,122,82]],
+            [name:'space_comet_ice', base:[105,157,174], accent:[181,218,222]],
+            [name:'space_martian_basalt', base:[77,48,43], accent:[145,78,57]],
+            [name:'space_sulfur_crust', base:[133,119,37], accent:[205,183,66]],
+            [name:'space_cryo_tank', base:[83,122,145], accent:[143,185,199]],
+            [name:'space_blackened_hull', base:[32,37,43], accent:[73,80,87]],
+            [name:'space_rocky_sediment', base:[116,94,72], accent:[174,144,106]],
+            [name:'space_metal_floor_grate', base:[66,78,87], accent:[127,140,145]],
+            [name:'space_thermal_blanket', base:[132,104,59], accent:[193,160,91]],
+            [name:'space_lunar_concrete', base:[109,113,113], accent:[164,168,163]],
+            [name:'space_greenhouse_glass', base:[51,91,80], accent:[111,161,133]],
+            [name:'space_satellite_panel', base:[34,53,80], accent:[76,111,150]],
+            [name:'tech_hologram_surface', base:[25,75,93], accent:[69,174,192]],
+            [name:'tech_touchscreen_frame', base:[37,45,54], accent:[89,105,116]],
+            [name:'tech_servo_housing', base:[82,93,101], accent:[145,155,157]],
+            [name:'tech_brushed_brass', base:[131,97,48], accent:[195,153,78]],
+            [name:'tech_tungsten_alloy', base:[62,68,76], accent:[119,128,134]],
+            [name:'tech_green_circuit_resin', base:[24,74,52], accent:[72,143,87]],
+            [name:'tech_orange_insulation', base:[148,70,26], accent:[218,126,44]],
+            [name:'tech_blue_insulation', base:[36,65,112], accent:[91,133,184]],
+            [name:'tech_fiber_composite', base:[46,55,61], accent:[99,112,117]],
+            [name:'tech_machined_steel', base:[91,103,111], accent:[158,169,172]],
+            [name:'tech_power_connector', base:[52,69,76], accent:[109,137,140]]
         ]
+        if (palettes.size() != 161) throw new GradleException("Expected 161 texture definitions, found ${palettes.size()}")
+        if (palettes.collect { it.name }.toSet().size() != palettes.size()) throw new GradleException("Duplicate texture names detected")
+        def imageHashes = [] as Set
         palettes.eachWithIndex { p, index ->
             def image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
             def rng = new Random(872L + index * 7919L)
@@ -215,7 +258,12 @@ tasks.register('generateNexorTextures') {
                     image.setRGB(x, y, (255 << 24) | (r << 16) | (g << 8) | b)
                 }
             }
-            javax.imageio.ImageIO.write(image, 'png', new File(root, p.name + '.png'))
+            def output = new java.io.ByteArrayOutputStream()
+            javax.imageio.ImageIO.write(image, 'png', output)
+            byte[] pngBytes = output.toByteArray()
+            def hash = java.security.MessageDigest.getInstance('SHA-256').digest(pngBytes).encodeHex().toString()
+            if (!imageHashes.add(hash)) throw new GradleException("Duplicate texture image detected: ${p.name}")
+            new File(root, p.name + '.png').bytes = pngBytes
         }
     }
 }
