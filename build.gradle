@@ -115,11 +115,44 @@ tasks.register('verifyNexorAssets') {
             }
         }
 
+        // Validate PNG container structure and every chunk CRC. ImageIO is deliberately
+        // not used here: some valid Minecraft PNG variants are not decoded consistently
+        // by the headless JDK image plugin used on CI runners.
         fileTree(new File(assets, 'nexorwatcher/textures')).matching { include '**/*.png' }.files.each { png ->
             try {
-                if (javax.imageio.ImageIO.read(png) == null) errors << "Unreadable PNG: ${png}"
+                byte[] bytes = png.bytes
+                byte[] signature = [(byte)137, (byte)80, (byte)78, (byte)71, (byte)13, (byte)10, (byte)26, (byte)10] as byte[]
+                if (bytes.length < 33 || !java.util.Arrays.equals(java.util.Arrays.copyOfRange(bytes, 0, 8), signature)) {
+                    errors << "Invalid PNG signature or truncated file: ${png}"
+                    return
+                }
+                int offset = 8
+                boolean hasHeader = false
+                boolean hasEnd = false
+                while (offset + 12 <= bytes.length) {
+                    long chunkLength = ((bytes[offset] & 255L) << 24) | ((bytes[offset + 1] & 255L) << 16) |
+                        ((bytes[offset + 2] & 255L) << 8) | (bytes[offset + 3] & 255L)
+                    if (chunkLength > Integer.MAX_VALUE || chunkLength > bytes.length - offset - 12L) {
+                        errors << "Truncated PNG chunk in ${png}"
+                        break
+                    }
+                    String chunkType = new String(bytes, offset + 4, 4, 'US-ASCII')
+                    java.util.zip.CRC32 crc = new java.util.zip.CRC32()
+                    crc.update(bytes, offset + 4, (int) chunkLength + 4)
+                    int crcOffset = offset + 8 + (int) chunkLength
+                    long storedCrc = ((bytes[crcOffset] & 255L) << 24) | ((bytes[crcOffset + 1] & 255L) << 16) |
+                        ((bytes[crcOffset + 2] & 255L) << 8) | (bytes[crcOffset + 3] & 255L)
+                    if (crc.value != storedCrc) errors << "PNG chunk CRC mismatch (${chunkType}) in ${png}"
+                    if (chunkType == 'IHDR') hasHeader = true
+                    offset = crcOffset + 4
+                    if (chunkType == 'IEND') {
+                        hasEnd = true
+                        break
+                    }
+                }
+                if (!hasHeader || !hasEnd || offset != bytes.length) errors << "Incomplete PNG structure: ${png}"
             } catch (Exception ex) {
-                errors << "Unreadable PNG: ${png}: ${ex.message}"
+                errors << "PNG validation error: ${png}: ${ex.message}"
             }
         }
 
