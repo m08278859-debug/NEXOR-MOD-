@@ -38,7 +38,17 @@ tasks.withType(ProcessResources).configureEach {
     // Extract the converted GEO planet meshes as normal Minecraft item model resources.
     from(zipTree(file('NEXOR_Lab_Model_Pack_A.zip')))
     from(zipTree(file('NEXOR_Item_Model_Pack_A.zip')))
-    from(zipTree(file('NEXOR_Dimension_Model_Batch_A.zip')))
+    // This archive stores resources under src/main/resources; strip that prefix
+    // so Forge receives the model and blockstate JSON files at the assets root.
+    from(zipTree(file('NEXOR_Dimension_Model_Batch_A.zip'))) {
+        eachFile { details ->
+            def resourcePrefix = 'src/main/resources/'
+            if (details.path.startsWith(resourcePrefix)) {
+                details.path = details.path.substring(resourcePrefix.length())
+            }
+        }
+        includeEmptyDirs = false
+    }
 }
 tasks.named('jar', Jar).configure {
     manifest {
