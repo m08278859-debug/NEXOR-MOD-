@@ -34,7 +34,6 @@ tasks.withType(ProcessResources).configureEach {
     inputs.properties replaceProperties
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand replaceProperties + [project: project] }
     // Extract the converted GEO planet meshes as normal Minecraft item model resources.
-    from(zipTree(file('NEXOR_Planet_Globes.zip')))
     from(zipTree(file('NEXOR_Lab_Model_Pack_A.zip')))
 }
 tasks.named('jar', Jar).configure {
