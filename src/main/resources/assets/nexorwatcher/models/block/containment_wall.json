@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "nexorwatcher:block/containment_wall"
+    "all": "nexorwatcher:block/containment_wall_reinforced_pro"
   }
 }

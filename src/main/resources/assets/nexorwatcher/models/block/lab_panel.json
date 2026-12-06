@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "nexorwatcher:block/lab_panel"
+    "all": "nexorwatcher:block/lab_panel_circuit_pro"
   }
 }

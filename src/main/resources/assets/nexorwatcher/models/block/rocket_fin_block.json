@@ -1,5 +1,5 @@
 {
-  "textures": { "particle": "nexorwatcher:block/rocket_fin_block", "all": "nexorwatcher:block/rocket_fin_block" },
+  "textures": { "particle": "nexorwatcher:block/rocket_fin_composite_pro", "all": "nexorwatcher:block/rocket_fin_composite_pro" },
   "elements": [
     { "from": [6, 0, 6], "to": [10, 16, 10], "faces": {
       "north": {"texture":"#all"}, "south":{"texture":"#all"}, "east":{"texture":"#all"}, "west":{"texture":"#all"}, "up":{"texture":"#all"}, "down":{"texture":"#all"}

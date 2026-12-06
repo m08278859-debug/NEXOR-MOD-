@@ -1,5 +1,5 @@
 {
-  "textures": { "particle": "nexorwatcher:block/rocket_engine_block", "all": "nexorwatcher:block/rocket_engine_block" },
+  "textures": { "particle": "nexorwatcher:block/rocket_engine_titanium_pro", "all": "nexorwatcher:block/rocket_engine_titanium_pro" },
   "elements": [
     { "from": [4, 9, 4], "to": [12, 16, 12], "faces": {
       "north": {"texture":"#all"}, "south":{"texture":"#all"}, "east":{"texture":"#all"}, "west":{"texture":"#all"}, "up":{"texture":"#all"}, "down":{"texture":"#all"}
