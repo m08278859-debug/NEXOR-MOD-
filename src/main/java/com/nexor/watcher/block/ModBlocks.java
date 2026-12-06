@@ -4,6 +4,7 @@ import com.nexor.watcher.NexorWatcher;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -23,6 +24,11 @@ public final class ModBlocks {
         () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 9.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> LAB_CEILING = BLOCKS.register("lab_ceiling",
         () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 9.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> REINFORCED_GLASS = BLOCKS.register("reinforced_glass",
+        () -> new Block(BlockBehaviour.Properties.of().strength(3.0F, 6.0F)
+            .sound(SoundType.GLASS).noOcclusion()
+            .isViewBlocking((state, level, pos) -> false)
+            .isSuffocating((state, level, pos) -> false)));
     public static final RegistryObject<Block> ROCKET_HULL = BLOCKS.register("rocket_hull",
         () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> ROCKET_ENGINE_BLOCK = BLOCKS.register("rocket_engine_block",
@@ -61,6 +67,8 @@ public final class ModBlocks {
         () -> new BlockItem(LAB_FLOOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_CEILING_ITEM = BLOCK_ITEMS.register("lab_ceiling",
         () -> new BlockItem(LAB_CEILING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> REINFORCED_GLASS_ITEM = BLOCK_ITEMS.register("reinforced_glass",
+        () -> new BlockItem(REINFORCED_GLASS.get(), new Item.Properties()));
     public static final RegistryObject<Item> ROCKET_HULL_ITEM = BLOCK_ITEMS.register("rocket_hull",
         () -> new BlockItem(ROCKET_HULL.get(), new Item.Properties()));
     public static final RegistryObject<Item> ROCKET_ENGINE_BLOCK_ITEM = BLOCK_ITEMS.register("rocket_engine_block",
