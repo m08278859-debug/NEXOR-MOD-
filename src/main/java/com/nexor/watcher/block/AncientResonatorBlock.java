@@ -77,6 +77,9 @@ public class AncientResonatorBlock extends Block {
         double nearestDistance = 13.0D * 13.0D;
         for (BlockPos target : BlockPos.betweenClosed(
                 origin.offset(-12, -4, -12), origin.offset(12, 4, 12))) {
+            // Do not force neighbouring chunks to load while searching for a gate.
+            // This prevents a redstone interaction from cascading into chunk-load work.
+            if (!level.hasChunkAt(target)) continue;
             if (!level.getBlockState(target).is(com.nexor.watcher.block.ModBlocks.ANCIENT_GATE.get())) continue;
             double distance = target.distSqr(origin);
             if (distance < nearestDistance) {
