@@ -75,5 +75,17 @@
   "item.nexorwatcher.berry_juice": "Berry Juice",
   "item.nexorwatcher.cooling_soda": "Cooling Soda",
   "item.nexorwatcher.hot_tea": "Hot Tea",
-  "item.nexorwatcher.electrolyte_drink": "Electrolyte Drink"
+  "item.nexorwatcher.electrolyte_drink": "Electrolyte Drink",
+  "item.nexorwatcher.planet_sun_globe": "Sun 3D Globe",
+  "item.nexorwatcher.planet_neptune_globe": "Neptune 3D Globe",
+  "item.nexorwatcher.planet_uranus_globe": "Uranus 3D Globe",
+  "item.nexorwatcher.planet_saturn_globe": "Saturn 3D Globe",
+  "item.nexorwatcher.planet_jupiter_globe": "Jupiter 3D Globe",
+  "item.nexorwatcher.planet_mars_globe": "Mars 3D Globe",
+  "item.nexorwatcher.planet_venus_globe": "Venus 3D Globe",
+  "item.nexorwatcher.planet_mercury_globe": "Mercury 3D Globe",
+  "item.nexorwatcher.planet_ferrum_globe": "Ferrum 3D Globe",
+  "item.nexorwatcher.planet_cryon_globe": "Cryon 3D Globe",
+  "item.nexorwatcher.planet_astra_globe": "Astra 3D Globe",
+  "item.nexorwatcher.planet_earth_globe": "Earth 3D Globe"
 }

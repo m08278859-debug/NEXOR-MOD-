@@ -45,5 +45,17 @@ public final class ModItems {
  public static final RegistryObject<Item> ORBITAL_SURVEY_SCANNER=ITEMS.register("orbital_survey_scanner",()->new OrbitalSurveyScannerItem());
  public static final RegistryObject<Item> ORBITAL_DATA_LOG=ITEMS.register("orbital_data_log",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> SPACE_NAVIGATOR=ITEMS.register("space_navigator",()->new SpaceNavigatorItem());
+ public static final RegistryObject<Item> PLANET_SUN_GLOBE=ITEMS.register("planet_sun_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_NEPTUNE_GLOBE=ITEMS.register("planet_neptune_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_URANUS_GLOBE=ITEMS.register("planet_uranus_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_SATURN_GLOBE=ITEMS.register("planet_saturn_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_JUPITER_GLOBE=ITEMS.register("planet_jupiter_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_MARS_GLOBE=ITEMS.register("planet_mars_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_VENUS_GLOBE=ITEMS.register("planet_venus_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_MERCURY_GLOBE=ITEMS.register("planet_mercury_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_FERRUM_GLOBE=ITEMS.register("planet_ferrum_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_CRYON_GLOBE=ITEMS.register("planet_cryon_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_ASTRA_GLOBE=ITEMS.register("planet_astra_globe",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> PLANET_EARTH_GLOBE=ITEMS.register("planet_earth_globe",()->new Item(new Item.Properties().stacksTo(1)));
  private ModItems(){}
 }

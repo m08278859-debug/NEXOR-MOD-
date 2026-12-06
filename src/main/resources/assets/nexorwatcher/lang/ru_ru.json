@@ -83,5 +83,17 @@
   "item.nexorwatcher.berry_juice": "Ягодный сок",
   "item.nexorwatcher.cooling_soda": "Охлаждающая газировка",
   "item.nexorwatcher.hot_tea": "Горячий чай",
-  "item.nexorwatcher.electrolyte_drink": "Электролитический напиток"
+  "item.nexorwatcher.electrolyte_drink": "Электролитический напиток",
+  "item.nexorwatcher.planet_sun_globe": "Солнце — 3D модель",
+  "item.nexorwatcher.planet_neptune_globe": "Нептун — 3D модель",
+  "item.nexorwatcher.planet_uranus_globe": "Уран — 3D модель",
+  "item.nexorwatcher.planet_saturn_globe": "Сатурн — 3D модель",
+  "item.nexorwatcher.planet_jupiter_globe": "Юпитер — 3D модель",
+  "item.nexorwatcher.planet_mars_globe": "Марс — 3D модель",
+  "item.nexorwatcher.planet_venus_globe": "Венера — 3D модель",
+  "item.nexorwatcher.planet_mercury_globe": "Меркурий — 3D модель",
+  "item.nexorwatcher.planet_ferrum_globe": "Феррум — 3D модель",
+  "item.nexorwatcher.planet_cryon_globe": "Крион — 3D модель",
+  "item.nexorwatcher.planet_astra_globe": "Астра — 3D модель",
+  "item.nexorwatcher.planet_earth_globe": "Земля — 3D модель"
 }
