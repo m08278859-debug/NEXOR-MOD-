@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nexorwatcher:item/camera_battery"
+    "layer0": "nexorwatcher:item/camera_battery_industrial_pro"
   },
   "elements": [
     {

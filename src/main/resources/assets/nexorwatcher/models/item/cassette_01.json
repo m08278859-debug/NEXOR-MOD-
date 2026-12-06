@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nexorwatcher:item/cassette_01"
+    "layer0": "nexorwatcher:item/cassette_archive_pro"
   },
   "elements": [
     {
