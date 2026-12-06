@@ -93,5 +93,11 @@
   "block.nexorwatcher.research_unit": "Research Unit",
   "block.nexorwatcher.medical_pod": "Medical Pod",
   "block.nexorwatcher.monitor": "Laboratory Monitor",
-  "block.nexorwatcher.server_rack": "Server Rack"
+  "block.nexorwatcher.server_rack": "Server Rack",
+  "block.nexorwatcher.computer_terminal": "Laboratory Terminal",
+  "block.nexorwatcher.microscope": "Microscope",
+  "block.nexorwatcher.test_tubes": "Test Tube Rack",
+  "block.nexorwatcher.flask": "Laboratory Flask",
+  "block.nexorwatcher.chemical_station": "Chemical Station",
+  "block.nexorwatcher.lab_table": "Laboratory Table"
 }

@@ -124,5 +124,18 @@ public final class ModBlocks {
     public static final RegistryObject<Item> MONITOR_ITEM = BLOCK_ITEMS.register("monitor", () -> new BlockItem(MONITOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> SERVER_RACK_ITEM = BLOCK_ITEMS.register("server_rack", () -> new BlockItem(SERVER_RACK.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> COMPUTER_TERMINAL = BLOCKS.register("computer_terminal", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> MICROSCOPE = BLOCKS.register("microscope", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> TEST_TUBES = BLOCKS.register("test_tubes", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> FLASK = BLOCKS.register("flask", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> CHEMICAL_STATION = BLOCKS.register("chemical_station", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> LAB_TABLE = BLOCKS.register("lab_table", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Item> COMPUTER_TERMINAL_ITEM = BLOCK_ITEMS.register("computer_terminal", () -> new BlockItem(COMPUTER_TERMINAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MICROSCOPE_ITEM = BLOCK_ITEMS.register("microscope", () -> new BlockItem(MICROSCOPE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> TEST_TUBES_ITEM = BLOCK_ITEMS.register("test_tubes", () -> new BlockItem(TEST_TUBES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FLASK_ITEM = BLOCK_ITEMS.register("flask", () -> new BlockItem(FLASK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CHEMICAL_STATION_ITEM = BLOCK_ITEMS.register("chemical_station", () -> new BlockItem(CHEMICAL_STATION.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_TABLE_ITEM = BLOCK_ITEMS.register("lab_table", () -> new BlockItem(LAB_TABLE.get(), new Item.Properties()));
+
     private ModBlocks() {}
 }
