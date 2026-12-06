@@ -149,5 +149,21 @@ public final class ModBlocks {
     public static final RegistryObject<Item> DEFENSE_MECHANISM_ITEM = BLOCK_ITEMS.register("defense_mechanism", () -> new BlockItem(DEFENSE_MECHANISM.get(), new Item.Properties()));
     public static final RegistryObject<Item> MECHANICAL_DOOR_ITEM = BLOCK_ITEMS.register("mechanical_door", () -> new BlockItem(MECHANICAL_DOOR.get(), new Item.Properties()));
 
+
+    // Native wood set for the Other Side's alien forests.
+    public static final RegistryObject<Block> OTHER_SIDE_HEARTWOOD = BLOCKS.register("other_side_heartwood",
+        () -> new Block(BlockBehaviour.Properties.of().strength(2.4F).sound(net.minecraft.world.level.block.SoundType.WOOD)));
+    public static final RegistryObject<Block> OTHER_SIDE_VIOLET_LEAVES = BLOCKS.register("other_side_violet_leaves",
+        () -> new net.minecraft.world.level.block.LeavesBlock(BlockBehaviour.Properties.of().strength(0.2F).randomTicks().noOcclusion().sound(net.minecraft.world.level.block.SoundType.GRASS)));
+    public static final RegistryObject<Block> OTHER_SIDE_THORN_LEAVES = BLOCKS.register("other_side_thorn_leaves",
+        () -> new net.minecraft.world.level.block.LeavesBlock(BlockBehaviour.Properties.of().strength(0.2F).randomTicks().noOcclusion().sound(net.minecraft.world.level.block.SoundType.GRASS)));
+
+    public static final RegistryObject<Item> OTHER_SIDE_HEARTWOOD_ITEM = BLOCK_ITEMS.register("other_side_heartwood",
+        () -> new BlockItem(OTHER_SIDE_HEARTWOOD.get(), new Item.Properties()));
+    public static final RegistryObject<Item> OTHER_SIDE_VIOLET_LEAVES_ITEM = BLOCK_ITEMS.register("other_side_violet_leaves",
+        () -> new BlockItem(OTHER_SIDE_VIOLET_LEAVES.get(), new Item.Properties()));
+    public static final RegistryObject<Item> OTHER_SIDE_THORN_LEAVES_ITEM = BLOCK_ITEMS.register("other_side_thorn_leaves",
+        () -> new BlockItem(OTHER_SIDE_THORN_LEAVES.get(), new Item.Properties()));
+
     private ModBlocks() {}
 }
