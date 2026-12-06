@@ -2,11 +2,14 @@ package com.nexor.watcher.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.block.ModBlocks;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.entity.SpaceCreatureEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
@@ -17,12 +20,16 @@ import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class ClientModEvents {
  public static final KeyMapping ASSISTANT_KEY = new KeyMapping("key.nexorwatcher.assistant", InputConstants.Type.KEYSYM, InputConstants.KEY_F, "key.categories.nexorwatcher");
  private static int jumpscareTicks;
  private ClientModEvents(){}
-  @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event){ event.register(ASSISTANT_KEY); }
+ @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event){
+  event.enqueueWork(() -> ItemBlockRenderTypes.setRenderLayer(ModBlocks.REINFORCED_GLASS.get(), RenderType.translucent()));
+ }
+ @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event){ event.register(ASSISTANT_KEY); }
  public static void triggerJumpscare(int durationTicks){
   jumpscareTicks=Math.max(jumpscareTicks,Math.min(80,durationTicks));
   var mc=Minecraft.getInstance();
@@ -58,7 +65,7 @@ public final class ClientModEvents {
     int tint=(alpha<<24)|0x006000;
     graphics.fill(0,0,width,7,tint);graphics.fill(0,height-7,width,height,tint);
     graphics.fill(0,0,7,height,tint);graphics.fill(width-7,0,width,height,tint);
-    if(distance<7)graphics.drawString(Minecraft.getInstance().font,Component.literal("§4SIGNAL LOST"),width/2-38, height/2+24,0xFFFF5555,true);
+    if(distance<7)graphics.drawString(Minecraft.getInstance().font,Component.literal("§4SIGNAL LOST"),width/2-38,height/2+24,0xFFFF5555,true);
    }
   });
  }
@@ -79,6 +86,6 @@ public final class ClientModEvents {
   event.registerEntityRenderer(ModEntities.CRYSTAL_MITE.get(),context->new MobRenderer<SpaceCreatureEntity,SpaceCreatureModel>(context,new SpaceCreatureModel(context.bakeLayer(SpaceCreatureModel.LAYER)),0.34F){
    @Override public ResourceLocation getTextureLocation(SpaceCreatureEntity entity){return new ResourceLocation(NexorWatcher.MODID,"textures/entity/crystal_mite.png");}
   });
-  event.registerEntityRenderer(ModEntities.SPACE_SHUTTLE.get(), SpaceShuttleRenderer::new);
+  event.registerEntityRenderer(ModEntities.SPACE_SHUTTLE.get(),SpaceShuttleRenderer::new);
  }
 }
