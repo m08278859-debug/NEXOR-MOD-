@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "nexorwatcher:item/rocket_fins",
-    "fin": "nexorwatcher:item/rocket_fins"
+    "particle": "nexorwatcher:item/rocket_fin_composite",
+    "fin": "nexorwatcher:item/rocket_fin_composite"
   },
   "gui_light": "front",
   "elements": [

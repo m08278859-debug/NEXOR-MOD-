@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "nexorwatcher:item/station_core",
-    "core": "nexorwatcher:item/station_core"
+    "particle": "nexorwatcher:item/station_core_reactor",
+    "core": "nexorwatcher:item/station_core_reactor"
   },
   "gui_light": "front",
   "elements": [

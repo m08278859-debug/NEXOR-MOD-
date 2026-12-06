@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "nexorwatcher:item/rocket_engine",
-    "engine": "nexorwatcher:item/rocket_engine"
+    "particle": "nexorwatcher:item/rocket_engine_nozzle",
+    "engine": "nexorwatcher:item/rocket_engine_nozzle"
   },
   "gui_light": "front",
   "elements": [
