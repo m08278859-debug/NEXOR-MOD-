@@ -11,7 +11,6 @@ gradle build
 
 ## Current implementation
 - The Watcher boss entity with melee pursuit AI, high health and damage.
-- Three persistent player lives; after the third defeat the player is switched to spectator mode.
 - Random false-scare effects and sound.
 - Non-Watcher mobs have their AI disabled during the night.
 - The day/night clock can shift unpredictably.
