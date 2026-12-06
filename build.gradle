@@ -62,7 +62,7 @@ tasks.named('jar', Jar).configure {
 }
 
 
-// Generate a first batch of 20 original 16x16 tileable material textures.
+// Generate two batches (40 total) of original 16x16 tileable material textures.
 // They are packaged into the mod JAR as normal Minecraft block texture resources.
 def generatedTextureDir = layout.buildDirectory.dir('generated/nexorTextures')
 sourceSets.main.resources.srcDir(generatedTextureDir)
@@ -92,7 +92,26 @@ tasks.register('generateNexorTextures') {
             [name:'tech_circuit_board', base:[24,75,58], accent:[58,137,91]],
             [name:'tech_power_cell', base:[37,66,112], accent:[70,125,191]],
             [name:'tech_rusty_iron', base:[91,61,47], accent:[145,91,62]],
-            [name:'tech_composite_panel', base:[83,91,99], accent:[128,139,147]]
+            [name:'tech_composite_panel', base:[83,91,99], accent:[128,139,147]],
+            [name:'lab_floor_epoxy', base:[91,103,108], accent:[130,143,146]],
+            [name:'lab_wall_insulation', base:[139,145,139], accent:[170,176,168]],
+            [name:'lab_ventilation_steel', base:[65,77,83], accent:[112,126,132]],
+            [name:'lab_biohazard_panel', base:[93,111,43], accent:[157,174,69]],
+            [name:'lab_containment_glass', base:[58,105,119], accent:[111,164,176]],
+            [name:'lab_cable_bundle', base:[37,42,48], accent:[92,98,103]],
+            [name:'lab_led_emitter', base:[21,83,102], accent:[73,185,210]],
+            [name:'lab_concrete', base:[102,104,99], accent:[142,143,135]],
+            [name:'lab_stained_tile', base:[75,81,82], accent:[112,119,117]],
+            [name:'lab_rusted_grate', base:[76,61,48], accent:[131,91,61]],
+            [name:'space_reactor_casing', base:[54,70,91], accent:[91,127,151]],
+            [name:'space_radiator_fin', base:[101,117,129], accent:[157,172,179]],
+            [name:'space_oxidized_copper', base:[47,101,91], accent:[91,150,128]],
+            [name:'space_lunar_basalt', base:[49,51,55], accent:[89,91,95]],
+            [name:'space_ice_crystal', base:[91,139,164], accent:[166,210,222]],
+            [name:'space_dusty_regolith', base:[112,99,84], accent:[159,145,125]],
+            [name:'tech_plastic_polymer', base:[46,61,73], accent:[87,106,119]],
+            [name:'tech_carbon_fiber', base:[28,33,39], accent:[66,74,82]],
+            [name:'tech_ceramic_insulator', base:[173,165,143], accent:[214,207,184]]
         ]
         palettes.eachWithIndex { p, index ->
             def image = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
