@@ -1,9 +1,0 @@
-{
-  "id": "ferrum",
-  "name": "Ferrum",
-  "model": "voxel_sphere",
-  "radius_blocks": 20,
-  "texture": "nexorwatcher:environment/ferrum_surface",
-  "description": "Volcanic iron-rich world with basalt and red rock.",
-  "surface_block": "nexorwatcher:ferrum_surface"
-}

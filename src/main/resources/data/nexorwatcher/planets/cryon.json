@@ -1,9 +1,0 @@
-{
-  "id": "cryon",
-  "name": "Cryon",
-  "model": "voxel_sphere",
-  "radius_blocks": 20,
-  "texture": "nexorwatcher:environment/cryon_surface",
-  "description": "Frozen world with blue ice ridges.",
-  "surface_block": "nexorwatcher:cryon_surface"
-}

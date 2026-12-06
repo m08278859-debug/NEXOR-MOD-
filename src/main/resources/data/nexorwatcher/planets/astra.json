@@ -1,9 +1,0 @@
-{
-  "id": "astra",
-  "name": "Astra",
-  "model": "voxel_sphere",
-  "radius_blocks": 20,
-  "texture": "nexorwatcher:environment/astra_surface",
-  "description": "Mossy mineral world with green-grey highlands.",
-  "surface_block": "nexorwatcher:astra_surface"
-}
