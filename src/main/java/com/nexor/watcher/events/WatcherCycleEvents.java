@@ -33,7 +33,7 @@ public final class WatcherCycleEvents {
     private static final String NEXT_REAL_SCARE = "nexor_next_real_scare";
     private static final long THREE_MINUTES = 20L * 60L * 3L;
     private static final long SIX_MINUTES = 20L * 60L * 6L;
-    private static final long SIGHTING_DURATION = 20L * 12L;
+    private static final long SIGHTING_DURATION = 20L * 24L;
     private static final Map<ServerLevel, Boolean> NIGHT_STATES = new WeakHashMap<>();
     private WatcherCycleEvents() {}
 
@@ -182,6 +182,12 @@ public final class WatcherCycleEvents {
         watcher.getPersistentData().putBoolean("nexor_sighting", true);
         watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + SIGHTING_DURATION);
         level.addFreshEntity(watcher);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, watcher.getY() + 0.8D, z,
+            22, 0.45D, 0.75D, 0.45D, 0.035D);
+        level.sendParticles(ParticleTypes.POOF, x, watcher.getY() + 0.8D, z,
+            10, 0.3D, 0.45D, 0.3D, 0.035D);
+        level.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+            SoundSource.HOSTILE, 0.8F, 0.9F);
     }
 
     private static boolean teleportBehindPlayer(ServerLevel level, WatcherEntity watcher, Player target) {
@@ -236,7 +242,16 @@ public final class WatcherCycleEvents {
         if (!(event.getEntity() instanceof WatcherEntity watcher) || watcher.level().isClientSide) return;
         if (watcher.getPersistentData().getBoolean("nexor_sighting")) {
             long removeAt = watcher.getPersistentData().getLong(ENTITY_REMOVE_AT);
-            if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
+            if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) {
+                ServerLevel sightingLevel = (ServerLevel) watcher.level();
+                sightingLevel.sendParticles(ParticleTypes.LARGE_SMOKE, watcher.getX(), watcher.getY() + 0.8D,
+                    watcher.getZ(), 24, 0.45D, 0.75D, 0.45D, 0.035D);
+                sightingLevel.sendParticles(ParticleTypes.POOF, watcher.getX(), watcher.getY() + 0.8D,
+                    watcher.getZ(), 12, 0.3D, 0.5D, 0.3D, 0.04D);
+                sightingLevel.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                    SoundSource.HOSTILE, 0.75F, 0.85F);
+                watcher.discard();
+            }
             return;
         }
         if (!watcher.getPersistentData().getBoolean(NIGHT_FORM)) return;
