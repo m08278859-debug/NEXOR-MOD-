@@ -38,6 +38,7 @@ tasks.withType(ProcessResources).configureEach {
     // Extract the converted GEO planet meshes as normal Minecraft item model resources.
     from(zipTree(file('NEXOR_Lab_Model_Pack_A.zip')))
     from(zipTree(file('NEXOR_Item_Model_Pack_A.zip')))
+    from(zipTree(file('NEXOR_Dimension_Model_Batch_A.zip')))
 }
 tasks.named('jar', Jar).configure {
     manifest {

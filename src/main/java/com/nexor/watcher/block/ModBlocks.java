@@ -137,5 +137,17 @@ public final class ModBlocks {
     public static final RegistryObject<Item> CHEMICAL_STATION_ITEM = BLOCK_ITEMS.register("chemical_station", () -> new BlockItem(CHEMICAL_STATION.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_TABLE_ITEM = BLOCK_ITEMS.register("lab_table", () -> new BlockItem(LAB_TABLE.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> DIMENSION_STABILIZER = BLOCKS.register("dimension_stabilizer", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+    public static final RegistryObject<Block> DIMENSION_CONTROLLER = BLOCKS.register("dimension_controller", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+    public static final RegistryObject<Block> ANCIENT_COMPUTER = BLOCKS.register("ancient_computer", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+    public static final RegistryObject<Block> DEFENSE_MECHANISM = BLOCKS.register("defense_mechanism", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+    public static final RegistryObject<Block> MECHANICAL_DOOR = BLOCKS.register("mechanical_door", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+
+    public static final RegistryObject<Item> DIMENSION_STABILIZER_ITEM = BLOCK_ITEMS.register("dimension_stabilizer", () -> new BlockItem(DIMENSION_STABILIZER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DIMENSION_CONTROLLER_ITEM = BLOCK_ITEMS.register("dimension_controller", () -> new BlockItem(DIMENSION_CONTROLLER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ANCIENT_COMPUTER_ITEM = BLOCK_ITEMS.register("ancient_computer", () -> new BlockItem(ANCIENT_COMPUTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> DEFENSE_MECHANISM_ITEM = BLOCK_ITEMS.register("defense_mechanism", () -> new BlockItem(DEFENSE_MECHANISM.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MECHANICAL_DOOR_ITEM = BLOCK_ITEMS.register("mechanical_door", () -> new BlockItem(MECHANICAL_DOOR.get(), new Item.Properties()));
+
     private ModBlocks() {}
 }
