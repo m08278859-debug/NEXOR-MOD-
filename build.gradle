@@ -24,6 +24,8 @@ minecraft {
 repositories { }
 dependencies { minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}" }
 tasks.withType(ProcessResources).configureEach {
+    // Existing source resources take precedence over overlapping model-pack archives.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     var replaceProperties = [
         minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
         forge_version: forge_version, forge_version_range: forge_version_range,
