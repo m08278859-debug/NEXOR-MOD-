@@ -2,7 +2,7 @@ package com.nexor.watcher.events;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 final class WatcherCipher {
     enum Type { CAESAR, ATBASH, VIGENERE, BILL, MORSE }
@@ -25,7 +25,7 @@ final class WatcherCipher {
 
     private WatcherCipher() {}
 
-    static Type randomType(Random random, Type previous) {
+    static Type randomType(RandomSource random, Type previous) {
         Type next;
         do { next = Type.values()[random.nextInt(Type.values().length)]; }
         while (next == previous);
