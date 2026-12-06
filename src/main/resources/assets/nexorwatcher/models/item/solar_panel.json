@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "nexorwatcher:item/solar_panel",
-    "panel": "nexorwatcher:item/solar_panel"
+    "particle": "nexorwatcher:item/solar_panel_array",
+    "panel": "nexorwatcher:item/solar_panel_array"
   },
   "gui_light": "front",
   "elements": [
