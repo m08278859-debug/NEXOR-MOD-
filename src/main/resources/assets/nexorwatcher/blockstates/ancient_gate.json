@@ -1,10 +1,10 @@
 {
   "variants": {
     "open=false": {
-      "model": "nexorwatcher:block/ancient_resonator"
+      "model": "nexorwatcher:block/ancient_gate"
     },
     "open=true": {
-      "model": "nexorwatcher:block/ancient_resonator_active"
+      "model": "nexorwatcher:block/ancient_gate_active"
     }
   }
 }
