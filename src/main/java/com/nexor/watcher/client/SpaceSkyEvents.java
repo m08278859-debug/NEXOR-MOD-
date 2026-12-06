@@ -38,7 +38,7 @@ public final class SpaceSkyEvents {
                 || !mc.level.dimension().equals(SpaceNavigatorItem.SPACE_DIMENSION)) return;
 
         // Refresh a modest batch every half-second; particles fade naturally between batches.
-        if (mc.level.getGameTime() % 10L != 0L) return;
+        if (mc.level.getGameTime() % 20L != 0L) return;
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
 
         for (int i = 0; i < STAR_SEEDS.length; i++) {
