@@ -53,6 +53,7 @@ public class AncientResonatorBlock extends Block {
             level.setBlock(pos, state.setValue(ACTIVE, true), 3);
             level.scheduleTick(pos, this, PULSE_TICKS);
             level.updateNeighborsAt(pos, this);
+            openNearbyAncientGate(level, pos);
             level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8F, 0.65F);
             player.displayClientMessage(Component.literal("§bДРЕВНИЙ РЕЗОНАТОР АКТИВИРОВАН — 12 СЕКУНД"), true);
         }
@@ -65,6 +66,33 @@ public class AncientResonatorBlock extends Block {
         level.setBlock(pos, state.setValue(ACTIVE, false), 3);
         level.updateNeighborsAt(pos, this);
         level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.7F, 0.55F);
+    }
+
+    /**
+     * A charged resonator synchronizes with the nearest ancient gate in its local ruin.
+     * The gate uses its own scheduled close tick, so the opening remains server-authoritative.
+     */
+    private static void openNearbyAncientGate(Level level, BlockPos origin) {
+        BlockPos nearest = null;
+        double nearestDistance = 13.0D * 13.0D;
+        for (BlockPos target : BlockPos.betweenClosed(
+                origin.offset(-12, -4, -12), origin.offset(12, 4, 12))) {
+            if (!level.getBlockState(target).is(com.nexor.watcher.block.ModBlocks.ANCIENT_GATE.get())) continue;
+            double distance = target.distSqr(origin);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = target.immutable();
+            }
+        }
+        if (nearest != null) {
+            BlockState gate = level.getBlockState(nearest);
+            if (!gate.getValue(com.nexor.watcher.block.AncientGateBlock.OPEN)) {
+                level.setBlock(nearest, gate.setValue(com.nexor.watcher.block.AncientGateBlock.OPEN, true), 3);
+                level.scheduleTick(nearest, com.nexor.watcher.block.ModBlocks.ANCIENT_GATE.get(), 20 * 12);
+                level.updateNeighborsAt(nearest, com.nexor.watcher.block.ModBlocks.ANCIENT_GATE.get());
+                level.playSound(null, nearest, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.65F);
+            }
+        }
     }
 
     private static ItemStack findShard(Player player) {
