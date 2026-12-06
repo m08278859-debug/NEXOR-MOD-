@@ -8,8 +8,8 @@ final class WatcherCipher {
     enum Type { CAESAR, ATBASH, VIGENERE, BILL, MORSE }
     private static final String LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static final String CYRILLIC = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-    private static final String BILL_LATIN = "⍜⌖⟟⏃⏚⏃⍙⍜⏃⟒⍜⍙⍜⏃⟟⍜⏃⍙⟒⏃⍜⟟⏃⍙⍜⏃⟟";
-    private static final String BILL_CYRILLIC = "⍜⌖⟟⏃⏚⏃⍙⍜⏃⟒⍜⍙⍜⏃⟟⍜⏃⍙⟒⏃⍜⟟⏃⍙⍜⏃⟟⍜⏃⟒⍙⟟⏚⍜⏃⟒⍙";
+    private static final String BILL_LATIN = "☉☽☾☼★☆✦✧✩✪✫✬✭✮✯✰⚝⚹⚷⚶⚵⚴⚳⚲⚱⚰";
+    private static final String BILL_CYRILLIC = "☉☽☾☼★☆✦✧✩✪✫✬✭✮✯✰⚝⚹⚷⚶⚵⚴⚳⚲⚱⚰⚿♜♞♝♛♚♟";
     private static final String[] LATIN_MORSE = {
         ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---",
         "-.-", ".-..", "--", "-.", "---", ".--.", "--.-", ".-.", "...", "-",
