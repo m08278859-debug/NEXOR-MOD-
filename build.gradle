@@ -115,9 +115,8 @@ tasks.register('verifyNexorAssets') {
             }
         }
 
-        // Validate PNG container structure and every chunk CRC. ImageIO is deliberately
-        // not used here: some valid Minecraft PNG variants are not decoded consistently
-        // by the headless JDK image plugin used on CI runners.
+        // Validate PNG chunks, CRCs, dimensions and the complete zlib/DEFLATE pixel stream.
+        // This catches files that have a valid header but broken or truncated image data.
         fileTree(new File(assets, 'nexorwatcher/textures')).matching { include '**/*.png' }.files.each { png ->
             try {
                 byte[] bytes = png.bytes
@@ -129,6 +128,13 @@ tasks.register('verifyNexorAssets') {
                 int offset = 8
                 boolean hasHeader = false
                 boolean hasEnd = false
+                boolean hasImageData = false
+                int width = 0
+                int height = 0
+                int bitDepth = 0
+                int colorType = -1
+                int interlace = -1
+                def idat = new java.io.ByteArrayOutputStream()
                 while (offset + 12 <= bytes.length) {
                     long chunkLength = ((bytes[offset] & 255L) << 24) | ((bytes[offset + 1] & 255L) << 16) |
                         ((bytes[offset + 2] & 255L) << 8) | (bytes[offset + 3] & 255L)
@@ -139,18 +145,59 @@ tasks.register('verifyNexorAssets') {
                     String chunkType = new String(bytes, offset + 4, 4, 'US-ASCII')
                     java.util.zip.CRC32 crc = new java.util.zip.CRC32()
                     crc.update(bytes, offset + 4, (int) chunkLength + 4)
-                    int crcOffset = offset + 8 + (int) chunkLength
+                    int dataOffset = offset + 8
+                    int crcOffset = dataOffset + (int) chunkLength
                     long storedCrc = ((bytes[crcOffset] & 255L) << 24) | ((bytes[crcOffset + 1] & 255L) << 16) |
                         ((bytes[crcOffset + 2] & 255L) << 8) | (bytes[crcOffset + 3] & 255L)
                     if (crc.value != storedCrc) errors << "PNG chunk CRC mismatch (${chunkType}) in ${png}"
-                    if (chunkType == 'IHDR') hasHeader = true
-                    offset = crcOffset + 4
-                    if (chunkType == 'IEND') {
+                    if (chunkType == 'IHDR') {
+                        if (chunkLength != 13) errors << "Invalid PNG IHDR length in ${png}"
+                        else {
+                            width = ((bytes[dataOffset] & 255) << 24) | ((bytes[dataOffset + 1] & 255) << 16) |
+                                ((bytes[dataOffset + 2] & 255) << 8) | (bytes[dataOffset + 3] & 255)
+                            height = ((bytes[dataOffset + 4] & 255) << 24) | ((bytes[dataOffset + 5] & 255) << 16) |
+                                ((bytes[dataOffset + 6] & 255) << 8) | (bytes[dataOffset + 7] & 255)
+                            bitDepth = bytes[dataOffset + 8] & 255
+                            colorType = bytes[dataOffset + 9] & 255
+                            if (width <= 0 || height <= 0 || width > 16384 || height > 16384)
+                                errors << "Invalid PNG dimensions ${width}x${height} in ${png}"
+                            if ((bytes[dataOffset + 10] & 255) != 0 || (bytes[dataOffset + 11] & 255) != 0)
+                                errors << "Unsupported PNG compression/filter method in ${png}"
+                            interlace = bytes[dataOffset + 12] & 255
+                            hasHeader = true
+                        }
+                    } else if (chunkType == 'IDAT') {
+                        hasImageData = true
+                        idat.write(bytes, dataOffset, (int) chunkLength)
+                    } else if (chunkType == 'IEND') {
                         hasEnd = true
+                        offset = crcOffset + 4
                         break
                     }
+                    offset = crcOffset + 4
                 }
-                if (!hasHeader || !hasEnd || offset != bytes.length) errors << "Incomplete PNG structure: ${png}"
+                if (!hasHeader || !hasEnd || !hasImageData || offset != bytes.length)
+                    errors << "Incomplete PNG structure or missing IDAT: ${png}"
+                if (hasHeader && hasImageData && width > 0 && height > 0) {
+                    int channels = [0:1, 2:3, 3:1, 4:2, 6:4][colorType] ?: 0
+                    if (channels == 0 || !(bitDepth in [1, 2, 4, 8, 16]) || !(interlace in [0, 1])) {
+                        errors << "Unsupported PNG color format in ${png}"
+                    } else {
+                        def inflater = new java.util.zip.InflaterInputStream(new java.io.ByteArrayInputStream(idat.toByteArray()))
+                        long decodedBytes = 0
+                        byte[] buffer = new byte[8192]
+                        int read
+                        while ((read = inflater.read(buffer)) != -1) decodedBytes += read
+                        inflater.close()
+                        if (decodedBytes <= 0) errors << "PNG pixel stream is empty: ${png}"
+                        if (interlace == 0) {
+                            long rowBytes = ((long) width * channels * bitDepth + 7L) / 8L
+                            long expectedBytes = height * (rowBytes + 1L)
+                            if (decodedBytes != expectedBytes)
+                                errors << "PNG pixel data length mismatch in ${png}: expected ${expectedBytes}, got ${decodedBytes}"
+                        }
+                    }
+                }
             } catch (Exception ex) {
                 errors << "PNG validation error: ${png}: ${ex.message}"
             }
