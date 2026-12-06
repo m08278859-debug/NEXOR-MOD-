@@ -1,0 +1,144 @@
+{
+  "textures": {
+    "particle": "nexorwatcher:block/nexor_material_atlas",
+    "all": "nexorwatcher:block/nexor_material_atlas"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        12,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        12,
+        3
+      ],
+      "to": [
+        14,
+        16,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            32,
+            16,
+            48,
+            32
+          ]
+        }
+      }
+    }
+  ]
+}
