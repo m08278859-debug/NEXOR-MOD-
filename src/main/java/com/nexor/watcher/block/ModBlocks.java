@@ -1,0 +1,95 @@
+package com.nexor.watcher.block;
+
+import com.nexor.watcher.NexorWatcher;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModBlocks {
+    public static final DeferredRegister<Block> BLOCKS =
+        DeferredRegister.create(ForgeRegistries.BLOCKS, NexorWatcher.MODID);
+    public static final DeferredRegister<Item> BLOCK_ITEMS =
+        DeferredRegister.create(ForgeRegistries.ITEMS, NexorWatcher.MODID);
+
+    public static final RegistryObject<Block> CONTAINMENT_WALL = BLOCKS.register("containment_wall",
+        () -> new Block(BlockBehaviour.Properties.of().strength(8.0F, 18.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> LAB_PANEL = BLOCKS.register("lab_panel",
+        () -> new Block(BlockBehaviour.Properties.of().strength(3.0F, 6.0F)));
+    public static final RegistryObject<Block> LAB_FLOOR = BLOCKS.register("lab_floor",
+        () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 9.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> LAB_CEILING = BLOCKS.register("lab_ceiling",
+        () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 9.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> ROCKET_HULL = BLOCKS.register("rocket_hull",
+        () -> new Block(BlockBehaviour.Properties.of().strength(5.0F, 10.0F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> ROCKET_ENGINE_BLOCK = BLOCKS.register("rocket_engine_block",
+        () -> new RocketEngineBlock(BlockBehaviour.Properties.of().strength(6.0F, 12.0F).noOcclusion().requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> ROCKET_FIN_BLOCK = BLOCKS.register("rocket_fin_block",
+        () -> new RocketFinBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> SOLAR_PANEL_SURFACE = BLOCKS.register("solar_panel_surface",
+        () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).noOcclusion().lightLevel(s -> 2)));
+    public static final RegistryObject<Block> LOCATION_COMPUTER = BLOCKS.register("location_computer",
+        () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
+    public static final RegistryObject<Block> SPACE_STATION_COMPUTER = BLOCKS.register("space_station_computer",
+        () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 9)));
+    public static final RegistryObject<Block> LAB_GENERATOR = BLOCKS.register("lab_generator",
+        () -> new LabGeneratorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).lightLevel(s -> s.getValue(LabGeneratorBlock.ACTIVE) ? 12 : 0)));
+    public static final RegistryObject<Block> LAB_ACCESS_DOOR_1 = BLOCKS.register("lab_access_door_1",
+        () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 1));
+    public static final RegistryObject<Block> LAB_ACCESS_DOOR_2 = BLOCKS.register("lab_access_door_2",
+        () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 2));
+    public static final RegistryObject<Block> LAB_ACCESS_DOOR_3 = BLOCKS.register("lab_access_door_3",
+        () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 3));
+    public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
+        () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
+    public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
+        () -> new SignalRelayBlock(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).lightLevel(s -> s.getValue(SignalRelayBlock.ACTIVE) ? 7 : 0)));
+    public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
+    public static final RegistryObject<Block> EARTH_LAND = BLOCKS.register("earth_land", () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F)));
+    public static final RegistryObject<Block> ASTRA_SURFACE = BLOCKS.register("astra_surface", () -> new Block(BlockBehaviour.Properties.of().strength(3.0F, 5.0F)));
+    public static final RegistryObject<Block> CRYON_SURFACE = BLOCKS.register("cryon_surface", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 3.0F)));
+    public static final RegistryObject<Block> FERRUM_SURFACE = BLOCKS.register("ferrum_surface", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 7.0F)));
+
+    public static final RegistryObject<Item> CONTAINMENT_WALL_ITEM = BLOCK_ITEMS.register("containment_wall",
+        () -> new BlockItem(CONTAINMENT_WALL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_PANEL_ITEM = BLOCK_ITEMS.register("lab_panel",
+        () -> new BlockItem(LAB_PANEL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_FLOOR_ITEM = BLOCK_ITEMS.register("lab_floor",
+        () -> new BlockItem(LAB_FLOOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_CEILING_ITEM = BLOCK_ITEMS.register("lab_ceiling",
+        () -> new BlockItem(LAB_CEILING.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ROCKET_HULL_ITEM = BLOCK_ITEMS.register("rocket_hull",
+        () -> new BlockItem(ROCKET_HULL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ROCKET_ENGINE_BLOCK_ITEM = BLOCK_ITEMS.register("rocket_engine_block",
+        () -> new BlockItem(ROCKET_ENGINE_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ROCKET_FIN_BLOCK_ITEM = BLOCK_ITEMS.register("rocket_fin_block",
+        () -> new BlockItem(ROCKET_FIN_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SOLAR_PANEL_SURFACE_ITEM = BLOCK_ITEMS.register("solar_panel_surface",
+        () -> new BlockItem(SOLAR_PANEL_SURFACE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LOCATION_COMPUTER_ITEM = BLOCK_ITEMS.register("location_computer",
+        () -> new BlockItem(LOCATION_COMPUTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SPACE_STATION_COMPUTER_ITEM = BLOCK_ITEMS.register("space_station_computer",
+        () -> new BlockItem(SPACE_STATION_COMPUTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_GENERATOR_ITEM = BLOCK_ITEMS.register("lab_generator",
+        () -> new BlockItem(LAB_GENERATOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_ACCESS_DOOR_1_ITEM = BLOCK_ITEMS.register("lab_access_door_1",
+        () -> new BlockItem(LAB_ACCESS_DOOR_1.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_ACCESS_DOOR_2_ITEM = BLOCK_ITEMS.register("lab_access_door_2",
+        () -> new BlockItem(LAB_ACCESS_DOOR_2.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_ACCESS_DOOR_3_ITEM = BLOCK_ITEMS.register("lab_access_door_3",
+        () -> new BlockItem(LAB_ACCESS_DOOR_3.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
+        () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
+        () -> new BlockItem(SIGNAL_RELAY.get(), new Item.Properties()));
+    public static final RegistryObject<Item> EARTH_OCEAN_ITEM = BLOCK_ITEMS.register("earth_ocean", () -> new BlockItem(EARTH_OCEAN.get(), new Item.Properties()));
+    public static final RegistryObject<Item> EARTH_LAND_ITEM = BLOCK_ITEMS.register("earth_land", () -> new BlockItem(EARTH_LAND.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ASTRA_SURFACE_ITEM = BLOCK_ITEMS.register("astra_surface", () -> new BlockItem(ASTRA_SURFACE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CRYON_SURFACE_ITEM = BLOCK_ITEMS.register("cryon_surface", () -> new BlockItem(CRYON_SURFACE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> FERRUM_SURFACE_ITEM = BLOCK_ITEMS.register("ferrum_surface", () -> new BlockItem(FERRUM_SURFACE.get(), new Item.Properties()));
+
+    private ModBlocks() {}
+}

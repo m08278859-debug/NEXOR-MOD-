@@ -1,0 +1,20 @@
+{
+  "space_ambience": {
+    "sounds": [
+      {"name": "nexorwatcher:space_ambience", "stream": false}
+    ],
+    "subtitle": "subtitles.nexorwatcher.space_ambience"
+  },
+  "orbital_scan": {
+    "sounds": [
+      {"name": "nexorwatcher:orbital_scan", "stream": false}
+    ],
+    "subtitle": "subtitles.nexorwatcher.orbital_scan"
+  },
+  "space_creature_idle": {
+    "sounds": [
+      {"name": "nexorwatcher:space_creature_idle", "stream": false}
+    ],
+    "subtitle": "subtitles.nexorwatcher.space_creature_idle"
+  }
+}

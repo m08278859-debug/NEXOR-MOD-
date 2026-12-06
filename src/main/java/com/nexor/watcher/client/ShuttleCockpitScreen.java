@@ -1,0 +1,56 @@
+package com.nexor.watcher.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.nexor.watcher.entity.SpaceShuttleEntity;
+import com.nexor.watcher.network.ModNetwork;
+import com.nexor.watcher.network.ShuttleControlPacket;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraft.client.gui.components.Button;
+
+@Mod.EventBusSubscriber(value=Dist.CLIENT,modid="nexorwatcher")
+public class ShuttleCockpitScreen extends Screen {
+    private static boolean wasRiding;
+    private static boolean opening;
+    public ShuttleCockpitScreen(){super(Component.literal("NEXOR // COCKPIT"));}
+    @SubscribeEvent public static void clientTick(TickEvent.ClientTickEvent event) {
+        if(event.phase!=TickEvent.Phase.END)return;
+        Minecraft mc=Minecraft.getInstance();
+        boolean riding=mc.player!=null && mc.player.getVehicle() instanceof SpaceShuttleEntity;
+        if(riding && !wasRiding && mc.screen==null) mc.setScreen(new ShuttleCockpitScreen());
+        if(!riding && mc.screen instanceof ShuttleCockpitScreen) mc.setScreen(null);
+        wasRiding=riding;
+    }
+    private void send(String action){ModNetwork.CHANNEL.sendToServer(new ShuttleControlPacket(action));}
+    @Override protected void init(){
+        int cx=width/2, top=height/2-72;
+        addRenderableWidget(Button.builder(Component.literal("ДВИГАТЕЛИ ВКЛ / ВЫКЛ"),b->send("engine")).bounds(cx-105,top,210,20).build());
+        addRenderableWidget(Button.builder(Component.literal("ТЯГА −"),b->send("throttle_down")).bounds(cx-105,top+25,100,20).build());
+        addRenderableWidget(Button.builder(Component.literal("ТЯГА +"),b->send("throttle_up")).bounds(cx+5,top+25,100,20).build());
+        addRenderableWidget(Button.builder(Component.literal("НАБОР ВЫСОТЫ"),b->send("ascend")).bounds(cx-105,top+50,100,20).build());
+        addRenderableWidget(Button.builder(Component.literal("СНИЖЕНИЕ"),b->send("descend")).bounds(cx+5,top+50,100,20).build());
+        addRenderableWidget(Button.builder(Component.literal("РАЗВЕРНУТЬ КОСМИЧЕСКУЮ БАЗУ"),b->send("deploy_base")).bounds(cx-105,top+78,210,22).build());
+        addRenderableWidget(Button.builder(Component.literal("ЗАКРЫТЬ КАБИНУ"),b->onClose()).bounds(cx-70,top+108,140,20).build());
+    }
+    @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partialTick){
+        renderBackground(g);
+        int cx=width/2;
+        g.fill(cx-122,height/2-104,cx+122,height/2+140,0xE0101B2A);
+        g.fill(cx-119,height/2-101,cx+119,height/2+137,0xFF263D50);
+        g.drawCenteredString(font,"NEXOR // ПАНЕЛЬ УПРАВЛЕНИЯ",cx,height/2-95,0xFF75E6FF);
+        g.drawCenteredString(font,"Зажми ПКМ и веди мышь — управление курсом",cx,height/2-82,0xFFE5F5FF);
+        super.render(g,mouseX,mouseY,partialTick);
+    }
+    @Override public boolean mouseDragged(double mouseX,double mouseY,int button,double dragX,double dragY){
+        if(button==1 && Minecraft.getInstance().player!=null){Minecraft.getInstance().player.turn(dragX*3.2D,dragY*3.2D);return true;}
+        return super.mouseDragged(mouseX,mouseY,button,dragX,dragY);
+    }
+    @Override public boolean isPauseScreen(){return false;}
+    @Override public void onClose(){Minecraft.getInstance().setScreen(null);}
+}

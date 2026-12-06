@@ -1,0 +1,20 @@
+{
+  "textures": { "particle": "nexorwatcher:block/rocket_fin_block", "all": "nexorwatcher:block/rocket_fin_block" },
+  "elements": [
+    { "from": [6, 0, 6], "to": [10, 16, 10], "faces": {
+      "north": {"texture":"#all"}, "south":{"texture":"#all"}, "east":{"texture":"#all"}, "west":{"texture":"#all"}, "up":{"texture":"#all"}, "down":{"texture":"#all"}
+    }},
+    { "from": [1, 2, 6], "to": [7, 14, 10], "faces": {
+      "north": {"texture":"#all"}, "south":{"texture":"#all"}, "east":{"texture":"#all"}, "west":{"texture":"#all"}, "up":{"texture":"#all"}, "down":{"texture":"#all"}
+    }},
+    { "from": [9, 2, 6], "to": [15, 14, 10], "faces": {
+      "north": {"texture":"#all"}, "south":{"texture":"#all"}, "east":{"texture":"#all"}, "west":{"texture":"#all"}, "up":{"texture":"#all"}, "down":{"texture":"#all"}
+    }},
+    { "from": [6, 4, 1], "to": [10, 12, 7], "faces": {
+      "north": {"texture":"#all"}, "south":{"texture":"#all"}, "east":{"texture":"#all"}, "west":{"texture":"#all"}, "up":{"texture":"#all"}, "down":{"texture":"#all"}
+    }},
+    { "from": [6, 4, 9], "to": [10, 12, 15], "faces": {
+      "north": {"texture":"#all"}, "south":{"texture":"#all"}, "east":{"texture":"#all"}, "west":{"texture":"#all"}, "up":{"texture":"#all"}, "down":{"texture":"#all"}
+    }}
+  ]
+}

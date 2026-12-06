@@ -1,0 +1,10 @@
+{
+  "id": "earth",
+  "name": "Earth",
+  "model": "voxel_sphere",
+  "radius_blocks": 20,
+  "texture": "nexorwatcher:environment/earth_surface",
+  "description": "Blue ocean and green-brown continents.",
+  "land_block": "nexorwatcher:earth_land",
+  "ocean_block": "nexorwatcher:earth_ocean"
+}
