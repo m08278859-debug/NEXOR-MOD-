@@ -232,9 +232,9 @@ public final class LabComputerScreen extends Screen {
         if (bootTicks < 45) {
             g.drawString(font, "NEXOR FACILITY BIOS v4.8", panelX + 24, panelY + 52, 0xFF8DEBFF, false);
             g.drawString(font, "ПРОВЕРКА ПАМЯТИ И СИСТЕМНЫХ УЗЛОВ...", panelX + 24, panelY + 78, 0xFFD0D8DC, false);
-            g.drawString(font, "ЗАГРУЗКА СИСТЕМЫ: " + bootTicks + "%", panelX + 24, panelY + 104, 0xFF64C98B, false);
+            g.drawString(font, "ЗАГРУЗКА СИСТЕМЫ: " + Math.min(100, bootTicks + 1) + "%", panelX + 24, panelY + 104, 0xFF64C98B, false);
             g.fill(panelX + 24, panelY + 124, panelX + 382, panelY + 132, 0xFF263B46);
-            g.fill(panelX + 24, panelY + 124, panelX + 24 + (358 * Math.min(100, bootTicks) / 100), panelY + 132, 0xFF54C9E8);
+            g.fill(panelX + 24, panelY + 124, panelX + 24 + (358 * Math.min(100, bootTicks + 1) / 100), panelY + 132, 0xFF54C9E8);
             super.render(g, mouseX, mouseY, partialTick);
             return;
         }
@@ -253,7 +253,7 @@ public final class LabComputerScreen extends Screen {
             g.drawString(font, greeting.substring(0, Math.min(greeting.length(), reveal)), panelX + 88, panelY + 83, 0xFFFFFFFF, false);
             g.drawString(font, "ЗАГРУЗКА СИСТЕМЫ: " + bootTicks + "%", panelX + 88, panelY + 104, 0xFF64C98B, false);
             g.fill(panelX + 88, panelY + 118, panelX + 382, panelY + 126, 0xFF263B46);
-            g.fill(panelX + 88, panelY + 118, panelX + 88 + (294 * Math.min(100, bootTicks) / 100), panelY + 126, 0xFF54C9E8);
+            g.fill(panelX + 88, panelY + 118, panelX + 88 + (294 * Math.min(100, bootTicks + 1) / 100), panelY + 126, 0xFF54C9E8);
             super.render(g, mouseX, mouseY, partialTick);
             return;
         }
