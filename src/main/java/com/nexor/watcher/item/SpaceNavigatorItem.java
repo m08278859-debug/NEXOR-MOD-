@@ -68,11 +68,11 @@ public class SpaceNavigatorItem extends Item {
             int next = (serverPlayer.getPersistentData().getInt(DESTINATION) + 1) % 4;
             serverPlayer.getPersistentData().putInt(DESTINATION, next);
             if (next == 3) {
-                ServerLevel overworld = serverPlayer.getServer().overworld();
-                var spawn = overworld.getSharedSpawnPos();
-                serverPlayer.teleportTo(overworld, spawn.getX() + 120.5D, 221.2D,
-                    spawn.getZ() + 120.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
-                serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: ВОЗВРАТ НА ОРБИТАЛЬНУЮ СТАНЦИЮ."), false);
+                // Earth is the fourth planet in the deep-space dimension, not a
+                // high-altitude waypoint in the Overworld above the laboratory.
+                serverPlayer.teleportTo(space, -499.5D, 102.2D, 0.5D,
+                    serverPlayer.getYRot(), serverPlayer.getXRot());
+                serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: ЗЕМЛЯ. ПОСАДКА НА ПЛАНЕТАРНУЮ ПЛОЩАДКУ."), false);
             } else {
                 double[] xs = {0.5D, 500.5D, 1000.5D};
                 String[] names = {"АСТРА", "КРИОН", "ФЕРРУМ"};
