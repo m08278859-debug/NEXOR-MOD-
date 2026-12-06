@@ -70,7 +70,7 @@ sourceSets.main.resources.srcDir(generatedTextureDir)
 tasks.register('generateNexorTextures') {
     outputs.dir(generatedTextureDir)
     doLast {
-        def root = generatedTextureDir.get().dir('assets/nexor/textures/block/generated').asFile
+        def root = generatedTextureDir.get().dir('assets/nexorwatcher/textures/block/generated').asFile
         root.mkdirs()
         def palettes = [
             [name:'lab_brushed_steel', base:[104,116,126], accent:[151,163,171]],
