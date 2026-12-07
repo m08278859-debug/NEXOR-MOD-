@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "active=false": {
+      "model": "nexorwatcher:block/dimension_controller"
+    },
+    "active=true": {
       "model": "nexorwatcher:block/dimension_controller"
     }
   }

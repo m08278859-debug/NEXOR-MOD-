@@ -138,8 +138,8 @@ public final class ModBlocks {
     public static final RegistryObject<Item> LAB_TABLE_ITEM = BLOCK_ITEMS.register("lab_table", () -> new BlockItem(LAB_TABLE.get(), new Item.Properties()));
 
     public static final RegistryObject<Block> DIMENSION_STABILIZER = BLOCKS.register("dimension_stabilizer", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
-    public static final RegistryObject<Block> DIMENSION_CONTROLLER = BLOCKS.register("dimension_controller", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
-    public static final RegistryObject<Block> ANCIENT_COMPUTER = BLOCKS.register("ancient_computer", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+    public static final RegistryObject<Block> DIMENSION_CONTROLLER = BLOCKS.register("dimension_controller", () -> new DimensionControllerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().lightLevel(s -> s.getValue(DimensionControllerBlock.ACTIVE) ? 10 : 0)));
+    public static final RegistryObject<Block> ANCIENT_COMPUTER = BLOCKS.register("ancient_computer", () -> new AncientComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().lightLevel(s -> 5)));
     public static final RegistryObject<Block> DEFENSE_MECHANISM = BLOCKS.register("defense_mechanism", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
     public static final RegistryObject<Block> MECHANICAL_DOOR = BLOCKS.register("mechanical_door", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
 
