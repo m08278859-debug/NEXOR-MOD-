@@ -37,6 +37,11 @@ public class SpaceShuttleEntity extends Entity {
   }
  }
  @Override protected boolean canAddPassenger(Entity passenger){return this.getPassengers().isEmpty()&&passenger instanceof Player;}
- @Override public double getPassengersRidingOffset(){return 0.52D;}
+ @Override public net.minecraft.world.InteractionResult interact(Player player, net.minecraft.world.InteractionHand hand) {
+  if (this.getPassengers().isEmpty() && player.startRiding(this))
+   return net.minecraft.world.InteractionResult.sidedSuccess(this.level().isClientSide);
+  return net.minecraft.world.InteractionResult.PASS;
+ }
+ @Override public double getPassengersRidingOffset(){return 5.0D;}
  @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

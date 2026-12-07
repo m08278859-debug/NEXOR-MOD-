@@ -26,7 +26,7 @@ public class SpaceShuttleRenderer extends EntityRenderer<SpaceShuttleEntity> {
     public void render(SpaceShuttleEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        poseStack.translate(0.0D, 0.28D, 0.0D);
+        poseStack.translate(0.0D, 4.25D, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(-entity.getXRot()));
         poseStack.scale(0.085F, -0.085F, -0.085F);

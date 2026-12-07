@@ -4,6 +4,7 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.item.OxygenCanisterItem;
 import com.nexor.watcher.item.SpaceNavigatorItem;
+import com.nexor.watcher.entity.SpaceShuttleEntity;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -87,43 +89,24 @@ public final class SpaceProgramEvents {
         BlockPos spawn = level.getSharedSpawnPos();
         int stage = player.getPersistentData().getInt(STAGE);
         if (stage == 0) {
-            if (countItem(player, ModItems.FUEL_CELL.get()) < 3
-                    || countItem(player, ModItems.ROCKET_ENGINE.get()) < 1
-                    || countItem(player, ModItems.ROCKET_FINS.get()) < 4) {
-                message(player, "СБОРКА НЕ ЗАВЕРШЕНА: НУЖНЫ 3 ТОПЛИВНЫХ МОДУЛЯ, 1 ДВИГАТЕЛЬ И 4 СТАБИЛИЗАТОРА.");
-                return;
-            }
-            // Verify the actual in-world hull before consuming the player's components.
             int rocketX = spawn.getX() + 52;
             int rocketZ = spawn.getZ();
             int rocketY = findLaunchPadY(level, rocketX, rocketZ);
             if (rocketY < 0) { message(player, "СТАРТОВАЯ ПЛОЩАДКА НЕ НАЙДЕНА."); return; }
-            int hullPieces = 0;
-            for (int dy = 1; dy <= 8; dy++) for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++)
-                    if (level.getBlockState(new BlockPos(rocketX + dx, rocketY + dy, rocketZ + dz)).is(ModBlocks.ROCKET_HULL.get()))
-                        hullPieces++;
-            if (level.getBlockState(new BlockPos(rocketX, rocketY + 9, rocketZ)).is(ModBlocks.ROCKET_HULL.get())) hullPieces++;
-            if (hullPieces < 64) { message(player, "КОРПУС РАКЕТЫ НЕПОЛНЫЙ: НЕ ХВАТАЕТ СЕКЦИЙ ОБШИВКИ."); return; }
-            if (!consume(player, ModItems.FUEL_CELL.get(), 3)
-                    || !consume(player, ModItems.ROCKET_ENGINE.get(), 1)
-                    || !consume(player, ModItems.ROCKET_FINS.get(), 4)) {
-                message(player, "ОШИБКА МОНТАЖА: ПРОВЕРЬ КОМПЛЕКТ ДЕТАЛЕЙ.");
+            if (findPlacedRocket(level, rocketX, rocketY, rocketZ) == null) {
+                message(player, "СНАЧАЛА УСТАНОВИ ГОТОВУЮ РАКЕТУ ИЗ ТВОРЧЕСКОГО ИНВЕНТАРЯ НА СТАРТОВУЮ ПЛОЩАДКУ.");
                 return;
             }
-            // Physically install the engine and four stabilizer blocks around the hull.
-            level.setBlock(new BlockPos(rocketX, rocketY + 1, rocketZ),
-                ModBlocks.ROCKET_ENGINE_BLOCK.get().defaultBlockState(), 3);
-            level.setBlock(new BlockPos(rocketX - 2, rocketY + 1, rocketZ),
-                ModBlocks.ROCKET_FIN_BLOCK.get().defaultBlockState(), 3);
-            level.setBlock(new BlockPos(rocketX + 2, rocketY + 1, rocketZ),
-                ModBlocks.ROCKET_FIN_BLOCK.get().defaultBlockState(), 3);
-            level.setBlock(new BlockPos(rocketX, rocketY + 1, rocketZ - 2),
-                ModBlocks.ROCKET_FIN_BLOCK.get().defaultBlockState(), 3);
-            level.setBlock(new BlockPos(rocketX, rocketY + 1, rocketZ + 2),
-                ModBlocks.ROCKET_FIN_BLOCK.get().defaultBlockState(), 3);
+            if (countItem(player, ModItems.FUEL_CELL.get()) < 3) {
+                message(player, "ДЛЯ ЗАПРАВКИ НУЖНЫ 3 ТОПЛИВНЫХ МОДУЛЯ.");
+                return;
+            }
+            if (!consume(player, ModItems.FUEL_CELL.get(), 3)) {
+                message(player, "ОШИБКА ЗАПРАВКИ: ПРОВЕРЬ ТОПЛИВНЫЕ МОДУЛИ.");
+                return;
+            }
             player.getPersistentData().putInt(STAGE, 1);
-            message(player, "ДВИГАТЕЛЬ, СТАБИЛИЗАТОРЫ И ТОПЛИВО УСТАНОВЛЕНЫ. ТЕПЕРЬ НУЖЕН КЛЮЧ ЗАПУСКА.");
+            message(player, "РАКЕТА ПРОВЕРЕНА И ЗАПРАВЛЕНА. ТЕПЕРЬ НУЖЕН КЛЮЧ ЗАПУСКА.");
         } else if (stage == 1) {
             if (!consume(player, ModItems.LAUNCH_KEY.get(), 1)) {
                 message(player, "ДОСТУП ЗАКРЫТ. НАЙДИ КЛЮЧ ЗАПУСКА В КОМПЛЕКСЕ."); return;
@@ -135,8 +118,8 @@ public final class SpaceProgramEvents {
             int rocketX = spawn.getX() + 52;
             int rocketZ = spawn.getZ();
             int rocketY = findLaunchPadY(level, rocketX, rocketZ);
-            if (rocketY < 0 || !isAssembledRocket(level, rocketX, rocketY, rocketZ)) {
-                message(player, "ПРЕДПОЛЁТНАЯ ПРОВЕРКА: КОРПУС, ДВИГАТЕЛЬ И 4 СТАБИЛИЗАТОРА ДОЛЖНЫ БЫТЬ УСТАНОВЛЕНЫ.");
+            if (rocketY < 0 || findPlacedRocket(level, rocketX, rocketY, rocketZ) == null) {
+                message(player, "ПРЕДПОЛЁТНАЯ ПРОВЕРКА: ГОТОВАЯ РАКЕТА ДОЛЖНА СТОЯТЬ НА СТАРТОВОЙ ПЛОЩАДКЕ.");
                 return;
             }
             if (player.getPersistentData().getInt(OxygenCanisterItem.OXYGEN_KEY) <= 0) {
@@ -220,8 +203,11 @@ public final class SpaceProgramEvents {
             BlockPos engine = new BlockPos(spawn.getX() + 52,
                 player.getPersistentData().getInt("nexor_rocket_base_y") + 1 + rise,
                 spawn.getZ());
-            // Move the assembled block-built rocket in short increments for a continuous ascent.
-            if (flight % 4 == 0) liftRocket(player);
+            // Move the complete placed rocket entity upward instead of lifting a stack of blocks.
+            SpaceShuttleEntity launchedRocket = findPlacedRocket(flightLevel, spawn.getX() + 52,
+                player.getPersistentData().getInt("nexor_rocket_base_y") + rise, spawn.getZ());
+            if (launchedRocket != null && flight % 4 == 0)
+                launchedRocket.setPos(launchedRocket.getX(), launchedRocket.getY() + 1.0D, launchedRocket.getZ());
             // Exhaust remains attached to the moving engine instead of the player watching from the pad.
             if (flight % 2 == 0) {
                 flightLevel.sendParticles(ParticleTypes.FLAME, engine.getX() + 0.5D, engine.getY() - 0.25D,
@@ -336,21 +322,14 @@ public final class SpaceProgramEvents {
         return -1;
     }
 
-    private static boolean isAssembledRocket(ServerLevel level, int x, int y, int z) {
-        int hullPieces = 0;
-        for (int dy = 1; dy <= 8; dy++) {
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                if (level.getBlockState(new BlockPos(x + dx, y + dy, z + dz)).is(ModBlocks.ROCKET_HULL.get()))
-                    hullPieces++;
-            }
-        }
-        if (level.getBlockState(new BlockPos(x, y + 9, z)).is(ModBlocks.ROCKET_HULL.get())) hullPieces++;
-        if (hullPieces < 63) return false; // one of the 64 hull positions is occupied by the installed engine.
-        if (!level.getBlockState(new BlockPos(x, y + 1, z)).is(ModBlocks.ROCKET_ENGINE_BLOCK.get())) return false;
-        return level.getBlockState(new BlockPos(x - 2, y + 1, z)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
-            && level.getBlockState(new BlockPos(x + 2, y + 1, z)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
-            && level.getBlockState(new BlockPos(x, y + 1, z - 2)).is(ModBlocks.ROCKET_FIN_BLOCK.get())
-            && level.getBlockState(new BlockPos(x, y + 1, z + 2)).is(ModBlocks.ROCKET_FIN_BLOCK.get());
+    private static SpaceShuttleEntity findPlacedRocket(ServerLevel level, int x, int padY, int z) {
+        AABB searchArea = new AABB(x - 2.5D, padY + 1.0D, z - 2.5D,
+            x + 3.5D, padY + 14.0D, z + 3.5D);
+        return level.getEntitiesOfClass(SpaceShuttleEntity.class, searchArea,
+            rocket -> rocket.isAlive() && Math.abs(rocket.getX() - (x + 0.5D)) < 2.0D
+                && Math.abs(rocket.getZ() - (z + 0.5D)) < 2.0D)
+            .stream().min(java.util.Comparator.comparingDouble(rocket ->
+                Math.abs(rocket.getY() - (padY + 1.0D)))).orElse(null);
     }
 
     private static void buildOrbitalArrivalModule(ServerLevel level, BlockPos center) {
@@ -437,30 +416,6 @@ public final class SpaceProgramEvents {
             return;
         }
         player.getPersistentData().putInt("nexor_ending_dialogue_tick", tick + 1);
-    }
-
-    private static void liftRocket(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        BlockPos spawn = level.getSharedSpawnPos();
-        int x = spawn.getX() + 52;
-        int z = spawn.getZ();
-        int y = player.getPersistentData().getInt("nexor_rocket_base_y");
-        for (int dy = 10; dy >= 1; dy--) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            BlockPos from = new BlockPos(x + dx, y + dy, z + dz);
-            var state = level.getBlockState(from);
-            if (!state.isAir()) {
-                level.setBlock(from.above(), state, 3);
-                level.setBlock(from, Blocks.AIR.defaultBlockState(), 3);
-            }
-        }
-        for (int[] offset : new int[][]{{-2,0},{2,0},{0,-2},{0,2}}) {
-            BlockPos from = new BlockPos(x + offset[0], y + 1, z + offset[1]);
-            var state = level.getBlockState(from);
-            if (!state.isAir()) {
-                level.setBlock(from.above(), state, 3);
-                level.setBlock(from, Blocks.AIR.defaultBlockState(), 3);
-            }
-        }
     }
 
     private static int countItem(ServerPlayer player, Item item) {

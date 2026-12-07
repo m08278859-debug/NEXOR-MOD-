@@ -22,6 +22,6 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<OtherSideCreatureEntity>> THORN_CRAWLER = ENTITY_TYPES.register("thorn_crawler", () ->
         EntityType.Builder.of(OtherSideCreatureEntity::new, MobCategory.MONSTER).sized(1.25F, 0.85F).clientTrackingRange(12).build("thorn_crawler"));
     public static final RegistryObject<EntityType<SpaceShuttleEntity>> SPACE_SHUTTLE = ENTITY_TYPES.register("space_shuttle", () ->
-        EntityType.Builder.of(SpaceShuttleEntity::new, MobCategory.MISC).sized(2.8F, 1.35F).clientTrackingRange(12).updateInterval(1).build("space_shuttle"));
+        EntityType.Builder.of(SpaceShuttleEntity::new, MobCategory.MISC).sized(3.0F, 10.5F).clientTrackingRange(12).updateInterval(1).build("space_shuttle"));
     private ModEntities() {}
 }
