@@ -21,7 +21,7 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 ASSET = Path("src/main/resources/assets/nexorwatcher")
 TEXTURES = ASSET / "textures"
 SIZE = (512, 512)
-SKIP_NAMES = {"god_sword"}
+SKIP_NAMES = set()
 
 def seed_for(path: Path) -> int:
     return int(hashlib.sha256(str(path).encode()).hexdigest()[:8], 16)
@@ -139,23 +139,72 @@ def repair_known_corrupt_textures():
             make_vent_panel().save(vent, "PNG", optimize=True)
             print(f"Rebuilt unreadable vent panel texture: {vent}")
 
+def inspect_texture(path: Path):
+    """Flag objective missing-texture patterns and obvious unusable images."""
+    with Image.open(path) as source:
+        source.verify()
+    with Image.open(path) as source:
+        im = source.convert("RGBA")
+        rgb = im.convert("RGB")
+        pixels = list(rgb.getdata())
+        count = max(1, len(pixels))
+        magenta = sum(1 for r, g, b in pixels if r > 150 and b > 150 and g < 110 and r > g * 1.35 and b > g * 1.25)
+        black = sum(1 for r, g, b in pixels if max(r, g, b) <= 3)
+        near_black = sum(1 for r, g, b in pixels if max(r, g, b) <= 12)
+        extrema = rgb.getextrema()
+        flat = all((hi - lo) <= 2 for lo, hi in extrema)
+        flags = []
+        if magenta / count >= 0.015:
+            flags.append("MAGENTA/PURPLE MISSING-TEXTURE COLOR")
+        if black / count >= 0.98:
+            flags.append("ALMOST COMPLETELY BLACK")
+        elif near_black / count >= 0.98:
+            flags.append("NEAR-BLACK: VISUAL REVIEW")
+        if flat:
+            flags.append("FLAT/SOLID COLOR: VISUAL REVIEW")
+        return im.size, flags
+
 def main():
     save_missing()
     repair_known_corrupt_textures()
-    processed = 0
+    processed, resized, flagged, errors = 0, [], [], []
     for path in sorted(TEXTURES.rglob("*.png")):
-        if path.stem in SKIP_NAMES:
-            continue
         try:
-            with Image.open(path) as im:
-                if im.size != SIZE:
+            size, flags = inspect_texture(path)
+            if size != SIZE:
+                with Image.open(path) as im:
                     result = add_microdetail(im.copy(), path)
                     result.save(path, "PNG", optimize=True)
-                processed += 1
+                resized.append(f"{path}: {size[0]}x{size[1]} -> 512x512")
+            if flags:
+                flagged.append(f"{path}: " + "; ".join(flags))
+            processed += 1
         except Exception as exc:
-            print(f"ERROR: {path}: {exc}")
-            return 1
-    print(f"Texture finishing complete: {processed} non-weapon PNG files are 512x512.")
+            errors.append(f"{path}: {exc}")
+
+    report = [
+        "NEXOR texture audit",
+        f"Valid PNG files scanned: {processed}",
+        f"Resized to 512x512: {len(resized)}",
+        f"Visual-risk candidates: {len(flagged)}",
+        f"Unreadable files: {len(errors)}",
+        "",
+        "[RESIZED]", *(resized or ["None"]),
+        "",
+        "[VISUAL REVIEW REQUIRED]", *(flagged or ["None"]),
+        "",
+        "[UNREADABLE / FAILED]", *(errors or ["None"]),
+    ]
+    report_path = Path("build/reports/texture-audit.txt")
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\\n".join(report) + "\\n", encoding="utf-8")
+    print("\\n".join(report))
+    if errors:
+        print("Texture audit failed: unreadable PNG files need matching source assets.")
+        return 1
+    if flagged:
+        print("Texture audit found visual-risk candidates; see build/reports/texture-audit.txt.")
+    print(f"Texture finishing complete: {processed} PNG files checked; every readable PNG is 512x512.")
     return 0
 
 if __name__ == "__main__":
