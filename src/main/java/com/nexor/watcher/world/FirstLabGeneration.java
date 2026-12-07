@@ -275,8 +275,7 @@ public final class FirstLabGeneration {
         }
         for (int dy = 1; dy < 12; dy++) {
             for (int dx = -12; dx <= 12; dx++) {
-                boolean doorway = dx == -12 && Math.abs(0) <= 2;
-                if (!doorway) {
+                {
                     place(level, new BlockPos(x + dx, y + dy, north),
                         Blocks.IRON_BLOCK.defaultBlockState(), 3);
                     place(level, new BlockPos(x + dx, y + dy, south),
@@ -284,7 +283,7 @@ public final class FirstLabGeneration {
                 }
             }
             for (int dz = -11; dz <= 11; dz++) {
-                if (dz >= -2 && dz <= 2) continue;
+                if (dz >= 3 && dz <= 7) continue;
                 place(level, new BlockPos(west, y + dy, z + dz),
                     Blocks.IRON_BLOCK.defaultBlockState(), 3);
                 place(level, new BlockPos(east, y + dy, z + dz),
@@ -293,8 +292,8 @@ public final class FirstLabGeneration {
         }
         // Reinforced hangar entrance frame and warning lights.
         for (int dy = 1; dy <= 5; dy++) {
-            place(level, new BlockPos(west, y + dy, z - 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-            place(level, new BlockPos(west, y + dy, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(west, y + dy, z + 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(west, y + dy, z + 8), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         }
         for (int dx : new int[]{-8, 0, 8}) {
             place(level, new BlockPos(x + dx, y + 11, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
