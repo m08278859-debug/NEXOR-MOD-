@@ -25,7 +25,7 @@ public final class ClientModEvents {
  public static final KeyMapping SHUTTLE_THROTTLE_UP_KEY = new KeyMapping("key.nexorwatcher.shuttle_throttle_up", InputConstants.Type.KEYSYM, InputConstants.KEY_J, "key.categories.nexorwatcher");
  public static final KeyMapping SHUTTLE_THROTTLE_DOWN_KEY = new KeyMapping("key.nexorwatcher.shuttle_throttle_down", InputConstants.Type.KEYSYM, InputConstants.KEY_N, "key.categories.nexorwatcher");
  public static final KeyMapping SHUTTLE_ASCEND_KEY = new KeyMapping("key.nexorwatcher.shuttle_ascend", InputConstants.Type.KEYSYM, InputConstants.KEY_SPACE, "key.categories.nexorwatcher");
- public static final KeyMapping SHUTTLE_DESCEND_KEY = new KeyMapping("key.nexorwatcher.shuttle_descend", InputConstants.Type.KEYSYM, InputConstants.KEY_LSHIFT, "key.categories.nexorwatcher");
+ public static final KeyMapping SHUTTLE_DESCEND_KEY = new KeyMapping("key.nexorwatcher.shuttle_descend", InputConstants.Type.KEYSYM, 340, "key.categories.nexorwatcher");
  public static final KeyMapping SHUTTLE_DEPLOY_BASE_KEY = new KeyMapping("key.nexorwatcher.shuttle_deploy_base", InputConstants.Type.KEYSYM, InputConstants.KEY_B, "key.categories.nexorwatcher");
  private static int jumpscareTicks;
  private ClientModEvents(){}

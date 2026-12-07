@@ -114,5 +114,11 @@
   "block.nexorwatcher.dimension_controller": "Dimension Controller",
   "block.nexorwatcher.ancient_computer": "Ancient Computer",
   "block.nexorwatcher.defense_mechanism": "Ancient Defense Mechanism",
-  "block.nexorwatcher.mechanical_door": "Ancient Mechanical Door"
+  "block.nexorwatcher.mechanical_door": "Ancient Mechanical Door",
+  "key.nexorwatcher.shuttle_engine": "Toggle shuttle engines",
+  "key.nexorwatcher.shuttle_throttle_up": "Increase shuttle throttle",
+  "key.nexorwatcher.shuttle_throttle_down": "Decrease shuttle throttle",
+  "key.nexorwatcher.shuttle_ascend": "Ascend shuttle",
+  "key.nexorwatcher.shuttle_descend": "Descend shuttle",
+  "key.nexorwatcher.shuttle_deploy_base": "Deploy orbital base"
 }
