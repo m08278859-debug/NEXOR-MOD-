@@ -6,6 +6,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
@@ -35,6 +38,21 @@ public class SpaceShuttleEntity extends Entity {
    this.setYRot(player.getYRot());this.setXRot(player.getXRot());
    player.fallDistance=0.0F;player.resetFallDistance();
   }
+ }
+ @Override public InteractionResult interact(Player player, InteractionHand hand){
+  if(this.level().isClientSide)return InteractionResult.SUCCESS;
+  if(player.getVehicle()==this){player.stopRiding();return InteractionResult.CONSUME;}
+  if(!this.getPassengers().isEmpty()){
+   player.displayClientMessage(Component.literal("§cКАБИНА УЖЕ ЗАНЯТА."),true);
+   return InteractionResult.CONSUME;
+  }
+  if(player.startRiding(this,true)){
+   var data=player.getPersistentData();
+   data.putBoolean("nexor_shuttle_engine",true);
+   if(!data.contains("nexor_shuttle_throttle"))data.putInt("nexor_shuttle_throttle",2);
+   player.displayClientMessage(Component.literal("§bNEXOR ROCKET: ТЫ В КАБИНЕ. НАЖМИ ПКМ НА НАВИГАТОРЕ ДЛЯ ПОСАДКИ."),false);
+  }
+  return InteractionResult.CONSUME;
  }
  @Override protected boolean canAddPassenger(Entity passenger){return this.getPassengers().isEmpty()&&passenger instanceof Player;}
  @Override public double getPassengersRidingOffset(){return 0.52D;}
