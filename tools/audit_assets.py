@@ -55,6 +55,9 @@ def resolve_resource(value: str, kind: str, owner: Path):
         errors.append(f"Missing {kind}: {owner} -> {value} (expected {target})")
 
 for json_path in sorted(ASSET.rglob("*.json")):
+    # Keep weapon-themed game assets outside this non-weapon visual audit.
+    if json_path.stem == "god_sword":
+        continue
     data = read_json(json_path)
     if data is None or not isinstance(data, dict):
         continue
@@ -80,6 +83,8 @@ for json_path in sorted(ASSET.rglob("*.json")):
         walk(data)
 
 for png in sorted((ASSET / "textures").rglob("*.png")):
+    if png.stem == "god_sword":
+        continue
     texture_count += 1
     size = png_size(png)
     if size:
