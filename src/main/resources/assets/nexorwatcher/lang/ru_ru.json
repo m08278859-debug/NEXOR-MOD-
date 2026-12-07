@@ -39,6 +39,7 @@
   "advancements.nexorwatcher.complete_orbital_survey.title": "Картограф космоса",
   "advancements.nexorwatcher.complete_orbital_survey.description": "Найди и изучи четыре типа астероидов на орбитальной станции, включая ледяной.",
   "item.nexorwatcher.space_navigator": "Навигатор космического челнока",
+  "item.nexorwatcher.heavy_rocket": "Тяжёлая ракета NEXOR",
   "advancements.nexorwatcher.satellite_network.title": "Связь между мирами",
   "advancements.nexorwatcher.satellite_network.description": "Восстанови связь на четырёх спутниковых ретрансляторах.",
   "block.nexorwatcher.space_station_computer": "Компьютер космической станции",
