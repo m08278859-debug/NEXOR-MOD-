@@ -38,6 +38,11 @@ public class LabAccessDoorBlock extends Block {
     }
 
     @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+    }
+
+    @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(OPEN) ? Shapes.empty() : Block.box(0, 0, 0, 16, 16, 16);
     }
