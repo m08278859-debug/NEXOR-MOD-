@@ -47,7 +47,7 @@ public final class ModBlocks {
         () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 2));
     public static final RegistryObject<Block> LAB_ACCESS_DOOR_3 = BLOCKS.register("lab_access_door_3",
         () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 3));
-    public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
+    public static final RegistryObject<Block> WIRE_PUZZLE_PANEL = BLOCKS.register("wire_puzzle_panel",\n        () -> new WirePuzzlePanelBlock(BlockBehaviour.Properties.of().strength(3.0F, 5.0F).noOcclusion().lightLevel(s -> s.getValue(WirePuzzlePanelBlock.ACTIVE) ? 8 : 1)));\n    public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
         () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
     public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
         () -> new SignalRelayBlock(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).lightLevel(s -> s.getValue(SignalRelayBlock.ACTIVE) ? 7 : 0)));
@@ -95,7 +95,7 @@ public final class ModBlocks {
         () -> new BlockItem(LAB_ACCESS_DOOR_2.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_ACCESS_DOOR_3_ITEM = BLOCK_ITEMS.register("lab_access_door_3",
         () -> new BlockItem(LAB_ACCESS_DOOR_3.get(), new Item.Properties()));
-    public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
+    public static final RegistryObject<Item> WIRE_PUZZLE_PANEL_ITEM = BLOCK_ITEMS.register("wire_puzzle_panel",\n        () -> new BlockItem(WIRE_PUZZLE_PANEL.get(), new Item.Properties()));\n    public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
         () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
         () -> new BlockItem(SIGNAL_RELAY.get(), new Item.Properties()));
