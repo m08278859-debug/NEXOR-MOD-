@@ -28,15 +28,10 @@ def add_microdetail(image: Image.Image, path: Path) -> Image.Image:
     rng = random.Random(seed_for(path))
     # Low-amplitude luminance grain gives enlarged surfaces subtle texture
     # without replacing or obscuring the original artwork.
-    noise = Image.new("L", SIZE)
-    noise.putdata([rng.randrange(112, 144) for _ in range(SIZE[0] * SIZE[1])])
-    noise = noise.filter(ImageFilter.GaussianBlur(0.45))
-    base_l = ImageChops.grayscale(rgb)
-    detail = ImageChops.subtract(base_l, Image.new("L", SIZE, 128))
-    detail = ImageChops.add(detail, ImageChops.subtract(noise, Image.new("L", SIZE, 128)))
-    detail = ImageEnhance.Contrast(detail).enhance(0.55)
-    overlay = Image.merge("RGB", (detail, detail, detail))
-    rgb = ImageChops.add(rgb, overlay, scale=1.0, offset=0)
+    noise = Image.new("RGB", SIZE)
+    noise.putdata([(v, v, v) for v in (rng.randrange(112, 145) for _ in range(SIZE[0] * SIZE[1]))])
+    noise = noise.filter(ImageFilter.GaussianBlur(0.35))
+    rgb = Image.blend(rgb, noise, 0.035)
     # Very subtle contrast restoration keeps edges legible after resampling.
     rgb = ImageEnhance.Contrast(rgb).enhance(1.035)
     return Image.merge("RGBA", (*rgb.split(), image.getchannel("A")))
