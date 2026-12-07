@@ -21,9 +21,15 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class ClientModEvents {
  public static final KeyMapping ASSISTANT_KEY = new KeyMapping("key.nexorwatcher.assistant", InputConstants.Type.KEYSYM, InputConstants.KEY_F, "key.categories.nexorwatcher");
+ public static final KeyMapping SHUTTLE_ENGINE_KEY = new KeyMapping("key.nexorwatcher.shuttle_engine", InputConstants.Type.KEYSYM, InputConstants.KEY_H, "key.categories.nexorwatcher");
+ public static final KeyMapping SHUTTLE_THROTTLE_UP_KEY = new KeyMapping("key.nexorwatcher.shuttle_throttle_up", InputConstants.Type.KEYSYM, InputConstants.KEY_J, "key.categories.nexorwatcher");
+ public static final KeyMapping SHUTTLE_THROTTLE_DOWN_KEY = new KeyMapping("key.nexorwatcher.shuttle_throttle_down", InputConstants.Type.KEYSYM, InputConstants.KEY_N, "key.categories.nexorwatcher");
+ public static final KeyMapping SHUTTLE_ASCEND_KEY = new KeyMapping("key.nexorwatcher.shuttle_ascend", InputConstants.Type.KEYSYM, InputConstants.KEY_SPACE, "key.categories.nexorwatcher");
+ public static final KeyMapping SHUTTLE_DESCEND_KEY = new KeyMapping("key.nexorwatcher.shuttle_descend", InputConstants.Type.KEYSYM, InputConstants.KEY_LSHIFT, "key.categories.nexorwatcher");
+ public static final KeyMapping SHUTTLE_DEPLOY_BASE_KEY = new KeyMapping("key.nexorwatcher.shuttle_deploy_base", InputConstants.Type.KEYSYM, InputConstants.KEY_B, "key.categories.nexorwatcher");
  private static int jumpscareTicks;
  private ClientModEvents(){}
-  @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event){ event.register(ASSISTANT_KEY); }
+  @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event){ event.register(ASSISTANT_KEY); event.register(SHUTTLE_ENGINE_KEY); event.register(SHUTTLE_THROTTLE_UP_KEY); event.register(SHUTTLE_THROTTLE_DOWN_KEY); event.register(SHUTTLE_ASCEND_KEY); event.register(SHUTTLE_DESCEND_KEY); event.register(SHUTTLE_DEPLOY_BASE_KEY); }
  public static void triggerJumpscare(int durationTicks){
   jumpscareTicks=Math.max(jumpscareTicks,Math.min(80,durationTicks));
   var mc=Minecraft.getInstance();
