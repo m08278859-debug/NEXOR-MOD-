@@ -307,9 +307,9 @@ public final class FirstLabGeneration {
         // Three-block-wide enclosed passage from the main lab's east wall to the hangar.
         // The doorway is cut through the lab wall at z + 5.
         for (int dy = 1; dy <= 3; dy++) {
-            place(level, new BlockPos(x - 43, y + dy, z + 5), Blocks.AIR.defaultBlockState(), 3);
+            place(level, new BlockPos(x - 29, y + dy, z + 5), Blocks.AIR.defaultBlockState(), 3);
         }
-        for (int cx = x - 43; cx <= west; cx++) {
+        for (int cx = x - 29; cx <= west; cx++) {
             for (int dz = 4; dz <= 6; dz++) {
                 place(level, new BlockPos(cx, y, z + dz), ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
                 place(level, new BlockPos(cx, y + 4, z + dz), ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
