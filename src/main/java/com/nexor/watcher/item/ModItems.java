@@ -45,6 +45,7 @@ public final class ModItems {
  public static final RegistryObject<Item> ORBITAL_SURVEY_SCANNER=ITEMS.register("orbital_survey_scanner",()->new OrbitalSurveyScannerItem());
  public static final RegistryObject<Item> ORBITAL_DATA_LOG=ITEMS.register("orbital_data_log",()->new Item(new Item.Properties().stacksTo(16)));
  public static final RegistryObject<Item> SPACE_NAVIGATOR=ITEMS.register("space_navigator",()->new SpaceNavigatorItem());
+ public static final RegistryObject<Item> HEAVY_ROCKET=ITEMS.register("heavy_rocket",()->new RocketItem());
  public static final RegistryObject<Item> PLANET_SUN_GLOBE=ITEMS.register("planet_sun_globe",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> PLANET_NEPTUNE_GLOBE=ITEMS.register("planet_neptune_globe",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> PLANET_URANUS_GLOBE=ITEMS.register("planet_uranus_globe",()->new Item(new Item.Properties().stacksTo(1)));
