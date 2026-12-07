@@ -1,7 +1,11 @@
 {
   "variants": {
-    "": {
+    "open=false": {
       "model": "nexorwatcher:block/mechanical_door"
+    },
+    "open=true": {
+      "model": "nexorwatcher:block/mechanical_door",
+      "y": 90
     }
   }
 }
