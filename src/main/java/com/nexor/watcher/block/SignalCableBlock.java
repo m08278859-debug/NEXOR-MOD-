@@ -24,6 +24,11 @@ public class SignalCableBlock extends Block {
     }
 
     @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
     public boolean isSignalSource(BlockState state) { return true; }
 
     @Override
