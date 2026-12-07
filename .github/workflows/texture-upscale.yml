@@ -32,6 +32,7 @@ jobs:
           git add src/main/resources/assets/nexorwatcher/textures build/reports/texture-upscale-report.json
           if ! git diff --cached --quiet; then
             git commit -m "Normalize resource textures to 512x512"
+            git pull --rebase origin "${{ github.ref_name }}"
             git push origin HEAD:${{ github.ref_name }}
           fi
       - name: Set up Java 17
