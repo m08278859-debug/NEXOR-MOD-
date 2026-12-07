@@ -1,7 +1,7 @@
 name: Normalize NEXOR textures to 512px
 on:
   push:
-    branches: [ fix/texture-upscale-512-main ]
+    branches: [ main, fix/texture-upscale-512-main ]
     paths:
       - 'tools/normalize_textures_512.py'
       - '.github/workflows/texture-upscale.yml'
