@@ -16,6 +16,7 @@
   "item.nexorwatcher.water_flask": "Фляга с водой",
   "item.nexorwatcher.rocket_engine": "Ракетный двигатель",
   "item.nexorwatcher.rocket_fins": "Стабилизаторы ракеты",
+  "item.nexorwatcher.rocket_vehicle": "Готовая ракета NEXOR",
   "item.nexorwatcher.containment_sample": "Образец объекта 872",
   "item.nexorwatcher.anomaly_shard": "Осколок аномалии",
   "item.nexorwatcher.station_core": "Ядро орбитальной станции",
@@ -39,6 +40,7 @@
   "advancements.nexorwatcher.complete_orbital_survey.title": "Картограф космоса",
   "advancements.nexorwatcher.complete_orbital_survey.description": "Найди и изучи четыре типа астероидов на орбитальной станции, включая ледяной.",
   "item.nexorwatcher.space_navigator": "Навигатор космического челнока",
+  "entity.nexorwatcher.space_shuttle": "Ракета NEXOR",
   "advancements.nexorwatcher.satellite_network.title": "Связь между мирами",
   "advancements.nexorwatcher.satellite_network.description": "Восстанови связь на четырёх спутниковых ретрансляторах.",
   "block.nexorwatcher.space_station_computer": "Компьютер космической станции",
@@ -122,5 +124,11 @@
   "block.nexorwatcher.dimension_controller": "Контроллер измерения",
   "block.nexorwatcher.ancient_computer": "Древний компьютер",
   "block.nexorwatcher.defense_mechanism": "Древний защитный механизм",
-  "block.nexorwatcher.mechanical_door": "Древняя механическая дверь"
+  "block.nexorwatcher.mechanical_door": "Древняя механическая дверь",
+  "key.nexorwatcher.shuttle_engine": "Включить/выключить двигатели шаттла",
+  "key.nexorwatcher.shuttle_throttle_up": "Увеличить тягу шаттла",
+  "key.nexorwatcher.shuttle_throttle_down": "Уменьшить тягу шаттла",
+  "key.nexorwatcher.shuttle_ascend": "Подъём шаттла",
+  "key.nexorwatcher.shuttle_descend": "Спуск шаттла (X)",
+  "key.nexorwatcher.shuttle_deploy_base": "Развернуть космическую базу"
 }
