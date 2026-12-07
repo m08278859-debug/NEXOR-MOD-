@@ -96,29 +96,48 @@ def save_missing():
             dest.parent.mkdir(parents=True, exist_ok=True)
             Image.open(source).convert("RGBA").save(dest, "PNG", optimize=True)
 
+def make_vent_panel():
+    """Create a clean, detailed metal vent-panel texture for the broken legacy PNG."""
+    im = Image.new("RGB", SIZE, (48, 55, 61))
+    d = ImageDraw.Draw(im)
+    # Brushed-metal base with restrained horizontal variation.
+    for y in range(512):
+        shade = 48 + int(7 * math.sin(y * 0.11)) + (y % 5 - 2)
+        d.line((0, y, 511, y), fill=(shade, shade + 5, shade + 8))
+    # Recessed grille and frame.
+    d.rectangle((42, 42, 469, 469), fill=(28, 34, 39), outline=(135, 146, 151), width=12)
+    d.rectangle((64, 64, 447, 447), outline=(75, 86, 93), width=5)
+    for x in range(92, 421, 32):
+        d.rounded_rectangle((x, 88, x + 12, 423), radius=5, fill=(112, 124, 130), outline=(23, 29, 34), width=3)
+        d.line((x + 3, 94, x + 3, 416), fill=(166, 174, 177), width=2)
+    # Corner fasteners.
+    for x, y in ((57, 57), (455, 57), (57, 455), (455, 455)):
+        d.ellipse((x-10, y-10, x+10, y+10), fill=(173, 180, 181), outline=(18, 23, 27), width=4)
+        d.line((x-5, y, x+5, y), fill=(45, 51, 55), width=3)
+    return im.convert("RGBA")
+
 def repair_known_corrupt_textures():
-    """Replace known unreadable legacy surface maps with their matching source."""
-    repairs = {
-        TEXTURES / "environment/cryon_surface.png": TEXTURES / "block/planet_cryon.png",
-    }
-    for damaged, source in repairs.items():
-        if not damaged.exists():
-            continue
+    """Replace known unreadable legacy PNGs with valid matching assets."""
+    cryon = TEXTURES / "environment/cryon_surface.png"
+    source = TEXTURES / "block/planet_cryon.png"
+    if cryon.exists():
         try:
-            with Image.open(damaged) as im:
+            with Image.open(cryon) as im:
                 im.verify()
         except Exception:
-            if not source.exists():
-                raise RuntimeError(f"Cannot repair {damaged}: fallback {source} is missing")
-            try:
-                with Image.open(source) as im:
-                    im.load()
-                    repaired = im.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
-                    damaged.parent.mkdir(parents=True, exist_ok=True)
-                    repaired.save(damaged, "PNG", optimize=True)
-                print(f"Repaired unreadable texture from matching material: {damaged}")
-            except Exception as exc:
-                raise RuntimeError(f"Cannot repair {damaged} from {source}: {exc}") from exc
+            with Image.open(source) as im:
+                im.load()
+                im.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS).save(cryon, "PNG", optimize=True)
+            print(f"Repaired unreadable texture from matching material: {cryon}")
+
+    vent = TEXTURES / "item/vent_panel.png"
+    if vent.exists():
+        try:
+            with Image.open(vent) as im:
+                im.verify()
+        except Exception:
+            make_vent_panel().save(vent, "PNG", optimize=True)
+            print(f"Rebuilt unreadable vent panel texture: {vent}")
 
 def main():
     save_missing()
