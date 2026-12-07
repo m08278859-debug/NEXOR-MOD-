@@ -127,6 +127,6 @@
   "key.nexorwatcher.shuttle_throttle_up": "Увеличить тягу шаттла",
   "key.nexorwatcher.shuttle_throttle_down": "Уменьшить тягу шаттла",
   "key.nexorwatcher.shuttle_ascend": "Подъём шаттла",
-  "key.nexorwatcher.shuttle_descend": "Спуск шаттла",
+  "key.nexorwatcher.shuttle_descend": "Спуск шаттла (X)",
   "key.nexorwatcher.shuttle_deploy_base": "Развернуть космическую базу"
 }

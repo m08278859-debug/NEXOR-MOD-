@@ -119,6 +119,6 @@
   "key.nexorwatcher.shuttle_throttle_up": "Increase shuttle throttle",
   "key.nexorwatcher.shuttle_throttle_down": "Decrease shuttle throttle",
   "key.nexorwatcher.shuttle_ascend": "Ascend shuttle",
-  "key.nexorwatcher.shuttle_descend": "Descend shuttle",
+  "key.nexorwatcher.shuttle_descend": "Descend shuttle (X)",
   "key.nexorwatcher.shuttle_deploy_base": "Deploy orbital base"
 }
