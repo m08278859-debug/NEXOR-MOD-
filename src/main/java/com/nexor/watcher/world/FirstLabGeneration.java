@@ -203,6 +203,7 @@ public final class FirstLabGeneration {
                 int launchZ = spawn.getZ();
                 int launchY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, launchX, launchZ);
                 buildLaunchSite(level, launchX, launchY, launchZ);
+                buildRocketHangar(level, launchX, launchY, launchZ);
                 buildObservationRoom(level, launchX, launchY, launchZ);
                 buildEarthModel(level, launchX, launchY, launchZ);
                 buildFuelDepot(level, launchX - 34, launchZ + 18);
@@ -255,6 +256,77 @@ public final class FirstLabGeneration {
                 barrel.setItem(1, new ItemStack(ModItems.OXYGEN_CANISTER.get(), 2));
             }
         });
+    }
+
+    private static void buildRocketHangar(ServerLevel level, int x, int y, int z) {
+        // Enclose the existing rocket pad in a large laboratory hangar and connect it
+        // directly to the main research facility with a covered access corridor.
+        final int west = x - 12;
+        final int east = x + 12;
+        final int north = z - 11;
+        final int south = z + 11;
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -11; dz <= 11; dz++) {
+                place(level, new BlockPos(x + dx, y, z + dz),
+                    Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+                place(level, new BlockPos(x + dx, y + 12, z + dz),
+                    Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        for (int dy = 1; dy < 12; dy++) {
+            for (int dx = -12; dx <= 12; dx++) {
+                boolean doorway = dx == -12 && Math.abs(0) <= 2;
+                if (!doorway) {
+                    place(level, new BlockPos(x + dx, y + dy, north),
+                        Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                    place(level, new BlockPos(x + dx, y + dy, south),
+                        Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                }
+            }
+            for (int dz = -11; dz <= 11; dz++) {
+                if (dz >= -2 && dz <= 2) continue;
+                place(level, new BlockPos(west, y + dy, z + dz),
+                    Blocks.IRON_BLOCK.defaultBlockState(), 3);
+                place(level, new BlockPos(east, y + dy, z + dz),
+                    Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        // Reinforced hangar entrance frame and warning lights.
+        for (int dy = 1; dy <= 5; dy++) {
+            place(level, new BlockPos(west, y + dy, z - 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            place(level, new BlockPos(west, y + dy, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        }
+        for (int dx : new int[]{-8, 0, 8}) {
+            place(level, new BlockPos(x + dx, y + 11, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        }
+        for (int dx = -10; dx <= 10; dx += 2) {
+            place(level, new BlockPos(x + dx, y + 1, north + 1), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            place(level, new BlockPos(x + dx, y + 1, south - 1), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+        }
+
+        // Three-block-wide enclosed passage from the main lab's east wall to the hangar.
+        // The doorway is cut through the lab wall at z + 5.
+        for (int dy = 1; dy <= 3; dy++) {
+            place(level, new BlockPos(x - 43, y + dy, z + 5), Blocks.AIR.defaultBlockState(), 3);
+        }
+        for (int cx = x - 43; cx <= west; cx++) {
+            for (int dz = 4; dz <= 6; dz++) {
+                place(level, new BlockPos(cx, y, z + dz), ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
+                place(level, new BlockPos(cx, y + 4, z + dz), ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
+            }
+            for (int dy = 1; dy <= 3; dy++) {
+                place(level, new BlockPos(cx, y + dy, z + 4), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
+                place(level, new BlockPos(cx, y + dy, z + 6), ModBlocks.CONTAINMENT_WALL.get().defaultBlockState(), 3);
+            }
+        }
+        // Keep the hangar doorway open and readable from the corridor.
+        for (int dy = 1; dy <= 3; dy++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                place(level, new BlockPos(west, y + dy, z + 5 + dz), Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        placeTerminal(level, new BlockPos(x - 6, y + 1, z - 8), "HANGAR CONTROL",
+            "NEXOR ROCKET HANGAR / BAY 01\\n\\nThe launch vehicle is secured inside the research facility.\\nAuthorization key required: underground vault 872.\\nFuel cells and oxygen canisters must be loaded before launch.");
     }
 
     private static void buildFuelDepot(ServerLevel level, int x, int z) {
