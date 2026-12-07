@@ -96,8 +96,33 @@ def save_missing():
             dest.parent.mkdir(parents=True, exist_ok=True)
             Image.open(source).convert("RGBA").save(dest, "PNG", optimize=True)
 
+def repair_known_corrupt_textures():
+    """Replace known unreadable legacy surface maps with their matching source."""
+    repairs = {
+        TEXTURES / "environment/cryon_surface.png": TEXTURES / "block/planet_cryon.png",
+    }
+    for damaged, source in repairs.items():
+        if not damaged.exists():
+            continue
+        try:
+            with Image.open(damaged) as im:
+                im.verify()
+        except Exception:
+            if not source.exists():
+                raise RuntimeError(f"Cannot repair {damaged}: fallback {source} is missing")
+            try:
+                with Image.open(source) as im:
+                    im.load()
+                    repaired = im.convert("RGBA").resize(SIZE, Image.Resampling.LANCZOS)
+                    damaged.parent.mkdir(parents=True, exist_ok=True)
+                    repaired.save(damaged, "PNG", optimize=True)
+                print(f"Repaired unreadable texture from matching material: {damaged}")
+            except Exception as exc:
+                raise RuntimeError(f"Cannot repair {damaged} from {source}: {exc}") from exc
+
 def main():
     save_missing()
+    repair_known_corrupt_textures()
     processed = 0
     for path in sorted(TEXTURES.rglob("*.png")):
         if path.stem in SKIP_NAMES:
