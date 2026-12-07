@@ -39,6 +39,7 @@
   "advancements.nexorwatcher.complete_orbital_survey.title": "Cosmic Cartographer",
   "advancements.nexorwatcher.complete_orbital_survey.description": "Find and study four asteroid types at the orbital station, including the polar ice deposit.",
   "item.nexorwatcher.space_navigator": "Space Shuttle Navigator",
+  "item.nexorwatcher.heavy_rocket": "NEXOR Heavy Rocket",
   "advancements.nexorwatcher.satellite_network.title": "Interplanetary Communications",
   "advancements.nexorwatcher.satellite_network.description": "Restore all four satellite relay links.",
   "block.nexorwatcher.space_station_computer": "Space Station Research Computer",
