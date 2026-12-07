@@ -38,7 +38,8 @@ def resolve_resource(value: str, kind: str, owner: Path):
     if ":" in value:
         namespace, resource = value.split(":", 1)
     else:
-        namespace, resource = NAMESPACE, value
+        # Minecraft ResourceLocation defaults an unqualified path to minecraft.
+        namespace, resource = "minecraft", value
     if namespace == "minecraft":
         return
     if namespace != NAMESPACE:
