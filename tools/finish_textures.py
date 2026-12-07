@@ -197,8 +197,8 @@ def main():
     ]
     report_path = Path("build/reports/texture-audit.txt")
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text("\\n".join(report) + "\\n", encoding="utf-8")
-    print("\\n".join(report))
+    report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
+    print("\n".join(report))
     if errors:
         print("Texture audit failed: unreadable PNG files need matching source assets.")
         return 1
