@@ -40,27 +40,27 @@ public class OtherSideCreatureModel extends HierarchicalModel<OtherSideCreatureE
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("body", CubeListBuilder.create()
             .texOffs(0, 0).addBox(-4.5F, -3.0F, -6.0F, 9.0F, 7.0F, 12.0F)
-            .texOffs(0, 20).addBox(-3.0F, -5.0F, -4.0F, 6.0F, 2.0F, 8.0F),
+            .texOffs(0, 160).addBox(-3.0F, -5.0F, -4.0F, 6.0F, 2.0F, 8.0F),
             PartPose.offset(0.0F, 15.0F, 0.0F));
         root.addOrReplaceChild("head", CubeListBuilder.create()
-            .texOffs(32, 20).addBox(-3.0F, -3.0F, -5.0F, 6.0F, 6.0F, 6.0F)
-            .texOffs(32, 32).addBox(-2.0F, -1.0F, -7.0F, 4.0F, 2.0F, 2.0F),
+            .texOffs(256, 160).addBox(-3.0F, -3.0F, -5.0F, 6.0F, 6.0F, 6.0F)
+            .texOffs(256, 256).addBox(-2.0F, -1.0F, -7.0F, 4.0F, 2.0F, 2.0F),
             PartPose.offset(0.0F, 13.0F, -5.0F));
         root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-            .texOffs(0, 38).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F),
+            .texOffs(0, 304).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F),
             PartPose.offset(2.5F, 18.0F, 2.0F));
         root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-            .texOffs(0, 38).mirror().addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F),
+            .texOffs(0, 304).mirror().addBox(-1.5F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F),
             PartPose.offset(-2.5F, 18.0F, 2.0F));
         root.addOrReplaceChild("tail", CubeListBuilder.create()
-            .texOffs(14, 38).addBox(-1.5F, -1.0F, 0.0F, 3.0F, 3.0F, 8.0F),
+            .texOffs(112, 304).addBox(-1.5F, -1.0F, 0.0F, 3.0F, 3.0F, 8.0F),
             PartPose.offset(0.0F, 15.0F, 5.0F));
         root.addOrReplaceChild("crest", CubeListBuilder.create()
-            .texOffs(36, 40).addBox(-2.0F, -4.0F, -1.0F, 4.0F, 4.0F, 3.0F)
+            .texOffs(288, 320).addBox(-2.0F, -4.0F, -1.0F, 4.0F, 4.0F, 3.0F)
             .addBox(-5.0F, -2.0F, 0.0F, 3.0F, 3.0F, 2.0F)
             .addBox(2.0F, -2.0F, 0.0F, 3.0F, 3.0F, 2.0F),
             PartPose.offset(0.0F, 10.0F, -2.0F));
-        return LayerDefinition.create(mesh, 64, 64);
+        return LayerDefinition.create(mesh, 512, 512);
     }
 
     @Override public ModelPart root() { return root; }
