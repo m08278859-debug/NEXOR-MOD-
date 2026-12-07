@@ -1,20 +1,19 @@
-# Supplied heavy rocket model integration
+# NEXOR placeable rocket integration
 
-- Ported the supplied rocket's seven-part hierarchy and 50 geometry cubes into the Forge 1.20.1 client model `HeavyRocketModel`.
-- The existing controllable `SpaceShuttleEntity` renders this rocket-shaped craft, oriented along its flight direction.
-- Added a dedicated 512x512 RGBA texture atlas at `textures/entity/heavy_rocket.png`: graphite/steel panels, seams, fasteners, pale technical markings, and orange caution accents.
-- Connected `SpaceShuttleRenderer` to the dedicated atlas instead of the temporary vanilla iron-block texture.
-- This is a first-pass custom material atlas. Minecraft's standard cube UV mapping remains an approximation of the source Bedrock per-face UV layout, and the render still needs a real Forge client visual check.
+- The supplied seven-part, 50-cube heavy rocket model is rendered by the Forge 1.20.1 client entity model `HeavyRocketModel`.
+- The dedicated 512×512 atlas remains at `textures/entity/heavy_rocket.png` and is used by `SpaceShuttleRenderer`.
+- Added the `rocket_vehicle` item, shown in the NEXOR creative tab as **NEXOR Rocket**. Its item icon is a dedicated rocket sprite.
+- Using the item on the top face of a polished-blackstone launch pad places the complete, upright, rideable rocket entity. Placement is rejected if the launch site is obstructed or is not a launch-pad surface.
+- The placed rocket uses the same `SpaceShuttleEntity` as the existing controllable craft. Right-clicking the rocket boards the pilot; the existing shuttle keybinds control its engines, throttle, ascent and descent.
+- The entity collision dimensions and passenger seat height are sized for the full rocket model. The renderer offsets the model so its lower engine/fins meet the launch-pad surface.
+- Legacy rocket hull/engine/fin block registrations are retained for compatibility with existing worlds, but are no longer listed as the primary rocket in the creative tab or required by the launch sequence.
 
+## Launch sequence
 
-## Physical launch control panel
+1. Place the complete rocket on the polished-blackstone launch pad.
+2. Use the launch console or its stage buttons. The first stage verifies the placed rocket and consumes three fuel cells.
+3. The next stage authorizes the launch key recovered from the complex.
+4. The final stage checks the oxygen supply, runs the countdown and moves the placed rocket entity upward with exhaust particles.
+5. The orbital arrival module and existing story progression are preserved.
 
-The launch site now includes a reinforced three-button panel beside the ROCKET CONTROL lectern:
-
-1. **Assembly** — validates the hull and consumes the three fuel cells, engine and four stabilizers, then installs the engine and fins.
-2. **Key authorization** — accepts the launch key recovered from the underground complex.
-3. **Ignition** — runs the pre-flight checks, requires a charged oxygen canister, and starts the five-second countdown.
-
-The buttons are stage-gated: a later control cannot be used before its prerequisite is complete. The lectern remains as the text terminal and fallback interaction. The rocket remains the existing block-built launch vehicle; its staged lift and orbital arrival sequence are preserved.
-
-Build and in-game verification are still pending; the previous Actions attempts ended before exposing build steps, so this change must not be treated as a verified Forge build yet.
+The item placement, entity registration, launch checks and entity movement were checked in the repository source. A Forge build and an in-game visual/physics test have **not** yet been confirmed; the current commit has no GitHub Actions run recorded.
