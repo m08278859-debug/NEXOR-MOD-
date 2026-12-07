@@ -12,7 +12,11 @@ import random
 import subprocess
 import sys
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageChops, ImageDraw
+from PIL import Image, ImageEnhance, ImageFilter, ImageDraw, ImageFile
+
+# Some legacy atlas PNGs contain truncated ancillary image data. Pillow can
+# still decode their pixel payload; allow recovery and rewrite them cleanly.
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 ASSET = Path("src/main/resources/assets/nexorwatcher")
 TEXTURES = ASSET / "textures"
