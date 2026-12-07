@@ -26,6 +26,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
+      - name: Install texture tooling
+        run: python3 -m pip install --user Pillow
+      - name: Finish all non-weapon textures at 512x512
+        run: python3 tools/finish_textures.py
       - name: Audit models and texture references
         run: python3 tools/audit_assets.py
       - name: Build Forge mod
