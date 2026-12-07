@@ -11,6 +11,7 @@ import json
 ROOT = Path("src/main/resources/assets/nexorwatcher/textures")
 REPORT = Path("build/reports/texture-upscale-report.json")
 TARGET = (512, 512)
+SKIP_NAMES = {"god_sword.png"}  # Leave weapon artwork untouched
 
 
 def enhance(image: Image.Image) -> Image.Image:
@@ -37,6 +38,9 @@ def main() -> int:
         raise SystemExit(f"Texture directory not found: {ROOT}")
     changed, unchanged, errors = [], [], []
     for path in sorted(ROOT.rglob("*.png")):
+        if path.name.lower() in SKIP_NAMES:
+            unchanged.append({"path": str(path), "skipped": "restricted artwork"})
+            continue
         try:
             with Image.open(path) as source:
                 source.load()
