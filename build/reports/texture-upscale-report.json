@@ -1,0 +1,943 @@
+{
+  "target": [
+    512,
+    512
+  ],
+  "changed_count": 9,
+  "already_512_count": 119,
+  "error_count": 0,
+  "changed": [
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/rocket_engine_block.png",
+      "from": [
+        32,
+        32
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/rocket_fin_block.png",
+      "from": [
+        32,
+        32
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/rocket_hull.png",
+      "from": [
+        32,
+        32
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/environment/cryon_surface.png",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/ancient_computer.png",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/lab_ceiling.png",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/supply_crate.png",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/test_tubes.png",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/vent_panel.png",
+      "from": [
+        64,
+        64
+      ],
+      "to": [
+        512,
+        512
+      ]
+    }
+  ],
+  "already_512": [
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/ancient_computer.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/ancient_gate.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/ancient_resonator.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/chemical_station.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/computer_case.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/computer_core.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/computer_glass.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/computer_screen.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/containment_wall.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/defense_mechanism.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/dimension_controller.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/dimension_stabilizer.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/flask.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/gas_pipe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/lab_ceiling.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/lab_floor.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/lab_generator.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/lab_panel.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/location_computer.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/mechanical_door.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/medical_pod.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/nexor_material_atlas.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/planet_astra.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/planet_cryon.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/planet_earth_land.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/planet_earth_ocean.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/planet_ferrum.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/reinforced_glass.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/sample_container.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/security_camera.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/signal_cable.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/solar_panel_surface.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/block/space_terminal.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/crystal_mite.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/heavy_rocket.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/moon_grazer.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/rift_stalker.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/space_shuttle.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/spore_hare.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/thorn_crawler.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/void_drifter.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/watcher.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/entity/watcher_super.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/environment/astra_surface.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/environment/earth_surface.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/environment/ferrum_surface.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/access_card_black.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/access_card_blue.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/access_card_red.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/accumulator.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/ancient_gate.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/ancient_resonator.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/anomaly_shard.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/battery.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/berry_juice.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/cables.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/camera_battery.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/cassette_01.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/cassette_02.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/chemical_station.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/computer_terminal.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/containment_chamber.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/containment_sample.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/containment_wall.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/cooling_soda.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/electrical_components.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/electrolyte_drink.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/energy_cell.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/fuel_cell.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/fuse.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/gas_valve_key.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/god_sword.png",
+      "skipped": "restricted artwork"
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/hot_tea.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/lab_floor.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/lab_generator.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/lab_panel.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/lab_table.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/laser_core.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/launch_key.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/location_computer.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/mechanical_parts.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/medkit.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/microscope.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/monitor.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/neurovision_glasses.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/orbital_data_log.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/orbital_survey_scanner.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/oxygen_canister.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/pipe_wrench.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_astra_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_cryon_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_earth_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_ferrum_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_jupiter_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_mars_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_mercury_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_neptune_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_saturn_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_sun_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_uranus_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/planet_venus_globe.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/reinforced_window.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/research_goggles.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/research_unit.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/rocket_engine.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/rocket_fins.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/screwdriver.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/sealant_kit.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/server_rack.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/signal_relay.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/solar_panel.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/space_navigator.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/space_station_computer.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/spare_parts.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/station_core.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/station_hull.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/station_kit.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/water_flask.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "src/main/resources/assets/nexorwatcher/textures/item/white_eye.png",
+      "size": [
+        512,
+        512
+      ]
+    }
+  ],
+  "errors": []
+}
