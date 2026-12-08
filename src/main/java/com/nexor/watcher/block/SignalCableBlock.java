@@ -29,6 +29,15 @@ public class SignalCableBlock extends Block {
     }
 
     @Override
+    public void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+                                Block block, BlockPos fromPos, boolean moving) {
+        super.neighborChanged(state, level, pos, block, fromPos, moving);
+        // Re-notify devices at the far end of a cable network when its source
+        // changes, so cameras and powered doors do not remain stuck in an old state.
+        if (!level.isClientSide) level.updateNeighborsAt(pos, this);
+    }
+
+    @Override
     public boolean isSignalSource(BlockState state) { return true; }
 
     @Override
