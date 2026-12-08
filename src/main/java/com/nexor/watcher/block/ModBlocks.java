@@ -117,10 +117,10 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> CONTAINMENT_CHAMBER = BLOCKS.register("containment_chamber", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
     public static final RegistryObject<Block> SAMPLE_CONTAINER = BLOCKS.register("sample_container", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> RESEARCH_UNIT = BLOCKS.register("research_unit", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> MEDICAL_POD = BLOCKS.register("medical_pod", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> MONITOR = BLOCKS.register("monitor", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> SERVER_RACK = BLOCKS.register("server_rack", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> RESEARCH_UNIT = BLOCKS.register("research_unit", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.RESEARCH_UNIT));
+    public static final RegistryObject<Block> MEDICAL_POD = BLOCKS.register("medical_pod", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.MEDICAL_POD));
+    public static final RegistryObject<Block> MONITOR = BLOCKS.register("monitor", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.MONITOR));
+    public static final RegistryObject<Block> SERVER_RACK = BLOCKS.register("server_rack", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.SERVER_RACK));
     public static final RegistryObject<Item> CONTAINMENT_CHAMBER_ITEM = BLOCK_ITEMS.register("containment_chamber", () -> new BlockItem(CONTAINMENT_CHAMBER.get(), new Item.Properties()));
     public static final RegistryObject<Item> SAMPLE_CONTAINER_ITEM = BLOCK_ITEMS.register("sample_container", () -> new BlockItem(SAMPLE_CONTAINER.get(), new Item.Properties()));
     public static final RegistryObject<Item> RESEARCH_UNIT_ITEM = BLOCK_ITEMS.register("research_unit", () -> new BlockItem(RESEARCH_UNIT.get(), new Item.Properties()));
