@@ -5,6 +5,7 @@ import com.nexor.watcher.entity.SpaceShuttleEntity;
 import com.nexor.watcher.network.ModNetwork;
 import com.nexor.watcher.network.ShuttleControlPacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -28,6 +29,10 @@ public class ShuttleCockpitScreen extends Screen {
         wasRiding=riding;
     }
     private void send(String action){ModNetwork.CHANNEL.sendToServer(new ShuttleControlPacket(action));}
+    private void toggleCamera(){
+        Minecraft mc=Minecraft.getInstance();
+        mc.options.setCameraType(mc.options.getCameraType().isFirstPerson()?CameraType.THIRD_PERSON_BACK:CameraType.FIRST_PERSON);
+    }
     @Override protected void init(){
         int cx=width/2, top=height/2-72;
         addRenderableWidget(Button.builder(Component.literal("ДВИГАТЕЛИ ВКЛ / ВЫКЛ"),b->send("engine")).bounds(cx-105,top,210,20).build());
@@ -36,15 +41,18 @@ public class ShuttleCockpitScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("НАБОР ВЫСОТЫ"),b->send("ascend")).bounds(cx-105,top+50,100,20).build());
         addRenderableWidget(Button.builder(Component.literal("СНИЖЕНИЕ"),b->send("descend")).bounds(cx+5,top+50,100,20).build());
         addRenderableWidget(Button.builder(Component.literal("РАЗВЕРНУТЬ КОСМИЧЕСКУЮ БАЗУ"),b->send("deploy_base")).bounds(cx-105,top+78,210,22).build());
-        addRenderableWidget(Button.builder(Component.literal("ЗАКРЫТЬ КАБИНУ"),b->onClose()).bounds(cx-70,top+108,140,20).build());
+        addRenderableWidget(Button.builder(Component.literal("КАМЕРА: ПЕРЕКЛЮЧИТЬ ВИД"),b->toggleCamera()).bounds(cx-105,top+108,210,20).build());
+        addRenderableWidget(Button.builder(Component.literal("ЗАКРЫТЬ ПАНЕЛЬ"),b->onClose()).bounds(cx-70,top+133,140,20).build());
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partialTick){
-        renderBackground(g);
         int cx=width/2;
-        g.fill(cx-122,height/2-104,cx+122,height/2+140,0xE0101B2A);
-        g.fill(cx-119,height/2-101,cx+119,height/2+137,0xFF263D50);
+        // Keep the world visible behind the cockpit controls instead of covering the flight view.
+        g.fill(cx-122,height/2-104,cx+122,height/2+166,0x90101B2A);
+        g.fill(cx-119,height/2-101,cx+119,height/2+163,0x90263D50);
         g.drawCenteredString(font,"NEXOR // ПАНЕЛЬ УПРАВЛЕНИЯ",cx,height/2-95,0xFF75E6FF);
         g.drawCenteredString(font,"Зажми ПКМ и веди мышь — управление курсом",cx,height/2-82,0xFFE5F5FF);
+        String cameraName=Minecraft.getInstance().options.getCameraType().isFirstPerson()?"ПЕРВЫЙ ЛИЦО":"ТРЕТЬЕ ЛИЦО";
+        g.drawCenteredString(font,"КАМЕРА: "+cameraName,cx,height/2+77,0xFFB9E8FF);
         super.render(g,mouseX,mouseY,partialTick);
     }
     @Override public boolean mouseDragged(double mouseX,double mouseY,int button,double dragX,double dragY){
