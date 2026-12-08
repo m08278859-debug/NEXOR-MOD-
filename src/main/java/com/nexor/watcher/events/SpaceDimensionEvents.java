@@ -24,14 +24,24 @@ public final class SpaceDimensionEvents {
     private static final String[] PLANET_NAMES = {"АСТРА", "КРИОН", "ФЕРРУМ", "ЗЕМЛЯ"};
     private SpaceDimensionEvents() {}
 
-    public static void ensureSpaceWorld(ServerLevel level) {
-        for (int i = 0; i < PLANET_X.length; i++) {
-            BlockPos marker = new BlockPos(PLANET_X[i], 80, 0);
-            level.getChunkAt(marker);
-            if (!level.getBlockState(marker).is(Blocks.BEDROCK)) buildPlanet(level, i);
-            // Additive visual upgrade also runs in worlds where the planets already exist.
-            upgradeFixedRelay(level, i);
+    /**
+     * Generates only the requested destination. Building all four planets during a
+     * single item-use event forced thousands of block writes and chunk loads onto
+     * one server tick, which could freeze the client during dimension travel.
+     */
+    public static void ensurePlanet(ServerLevel level, int index) {
+        if (index < 0 || index >= PLANET_X.length) return;
+        BlockPos marker = new BlockPos(PLANET_X[index], 80, 0);
+        level.getChunkAt(marker);
+        if (!level.getBlockState(marker).is(Blocks.BEDROCK)) {
+            buildPlanet(level, index);
         }
+        upgradeFixedRelay(level, index);
+    }
+
+    /** Compatibility entry point: prepare the initial Astra landing site only. */
+    public static void ensureSpaceWorld(ServerLevel level) {
+        ensurePlanet(level, 0);
     }
 
     private static void buildPlanet(ServerLevel level, int index) {
