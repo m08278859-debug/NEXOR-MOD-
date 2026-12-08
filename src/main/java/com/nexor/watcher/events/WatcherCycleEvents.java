@@ -242,8 +242,21 @@ public final class WatcherCycleEvents {
     public static void onWatcherTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof WatcherEntity watcher) || watcher.level().isClientSide) return;
         if (watcher.getPersistentData().getBoolean("nexor_sighting")) {
+            ServerLevel sightingLevel = (ServerLevel) watcher.level();
             long removeAt = watcher.getPersistentData().getLong(ENTITY_REMOVE_AT);
-            if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
+            Player nearby = sightingLevel.getNearestPlayer(watcher, 2.8D);
+            boolean expired = removeAt > 0L && sightingLevel.getGameTime() >= removeAt;
+            if (nearby != null || expired) {
+                double sx = watcher.getX();
+                double sy = watcher.getY() + 0.9D;
+                double sz = watcher.getZ();
+                sightingLevel.sendParticles(ParticleTypes.CLOUD, sx, sy, sz, 22, 0.38D, 0.62D, 0.38D, 0.035D);
+                sightingLevel.sendParticles(ParticleTypes.LARGE_SMOKE, sx, sy, sz, 28, 0.42D, 0.75D, 0.42D, 0.03D);
+                sightingLevel.sendParticles(ParticleTypes.POOF, sx, sy, sz, 14, 0.32D, 0.5D, 0.32D, 0.04D);
+                sightingLevel.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                    SoundSource.HOSTILE, 0.85F, 0.72F);
+                watcher.discard();
+            }
             return;
         }
         if (!watcher.getPersistentData().getBoolean(NIGHT_FORM)) return;
