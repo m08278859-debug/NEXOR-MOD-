@@ -51,7 +51,7 @@ public class ShuttleCockpitScreen extends Screen {
         g.fill(cx-119,height/2-101,cx+119,height/2+163,0x90263D50);
         g.drawCenteredString(font,"NEXOR // ПАНЕЛЬ УПРАВЛЕНИЯ",cx,height/2-95,0xFF75E6FF);
         g.drawCenteredString(font,"Зажми ПКМ и веди мышь — управление курсом",cx,height/2-82,0xFFE5F5FF);
-        String cameraName=Minecraft.getInstance().options.getCameraType().isFirstPerson()?"ПЕРВЫЙ ЛИЦО":"ТРЕТЬЕ ЛИЦО";
+        String cameraName=Minecraft.getInstance().options.getCameraType().isFirstPerson()?"ОТ ПЕРВОГО ЛИЦА":"ОТ ТРЕТЬЕГО ЛИЦА";
         g.drawCenteredString(font,"КАМЕРА: "+cameraName,cx,height/2+77,0xFFB9E8FF);
         super.render(g,mouseX,mouseY,partialTick);
     }
