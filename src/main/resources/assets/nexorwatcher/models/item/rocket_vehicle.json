@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "nexorwatcher:item/rocket_vehicle"
+    "layer0": "nexorwatcher:item/rocket_hull"
   }
 }
