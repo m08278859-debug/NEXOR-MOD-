@@ -76,6 +76,9 @@ public class SpaceNavigatorItem extends Item {
             } else {
                 double[] xs = {0.5D, 500.5D, 1000.5D};
                 String[] names = {"АСТРА", "КРИОН", "ФЕРРУМ"};
+                // Prepare only the selected destination; its terrain is generated
+                // incrementally by SpaceDimensionEvents over subsequent server ticks.
+                SpaceDimensionEvents.ensurePlanet(space, next);
                 serverPlayer.teleportTo(space, xs[next], 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: " + names[next] + ". ПЕРЕМЕЩЕНИЕ ЗАВЕРШЕНО."), false);
             }
