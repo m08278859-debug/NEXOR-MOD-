@@ -22,7 +22,8 @@ public final class ModNetwork {
   CHANNEL.registerMessage(id++,OpenWirePuzzlePacket.class,OpenWirePuzzlePacket::encode,OpenWirePuzzlePacket::decode,OpenWirePuzzlePacket::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
   CHANNEL.registerMessage(id++,CompleteWirePuzzlePacket.class,CompleteWirePuzzlePacket::encode,CompleteWirePuzzlePacket::decode,CompleteWirePuzzlePacket::handle,Optional.of(NetworkDirection.PLAY_TO_SERVER));
  }
- public static void openWirePuzzle(ServerPlayer player, BlockPos pos){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenWirePuzzlePacket(pos));}\n public static void openLabComputer(ServerPlayer player, BlockPos pos){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenLabComputerPacket(pos));}
+ public static void openWirePuzzle(ServerPlayer player, BlockPos pos){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenWirePuzzlePacket(pos));}
+ public static void openLabComputer(ServerPlayer player, BlockPos pos){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenLabComputerPacket(pos));}
  public static void syncLives(ServerPlayer player,int lives){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new LivesSyncPacket(lives));}
  public static void syncNeeds(ServerPlayer player,int thirst,int temperature){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new SurvivalNeedsSyncPacket(thirst,temperature));}
  public static void showJumpscare(ServerPlayer player,int durationTicks){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new JumpscarePacket(durationTicks));}
