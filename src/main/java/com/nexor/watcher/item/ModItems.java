@@ -1,7 +1,6 @@
 package com.nexor.watcher.item;
 import com.nexor.watcher.NexorWatcher;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -11,7 +10,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModItems {
  public static final DeferredRegister<Item> ITEMS=DeferredRegister.create(ForgeRegistries.ITEMS,NexorWatcher.MODID);
  public static final RegistryObject<Item> GOD_SWORD=ITEMS.register("god_sword",()->new SwordItem(Tiers.NETHERITE,23,-2.4F,new Item.Properties().stacksTo(1).fireResistant()));
- public static final RegistryObject<Item> RESEARCH_GOGGLES=ITEMS.register("research_goggles",()->new ArmorItem(ArmorMaterials.LEATHER,ArmorItem.Type.HELMET,new Item.Properties().stacksTo(1)));
+ public static final RegistryObject<Item> RESEARCH_GOGGLES=ITEMS.register("research_goggles",()->new ArmorItem(ResearchGogglesMaterial.INSTANCE,ArmorItem.Type.HELMET,new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> NEUROVISION_GLASSES=ITEMS.register("neurovision_glasses",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> ACCESS_CARD_BLUE=ITEMS.register("access_card_blue",()->new Item(new Item.Properties().stacksTo(1)));
  public static final RegistryObject<Item> ACCESS_CARD_RED=ITEMS.register("access_card_red",()->new Item(new Item.Properties().stacksTo(1)));
