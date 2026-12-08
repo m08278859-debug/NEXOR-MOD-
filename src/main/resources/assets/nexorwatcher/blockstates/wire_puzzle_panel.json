@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "active=false": { "model": "nexorwatcher:block/wire_puzzle_panel" },
+    "active=true": { "model": "nexorwatcher:block/wire_puzzle_panel_active" }
+  }
+}

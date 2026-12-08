@@ -52,7 +52,7 @@
   "item.nexorwatcher.research_goggles": "NEXOR Research Goggles",
   "key.categories.nexorwatcher": "NEXOR",
   "key.nexorwatcher.assistant": "Open NEXOR AI assistant (goggles)",
-  "block.nexorwatcher.signal_cable": "NEXOR Signal Cable",
+  "block.nexorwatcher.wire_puzzle_panel": "Wire Repair Panel",\n  "block.nexorwatcher.signal_cable": "NEXOR Signal Cable",
   "block.nexorwatcher.signal_relay": "Signal Relay",
   "block.nexorwatcher.earth_ocean": "Earth Ocean Surface",
   "block.nexorwatcher.earth_land": "Earth Continental Surface",

@@ -52,7 +52,7 @@
   "item.nexorwatcher.research_goggles": "Исследовательские очки NEXOR",
   "key.categories.nexorwatcher": "NEXOR",
   "key.nexorwatcher.assistant": "Открыть помощника NEXOR AI (очки)",
-  "block.nexorwatcher.signal_cable": "Сигнальный кабель NEXOR",
+  "block.nexorwatcher.wire_puzzle_panel": "Щиток восстановления проводки",\n  "block.nexorwatcher.signal_cable": "Сигнальный кабель NEXOR",
   "block.nexorwatcher.signal_relay": "Ретранслятор сигнала",
   "block.nexorwatcher.lab_generator": "Генератор лаборатории",
   "item.nexorwatcher.neurovision_glasses": "Умные очки NeuroVision X1",

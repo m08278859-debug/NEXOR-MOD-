@@ -47,12 +47,14 @@ public final class ModBlocks {
         () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 2));
     public static final RegistryObject<Block> LAB_ACCESS_DOOR_3 = BLOCKS.register("lab_access_door_3",
         () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 3));
+    public static final RegistryObject<Block> WIRE_PUZZLE_PANEL = BLOCKS.register("wire_puzzle_panel",
+        () -> new WirePuzzlePanelBlock(BlockBehaviour.Properties.of().strength(3.0F, 5.0F).noOcclusion().lightLevel(s -> s.getValue(WirePuzzlePanelBlock.ACTIVE) ? 8 : 1)));
     public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
         () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
     public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
         () -> new SignalRelayBlock(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).lightLevel(s -> s.getValue(SignalRelayBlock.ACTIVE) ? 7 : 0)));
     public static final RegistryObject<Block> SECURITY_CAMERA = BLOCKS.register("security_camera",
-        () -> new SecurityCameraBlock(BlockBehaviour.Properties.of().strength(2.0F, 4.0F).noOcclusion()));
+        () -> new SecurityCameraBlock(BlockBehaviour.Properties.of().strength(2.0F, 4.0F).noOcclusion().lightLevel(state -> state.getValue(SecurityCameraBlock.ACTIVE) ? 8 : 0)));
     public static final RegistryObject<Block> GAS_PIPE = BLOCKS.register("gas_pipe",
         () -> new GasPipeBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F)));
     public static final RegistryObject<Block> REINFORCED_WINDOW = BLOCKS.register("reinforced_window",
@@ -95,6 +97,8 @@ public final class ModBlocks {
         () -> new BlockItem(LAB_ACCESS_DOOR_2.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_ACCESS_DOOR_3_ITEM = BLOCK_ITEMS.register("lab_access_door_3",
         () -> new BlockItem(LAB_ACCESS_DOOR_3.get(), new Item.Properties()));
+    public static final RegistryObject<Item> WIRE_PUZZLE_PANEL_ITEM = BLOCK_ITEMS.register("wire_puzzle_panel",
+        () -> new BlockItem(WIRE_PUZZLE_PANEL.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
         () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
@@ -113,10 +117,10 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> CONTAINMENT_CHAMBER = BLOCKS.register("containment_chamber", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
     public static final RegistryObject<Block> SAMPLE_CONTAINER = BLOCKS.register("sample_container", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> RESEARCH_UNIT = BLOCKS.register("research_unit", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> MEDICAL_POD = BLOCKS.register("medical_pod", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> MONITOR = BLOCKS.register("monitor", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
-    public static final RegistryObject<Block> SERVER_RACK = BLOCKS.register("server_rack", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> RESEARCH_UNIT = BLOCKS.register("research_unit", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.RESEARCH_UNIT));
+    public static final RegistryObject<Block> MEDICAL_POD = BLOCKS.register("medical_pod", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.MEDICAL_POD));
+    public static final RegistryObject<Block> MONITOR = BLOCKS.register("monitor", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.MONITOR));
+    public static final RegistryObject<Block> SERVER_RACK = BLOCKS.register("server_rack", () -> new PoweredLabEquipmentBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion(), PoweredLabEquipmentBlock.Kind.SERVER_RACK));
     public static final RegistryObject<Item> CONTAINMENT_CHAMBER_ITEM = BLOCK_ITEMS.register("containment_chamber", () -> new BlockItem(CONTAINMENT_CHAMBER.get(), new Item.Properties()));
     public static final RegistryObject<Item> SAMPLE_CONTAINER_ITEM = BLOCK_ITEMS.register("sample_container", () -> new BlockItem(SAMPLE_CONTAINER.get(), new Item.Properties()));
     public static final RegistryObject<Item> RESEARCH_UNIT_ITEM = BLOCK_ITEMS.register("research_unit", () -> new BlockItem(RESEARCH_UNIT.get(), new Item.Properties()));
@@ -124,7 +128,7 @@ public final class ModBlocks {
     public static final RegistryObject<Item> MONITOR_ITEM = BLOCK_ITEMS.register("monitor", () -> new BlockItem(MONITOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> SERVER_RACK_ITEM = BLOCK_ITEMS.register("server_rack", () -> new BlockItem(SERVER_RACK.get(), new Item.Properties()));
 
-    public static final RegistryObject<Block> COMPUTER_TERMINAL = BLOCKS.register("computer_terminal", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
+    public static final RegistryObject<Block> COMPUTER_TERMINAL = BLOCKS.register("computer_terminal", () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
     public static final RegistryObject<Block> MICROSCOPE = BLOCKS.register("microscope", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
     public static final RegistryObject<Block> TEST_TUBES = BLOCKS.register("test_tubes", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
     public static final RegistryObject<Block> FLASK = BLOCKS.register("flask", () -> new Block(BlockBehaviour.Properties.of().strength(3.5F, 7.0F).noOcclusion()));
@@ -139,9 +143,9 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> DIMENSION_STABILIZER = BLOCKS.register("dimension_stabilizer", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
     public static final RegistryObject<Block> DIMENSION_CONTROLLER = BLOCKS.register("dimension_controller", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
-    public static final RegistryObject<Block> ANCIENT_COMPUTER = BLOCKS.register("ancient_computer", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+    public static final RegistryObject<Block> ANCIENT_COMPUTER = BLOCKS.register("ancient_computer", () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
     public static final RegistryObject<Block> DEFENSE_MECHANISM = BLOCKS.register("defense_mechanism", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
-    public static final RegistryObject<Block> MECHANICAL_DOOR = BLOCKS.register("mechanical_door", () -> new Block(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion()));
+    public static final RegistryObject<Block> MECHANICAL_DOOR = BLOCKS.register("mechanical_door", () -> new MechanicalDoorBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().lightLevel(state -> state.getValue(MechanicalDoorBlock.OPEN) ? 2 : 0)));
 
     public static final RegistryObject<Item> DIMENSION_STABILIZER_ITEM = BLOCK_ITEMS.register("dimension_stabilizer", () -> new BlockItem(DIMENSION_STABILIZER.get(), new Item.Properties()));
     public static final RegistryObject<Item> DIMENSION_CONTROLLER_ITEM = BLOCK_ITEMS.register("dimension_controller", () -> new BlockItem(DIMENSION_CONTROLLER.get(), new Item.Properties()));

@@ -28,6 +28,14 @@ public class SpaceStationComputerBlock extends Block {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
 
+        if (!level.hasNeighborSignal(pos)) {
+            serverPlayer.displayClientMessage(
+                Component.literal("§cКОСМИЧЕСКИЙ КОМПЬЮТЕР: НЕТ ПИТАНИЯ. Подключите активный источник энергии."),
+                true
+            );
+            return InteractionResult.CONSUME;
+        }
+
         int stage = serverPlayer.getPersistentData().getInt(STAGE);
         if (stage == 0) {
             serverPlayer.getPersistentData().putInt(STAGE, 1);

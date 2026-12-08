@@ -38,6 +38,11 @@ public class LabAccessDoorBlock extends Block {
     }
 
     @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+    }
+
+    @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(OPEN) ? Shapes.empty() : Block.box(0, 0, 0, 16, 16, 16);
     }
@@ -46,6 +51,26 @@ public class LabAccessDoorBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
+
+        ItemStack held = player.getItemInHand(hand);
+        int damage = state.getValue(DAMAGE);
+        if (held.is(ModItems.SCREWDRIVER.get())) {
+            if (damage == 0) {
+                player.displayClientMessage(Component.literal("§aДВЕРЬ ИСПРАВНА — РЕМОНТ НЕ ТРЕБУЕТСЯ"), true);
+                return InteractionResult.CONSUME;
+            }
+            ItemStack parts = findSpareParts(player);
+            if (parts.isEmpty() && !player.getAbilities().instabuild) {
+                player.displayClientMessage(Component.literal("§cНЕТ ЗАПАСНЫХ ДЕТАЛЕЙ ДЛЯ РЕМОНТА ДВЕРИ"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (!player.getAbilities().instabuild) parts.shrink(1);
+            level.setBlock(pos, state.setValue(DAMAGE, damage - 1), 3);
+            level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.65F, 1.15F);
+            player.displayClientMessage(Component.literal("§aДВЕРЬ ОТРЕМОНТИРОВАНА: " + (damage - 1) + "/3 повреждений"), true);
+            return InteractionResult.CONSUME;
+        }
+
         if (!state.getValue(OPEN) && !hasAccess(player)) {
             player.displayClientMessage(Component.literal("§cДОСТУП ЗАПРЕЩЁН — ТРЕБУЕТСЯ КАРТА УРОВНЯ " + requiredLevel), true);
             level.playSound(null, pos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 0.7F);
@@ -57,6 +82,14 @@ public class LabAccessDoorBlock extends Block {
             SoundSource.BLOCKS, 0.8F, open ? 1.0F : 0.85F);
         player.displayClientMessage(Component.literal(open ? "§aДВЕРЬ ОТКРЫТА" : "§7ДВЕРЬ ЗАКРЫТА"), true);
         return InteractionResult.CONSUME;
+    }
+
+    private ItemStack findSpareParts(Player player) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.is(ModItems.SPARE_PARTS.get())) return stack;
+        }
+        return ItemStack.EMPTY;
     }
 
     private boolean hasAccess(Player player) {
