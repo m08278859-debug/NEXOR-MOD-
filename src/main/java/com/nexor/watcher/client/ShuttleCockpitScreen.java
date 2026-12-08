@@ -5,6 +5,8 @@ import com.nexor.watcher.entity.SpaceShuttleEntity;
 import com.nexor.watcher.network.ModNetwork;
 import com.nexor.watcher.network.ShuttleControlPacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,6 +19,8 @@ import net.minecraft.client.gui.components.Button;
 
 @Mod.EventBusSubscriber(value=Dist.CLIENT,modid="nexorwatcher")
 public class ShuttleCockpitScreen extends Screen {
+    public static final KeyMapping CAMERA_KEY = new KeyMapping("key.nexorwatcher.shuttle_camera", InputConstants.Type.KEYSYM, InputConstants.KEY_V, "key.categories.nexorwatcher");
+    public static final KeyMapping PANEL_KEY = new KeyMapping("key.nexorwatcher.shuttle_panel", InputConstants.Type.KEYSYM, InputConstants.KEY_C, "key.categories.nexorwatcher");
     private static boolean wasRiding;
     private static boolean opening;
     public ShuttleCockpitScreen(){super(Component.literal("NEXOR // COCKPIT"));}
@@ -24,13 +28,15 @@ public class ShuttleCockpitScreen extends Screen {
         if(event.phase!=TickEvent.Phase.END)return;
         Minecraft mc=Minecraft.getInstance();
         boolean riding=mc.player!=null && mc.player.getVehicle() instanceof SpaceShuttleEntity;
+        if(riding && CAMERA_KEY.consumeClick()) toggleCameraForPlayer(mc);
+        if(riding && PANEL_KEY.consumeClick() && mc.screen==null) mc.setScreen(new ShuttleCockpitScreen());
         if(riding && !wasRiding && mc.screen==null) mc.setScreen(new ShuttleCockpitScreen());
         if(!riding && mc.screen instanceof ShuttleCockpitScreen) mc.setScreen(null);
         wasRiding=riding;
     }
     private void send(String action){ModNetwork.CHANNEL.sendToServer(new ShuttleControlPacket(action));}
-    private void toggleCamera(){
-        Minecraft mc=Minecraft.getInstance();
+    private void toggleCamera(){toggleCameraForPlayer(Minecraft.getInstance());}
+    private static void toggleCameraForPlayer(Minecraft mc){
         mc.options.setCameraType(mc.options.getCameraType().isFirstPerson()?CameraType.THIRD_PERSON_BACK:CameraType.FIRST_PERSON);
     }
     @Override protected void init(){
