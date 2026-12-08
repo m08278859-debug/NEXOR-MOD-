@@ -116,30 +116,31 @@ public class SpaceShuttleEntity extends Entity {
   Entity passenger = this.getFirstPassenger();
   if (!(passenger instanceof ServerPlayer player)) return;
 
-  var data = player.getPersistentData();
-  if (!data.getBoolean("nexor_shuttle_engine")) {
+  var pilotData = player.getPersistentData();
+  var rocketData = this.getPersistentData();
+  if (!pilotData.getBoolean("nexor_shuttle_engine")) {
    this.setDeltaMovement(Vec3.ZERO);
    return;
   }
 
-  int charge = batteryCharge();
-  int cells = fuelCells();
+  int charge = rocketData.getInt(BATTERY_CHARGE);
+  int cells = rocketData.getInt(FUEL_CELLS);
   if (charge <= 0 || cells <= 0) {
-   data.putBoolean("nexor_shuttle_engine", false);
+   pilotData.putBoolean("nexor_shuttle_engine", false);
    this.setDeltaMovement(Vec3.ZERO);
    player.displayClientMessage(Component.literal("§cДВИГАТЕЛЬ ОСТАНОВЛЕН: закончилось топливо или питание."), true);
    return;
   }
 
   if (this.tickCount % 20 == 0) {
-   data.putInt(BATTERY_CHARGE, Math.max(0, charge - 1));
-   int usedTicks = data.getInt(FUEL_TICKS) + 20;
+   rocketData.putInt(BATTERY_CHARGE, Math.max(0, charge - 1));
+   int usedTicks = rocketData.getInt(FUEL_TICKS) + 20;
    if (usedTicks >= TICKS_PER_FUEL_CELL) {
-    data.putInt(FUEL_TICKS, 0);
-    data.putInt(FUEL_CELLS, Math.max(0, cells - 1));
+    rocketData.putInt(FUEL_TICKS, 0);
+    rocketData.putInt(FUEL_CELLS, Math.max(0, cells - 1));
     player.displayClientMessage(Component.literal("§e[NEXOR FUEL] §fОсталось топливных элементов: " + Math.max(0, cells - 1)), true);
    } else {
-    data.putInt(FUEL_TICKS, usedTicks);
+    rocketData.putInt(FUEL_TICKS, usedTicks);
    }
   }
 
