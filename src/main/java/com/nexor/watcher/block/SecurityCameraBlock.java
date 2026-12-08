@@ -32,7 +32,7 @@ public class SecurityCameraBlock extends Block {
         boolean powered = level.hasNeighborSignal(pos);
         if (state.getValue(ACTIVE) != powered) {
             level.setBlock(pos, state.setValue(ACTIVE, powered), 3);
-            level.playSound(null, pos, powered ? SoundEvents.NOTE_BLOCK_BIT : SoundEvents.NOTE_BLOCK_BASS,
+            level.playSound(null, pos, powered ? SoundEvents.NOTE_BLOCK_BIT.get() : SoundEvents.NOTE_BLOCK_BASS.get(),
                 SoundSource.BLOCKS, 0.45F, powered ? 1.5F : 0.75F);
         }
     }
