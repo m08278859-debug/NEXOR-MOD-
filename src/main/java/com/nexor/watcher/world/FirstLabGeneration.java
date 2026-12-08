@@ -3,12 +3,8 @@ package com.nexor.watcher.world;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.entity.ModEntities;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.ItemDisplayContext;
-import com.mojang.math.Transformation;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
@@ -521,22 +517,18 @@ public final class FirstLabGeneration {
 
     private static void buildEarthModel(ServerLevel level, int x, int y, int z) {
         int cx = x - 64, cy = y + 25, cz = z + 6;
-        // Use the existing textured 3D planet item as a scaled display entity.
-        // This avoids the old crude green/blue block sphere and keeps the real globe texture.
+        // Spawn the existing custom 3D globe as a persistent, non-pickable item entity.
+        // ItemEntity uses the normal item-model renderer, so the custom 3D geometry and
+        // 512x512 planet texture are rendered without calling inaccessible Display setters.
         afterPlacement(() -> {
-            var displayEntity = EntityType.ITEM_DISPLAY.create(level);
-            if (displayEntity instanceof Display.ItemDisplay globe) {
-                globe.setItemStack(new ItemStack(ModItems.PLANET_EARTH_GLOBE.get()));
-                globe.setItemTransform(ItemDisplayContext.FIXED);
-                globe.setTransformation(new Transformation(
-                    new Vector3f(0.0F, 0.0F, 0.0F),
-                    new Quaternionf(),
-                    new Vector3f(16.0F, 16.0F, 16.0F),
-                    new Quaternionf()
-                ));
-                globe.moveTo(cx + 0.5D, cy + 0.5D, cz + 0.5D, 0.0F, 0.0F);
-                level.addFreshEntity(globe);
-            }
+            ItemEntity globe = new ItemEntity(level, cx + 0.5D, cy + 0.5D, cz + 0.5D,
+                new ItemStack(ModItems.PLANET_EARTH_GLOBE.get()));
+            globe.setNoGravity(true);
+            globe.setInvulnerable(true);
+            globe.setPickUpDelay(32767);
+            globe.setUnlimitedLifetime();
+            globe.setDeltaMovement(Vec3.ZERO);
+            level.addFreshEntity(globe);
         });
     }
 
