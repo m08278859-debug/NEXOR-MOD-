@@ -44,7 +44,7 @@ public class WirePuzzlePanelBlock extends Block {
     }
 
     public static void complete(Level level, BlockPos pos, Player player) {
-        if (!level.isLoaded(pos) || !(level.getBlockState(pos).getBlock() instanceof WirePuzzlePanelBlock)) return;
+        if (!level.hasChunkAt(pos) || !(level.getBlockState(pos).getBlock() instanceof WirePuzzlePanelBlock)) return;
         BlockState state = level.getBlockState(pos);
         if (state.getValue(ACTIVE)) return;
         level.setBlock(pos, state.setValue(ACTIVE, true), 3);
