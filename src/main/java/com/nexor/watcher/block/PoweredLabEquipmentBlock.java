@@ -1,6 +1,5 @@
 package com.nexor.watcher.block;
 
-import com.nexor.watcher.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -40,15 +39,15 @@ public class PoweredLabEquipmentBlock extends Block {
         switch (kind) {
             case SERVER_RACK -> {
                 player.displayClientMessage(Component.literal("§aСЕРВЕРНЫЙ ШКАФ ONLINE — ЛОКАЛЬНАЯ СЕТЬ И СИСТЕМЫ ЛАБОРАТОРИИ ДОСТУПНЫ."), true);
-                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT, SoundSource.BLOCKS, 0.55F, 1.4F);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT.get(), SoundSource.BLOCKS, 0.55F, 1.4F);
             }
             case MONITOR -> {
                 player.displayClientMessage(Component.literal("§aМОНИТОР ONLINE — ДИСПЛЕЙ И ДИАГНОСТИКА АКТИВНЫ. Видеоканал требует подключённой камеры."), true);
-                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT, SoundSource.BLOCKS, 0.45F, 1.7F);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT.get(), SoundSource.BLOCKS, 0.45F, 1.7F);
             }
             case RESEARCH_UNIT -> {
                 player.displayClientMessage(Component.literal("§aИССЛЕДОВАТЕЛЬСКИЙ МОДУЛЬ ONLINE — СИСТЕМА АНАЛИЗА ГОТОВА К РАБОТЕ."), true);
-                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT, SoundSource.BLOCKS, 0.55F, 1.2F);
+                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BIT.get(), SoundSource.BLOCKS, 0.55F, 1.2F);
             }
             case MEDICAL_POD -> {
                 long now = level.getGameTime();
