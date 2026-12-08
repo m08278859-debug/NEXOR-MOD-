@@ -2,6 +2,7 @@ package com.nexor.watcher.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.nexor.watcher.NexorWatcher;
+import com.nexor.watcher.block.ModBlocks;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.entity.SpaceCreatureEntity;
@@ -9,6 +10,8 @@ import com.nexor.watcher.entity.OtherSideCreatureEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -18,11 +21,13 @@ import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class ClientModEvents {
  public static final KeyMapping ASSISTANT_KEY = new KeyMapping("key.nexorwatcher.assistant", InputConstants.Type.KEYSYM, InputConstants.KEY_F, "key.categories.nexorwatcher");
  private static int jumpscareTicks;
  private ClientModEvents(){}
+ @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event){ event.enqueueWork(() -> ItemBlockRenderTypes.setRenderLayer(ModBlocks.REINFORCED_WINDOW.get(), RenderType.translucent())); }
   @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event){ event.register(ASSISTANT_KEY); }
  public static void triggerJumpscare(int durationTicks){
   jumpscareTicks=Math.max(jumpscareTicks,Math.min(80,durationTicks));
@@ -62,12 +67,8 @@ public final class ClientModEvents {
    graphics.fill(x,y+34,marker,y+39,tempColor);
    graphics.fill(x+barWidth/2-1,y+32,x+barWidth/2+1,y+41,0xFFFFFFFF);
   });
-  event.registerAboveAll("nexor_lives",(gui,graphics,partialTick,width,height)->{
+  event.registerAboveAll("nexor_watcher_proximity",(gui,graphics,partialTick,width,height)->{
    var player=Minecraft.getInstance().player;if(player==null)return;
-   int lives=player.getPersistentData().contains("nexor_watcher_lives")?player.getPersistentData().getInt("nexor_watcher_lives"):3;
-   String hearts="♥ ".repeat(Math.max(0,Math.min(3,lives))).trim();
-   graphics.drawString(Minecraft.getInstance().font,Component.literal("NEXOR  "+hearts),10,10,0xFFFF4040,true);
-   if(lives<=0)graphics.drawString(Minecraft.getInstance().font,Component.literal("SPECTATOR MODE"),10,22,0xFFE0E0E0,true);
    var threats=player.level().getEntitiesOfClass(WatcherEntity.class,player.getBoundingBox().inflate(20.0D),w->!w.getPersistentData().getBoolean("nexor_sighting"));
    if(!threats.isEmpty()){
     double distance=player.distanceTo(threats.get(0));

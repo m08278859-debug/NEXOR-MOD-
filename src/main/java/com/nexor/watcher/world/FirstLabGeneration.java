@@ -2,6 +2,9 @@ package com.nexor.watcher.world;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.entity.ModEntities;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
@@ -216,19 +219,19 @@ public final class FirstLabGeneration {
     }
 
     private static void buildLaunchSite(ServerLevel level, int x, int y, int z) {
-        // A compact launch pad and a block-built rocket silhouette.
+        // The launch pad now displays the complete rideable 3D rocket entity instead of a block column.
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++)
             place(level, new BlockPos(x + dx, y, z + dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
-        for (int dy = 1; dy <= 8; dy++) {
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-                place(level, new BlockPos(x + dx, y + dy, z + dz),
-                    dy == 5 ? Blocks.RED_CONCRETE.defaultBlockState() : ModBlocks.ROCKET_HULL.get().defaultBlockState(), 3);
-        }
-        place(level, new BlockPos(x, y + 9, z), ModBlocks.ROCKET_HULL.get().defaultBlockState(), 3);
-        place(level, new BlockPos(x, y + 10, z), Blocks.POINTED_DRIPSTONE.defaultBlockState(), 3);
-        // Engine and four stabilizers are installed only after the player brings the parts.
-        // Their block models have solid collision, so the assembled rocket is not decorative-only.
-        place(level, new BlockPos(x, y + 1, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            var rocket = ModEntities.SPACE_SHUTTLE.get().create(level);
+            if (rocket != null) {
+                rocket.moveTo(x + 0.5D, y + 1.0D, z + 0.5D, 0.0F, 0.0F);
+                rocket.setCustomName(Component.literal("NEXOR SPACE ROCKET"));
+                rocket.setCustomNameVisible(false);
+                level.addFreshEntity(rocket);
+            }
+        });
+        // Four reinforced launch gantry supports remain beside the vehicle.
         for (int dx : new int[]{-5, 5}) for (int dz : new int[]{-5, 5})
             for (int dy = 1; dy <= 4; dy++)
                 place(level, new BlockPos(x + dx, y + dy, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
@@ -513,16 +516,20 @@ public final class FirstLabGeneration {
     }
 
     private static void buildEarthModel(ServerLevel level, int x, int y, int z) {
-        int cx = x - 64, cy = y + 25, cz = z + 6, radius = 8;
-        for (int dx = -radius; dx <= radius; dx++)
-            for (int dy = -radius; dy <= radius; dy++)
-                for (int dz = -radius; dz <= radius; dz++) {
-                    if (dx*dx + dy*dy + dz*dz > radius*radius) continue;
-                    boolean land = (dx > 0 && dz < 1 && dy > -2) || (dx < -3 && dz > 2)
-                        || (dx > 2 && dz > 3 && dy < 2);
-                    var block = land ? Blocks.GREEN_TERRACOTTA : Blocks.BLUE_CONCRETE;
-                    place(level, new BlockPos(cx + dx, cy + dy, cz + dz), block.defaultBlockState(), 3);
-                }
+        int cx = x - 64, cy = y + 25, cz = z + 6;
+        // Spawn the existing custom 3D globe as a persistent, non-pickable item entity.
+        // ItemEntity uses the normal item-model renderer, so the custom 3D geometry and
+        // 512x512 planet texture are rendered without calling inaccessible Display setters.
+        afterPlacement(() -> {
+            ItemEntity globe = new ItemEntity(level, cx + 0.5D, cy + 0.5D, cz + 0.5D,
+                new ItemStack(ModItems.PLANET_EARTH_GLOBE.get()));
+            globe.setNoGravity(true);
+            globe.setInvulnerable(true);
+            globe.setPickUpDelay(32767);
+            globe.setUnlimitedLifetime();
+            globe.setDeltaMovement(Vec3.ZERO);
+            level.addFreshEntity(globe);
+        });
     }
 
     private static void buildVentMaze(ServerLevel level, int x, int y, int z) {

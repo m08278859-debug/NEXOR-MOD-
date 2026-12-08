@@ -1,9 +1,9 @@
 {
   "textures": {
-    "body": "minecraft:block/observer",
+    "body": "nexorwatcher:block/security_camera",
     "lens": "minecraft:block/redstone_lamp",
     "dark": "minecraft:block/black_concrete",
-    "particle": "minecraft:block/observer"
+    "particle": "nexorwatcher:block/security_camera"
   },
   "elements": [
     {
