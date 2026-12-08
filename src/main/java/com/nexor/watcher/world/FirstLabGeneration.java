@@ -2,6 +2,13 @@ package com.nexor.watcher.world;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.entity.ModEntities;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemDisplayContext;
+import com.mojang.math.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import com.nexor.watcher.block.ModBlocks;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
@@ -216,19 +223,19 @@ public final class FirstLabGeneration {
     }
 
     private static void buildLaunchSite(ServerLevel level, int x, int y, int z) {
-        // A compact launch pad and a block-built rocket silhouette.
+        // The launch pad now displays the complete rideable 3D rocket entity instead of a block column.
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++)
             place(level, new BlockPos(x + dx, y, z + dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
-        for (int dy = 1; dy <= 8; dy++) {
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-                place(level, new BlockPos(x + dx, y + dy, z + dz),
-                    dy == 5 ? Blocks.RED_CONCRETE.defaultBlockState() : ModBlocks.ROCKET_HULL.get().defaultBlockState(), 3);
-        }
-        place(level, new BlockPos(x, y + 9, z), ModBlocks.ROCKET_HULL.get().defaultBlockState(), 3);
-        place(level, new BlockPos(x, y + 10, z), Blocks.POINTED_DRIPSTONE.defaultBlockState(), 3);
-        // Engine and four stabilizers are installed only after the player brings the parts.
-        // Their block models have solid collision, so the assembled rocket is not decorative-only.
-        place(level, new BlockPos(x, y + 1, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            var rocket = ModEntities.SPACE_SHUTTLE.get().create(level);
+            if (rocket != null) {
+                rocket.moveTo(x + 0.5D, y + 1.0D, z + 0.5D, 0.0F, 0.0F);
+                rocket.setCustomName(Component.literal("NEXOR SPACE ROCKET"));
+                rocket.setCustomNameVisible(false);
+                level.addFreshEntity(rocket);
+            }
+        });
+        // Four reinforced launch gantry supports remain beside the vehicle.
         for (int dx : new int[]{-5, 5}) for (int dz : new int[]{-5, 5})
             for (int dy = 1; dy <= 4; dy++)
                 place(level, new BlockPos(x + dx, y + dy, z + dz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
@@ -513,16 +520,24 @@ public final class FirstLabGeneration {
     }
 
     private static void buildEarthModel(ServerLevel level, int x, int y, int z) {
-        int cx = x - 64, cy = y + 25, cz = z + 6, radius = 8;
-        for (int dx = -radius; dx <= radius; dx++)
-            for (int dy = -radius; dy <= radius; dy++)
-                for (int dz = -radius; dz <= radius; dz++) {
-                    if (dx*dx + dy*dy + dz*dz > radius*radius) continue;
-                    boolean land = (dx > 0 && dz < 1 && dy > -2) || (dx < -3 && dz > 2)
-                        || (dx > 2 && dz > 3 && dy < 2);
-                    var block = land ? Blocks.GREEN_TERRACOTTA : Blocks.BLUE_CONCRETE;
-                    place(level, new BlockPos(cx + dx, cy + dy, cz + dz), block.defaultBlockState(), 3);
-                }
+        int cx = x - 64, cy = y + 25, cz = z + 6;
+        // Use the existing textured 3D planet item as a scaled display entity.
+        // This avoids the old crude green/blue block sphere and keeps the real globe texture.
+        afterPlacement(() -> {
+            var displayEntity = EntityType.ITEM_DISPLAY.create(level);
+            if (displayEntity instanceof Display.ItemDisplay globe) {
+                globe.setItemStack(new ItemStack(ModItems.PLANET_EARTH_GLOBE.get()));
+                globe.setItemTransform(ItemDisplayContext.FIXED);
+                globe.setTransformation(new Transformation(
+                    new Vector3f(0.0F, 0.0F, 0.0F),
+                    new Quaternionf(),
+                    new Vector3f(16.0F, 16.0F, 16.0F),
+                    new Quaternionf()
+                ));
+                globe.moveTo(cx + 0.5D, cy + 0.5D, cz + 0.5D, 0.0F, 0.0F);
+                level.addFreshEntity(globe);
+            }
+        });
     }
 
     private static void buildVentMaze(ServerLevel level, int x, int y, int z) {
