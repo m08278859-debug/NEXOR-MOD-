@@ -1,6 +1,5 @@
 package com.nexor.watcher.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.nexor.watcher.entity.SpaceShuttleEntity;
 import com.nexor.watcher.network.ModNetwork;
 import com.nexor.watcher.network.ShuttleControlPacket;
@@ -17,12 +16,11 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraft.client.gui.components.Button;
 
-@Mod.EventBusSubscriber(value=Dist.CLIENT,modid="nexorwatcher")
+@Mod.EventBusSubscriber(value=Dist.CLIENT,modid="nexorwatcher",bus=Mod.EventBusSubscriber.Bus.FORGE)
 public class ShuttleCockpitScreen extends Screen {
     public static final KeyMapping CAMERA_KEY = new KeyMapping("key.nexorwatcher.shuttle_camera", InputConstants.Type.KEYSYM, InputConstants.KEY_V, "key.categories.nexorwatcher");
     public static final KeyMapping PANEL_KEY = new KeyMapping("key.nexorwatcher.shuttle_panel", InputConstants.Type.KEYSYM, InputConstants.KEY_C, "key.categories.nexorwatcher");
     private static boolean wasRiding;
-    private static boolean opening;
     public ShuttleCockpitScreen(){super(Component.literal("NEXOR // COCKPIT"));}
     @SubscribeEvent public static void clientTick(TickEvent.ClientTickEvent event) {
         if(event.phase!=TickEvent.Phase.END)return;
