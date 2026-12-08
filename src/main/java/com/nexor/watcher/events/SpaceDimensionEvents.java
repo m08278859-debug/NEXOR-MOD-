@@ -31,7 +31,7 @@ public final class SpaceDimensionEvents {
      * single item-use event forced thousands of block writes and chunk loads onto
      * one server tick, which could freeze the client during dimension travel.
      */
-    private static final Map<ServerLevel, PlanetBuildTask> PENDING_PLANETS = new HashMap<>();
+    private static final Map<ServerLevel, Map<Integer, PlanetBuildTask>> PENDING_PLANETS = new HashMap<>();
 
     public static void ensurePlanet(ServerLevel level, int index) {
         if (index < 0 || index >= PLANET_X.length) return;
@@ -40,19 +40,21 @@ public final class SpaceDimensionEvents {
             upgradeFixedRelay(level, index);
             return;
         }
-        if (PENDING_PLANETS.containsKey(level)) return;
+        Map<Integer, PlanetBuildTask> tasks = PENDING_PLANETS.computeIfAbsent(level, key -> new HashMap<>());
+        if (tasks.containsKey(index)) return;
 
         // Keep the landing area usable immediately; build the large spherical shell
         // in small slices over subsequent server ticks instead of freezing teleport.
         placeLandingPad(level, index);
-        PENDING_PLANETS.put(level, new PlanetBuildTask(index));
+        tasks.put(index, new PlanetBuildTask(index));
     }
 
     @SubscribeEvent
     public static void onPlanetGenerationTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
-        PlanetBuildTask task = PENDING_PLANETS.get(level);
-        if (task == null) return;
+        Map<Integer, PlanetBuildTask> tasks = PENDING_PLANETS.get(level);
+        if (tasks == null || tasks.isEmpty()) return;
+        PlanetBuildTask task = tasks.values().iterator().next();
         if (task.dx <= 20) {
             buildPlanetSlice(level, task.index, task.dx++);
             return;
@@ -64,7 +66,8 @@ public final class SpaceDimensionEvents {
         addMountainRanges(level, index, PLANET_X[index], 80, 0, 20);
         placeLandingPad(level, index);
         buildRelay(level, index);
-        PENDING_PLANETS.remove(level);
+        tasks.remove(index);
+        if (tasks.isEmpty()) PENDING_PLANETS.remove(level);
     }
 
     private static final class PlanetBuildTask {
