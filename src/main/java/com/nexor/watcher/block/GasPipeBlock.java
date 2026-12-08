@@ -26,16 +26,17 @@ public class GasPipeBlock extends Block {
     public static final BooleanProperty LEAKING = BooleanProperty.create("leaking");
     public static final BooleanProperty VALVE_CLOSED = BooleanProperty.create("valve_closed");
     public static final IntegerProperty FAILURE = IntegerProperty.create("failure", 0, 2);
+    public static final BooleanProperty ARMED = BooleanProperty.create("armed");
 
     public GasPipeBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any()
-            .setValue(LEAKING, false).setValue(VALVE_CLOSED, false).setValue(FAILURE, 0));
+            .setValue(LEAKING, false).setValue(VALVE_CLOSED, false).setValue(FAILURE, 0).setValue(ARMED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LEAKING, VALVE_CLOSED, FAILURE);
+        builder.add(LEAKING, VALVE_CLOSED, FAILURE, ARMED);
     }
 
     private static int nextFailure(RandomSource random) {
@@ -51,6 +52,7 @@ public class GasPipeBlock extends Block {
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         super.onPlace(state, level, pos, oldState, moving);
         if (!level.isClientSide && !state.getValue(LEAKING)) {
+            level.setBlock(pos, state.setValue(ARMED, true), 3);
             level.scheduleTick(pos, this, nextFailureDelay(level.getRandom()));
         }
     }
@@ -97,12 +99,10 @@ public class GasPipeBlock extends Block {
                 return InteractionResult.CONSUME;
             }
 
-            level.setBlock(pos, defaultBlockState(), 3);
+            // A queued 20-tick leak-effect tick may still exist. It will arm a fresh long timer.
+            level.setBlock(pos, defaultBlockState().setValue(ARMED, false), 3);
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.85F, 1.2F);
             player.displayClientMessage(Component.literal("§aРЕМОНТ ЗАВЕРШЁН. Газовая линия восстановлена."), true);
-            if (level instanceof ServerLevel serverLevel) {
-                serverLevel.scheduleTick(pos, this, nextFailureDelay(serverLevel.getRandom()));
-            }
             return InteractionResult.CONSUME;
         }
 
@@ -115,8 +115,14 @@ public class GasPipeBlock extends Block {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LEAKING)) {
+            if (!state.getValue(ARMED)) {
+                level.setBlock(pos, state.setValue(ARMED, true), 3);
+                level.scheduleTick(pos, this, nextFailureDelay(random));
+                return;
+            }
             int failure = nextFailure(random);
-            BlockState damaged = state.setValue(LEAKING, true).setValue(VALVE_CLOSED, false).setValue(FAILURE, failure);
+            BlockState damaged = state.setValue(LEAKING, true).setValue(VALVE_CLOSED, false)
+                .setValue(FAILURE, failure).setValue(ARMED, false);
             level.setBlock(pos, damaged, 3);
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.65F, 0.65F);
             String reason = switch (failure) {
