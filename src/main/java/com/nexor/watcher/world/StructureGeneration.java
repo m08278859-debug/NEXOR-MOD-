@@ -2,6 +2,9 @@ package com.nexor.watcher.world;
 
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.block.LabGeneratorBlock;
+import com.nexor.watcher.block.SignalRelayBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -151,6 +154,28 @@ public final class StructureGeneration {
         level.setBlock(new BlockPos(x - 2, y + 2, z - 2), Blocks.GLASS.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 3, y + 1, z - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 3, y + 2, z - 2), Blocks.GLASS.defaultBlockState(), 3);
+
+        // Every generated research lab has a real service chain: generator -> relay -> terminal.
+        BlockPos generator = new BlockPos(x - 3, y + 1, z - 2);
+        BlockPos relay = new BlockPos(x + 3, y + 1, z - 2);
+        level.setBlock(generator, ModBlocks.LAB_GENERATOR.get().defaultBlockState()
+            .setValue(LabGeneratorBlock.ACTIVE, true), 3);
+        level.setBlock(relay, ModBlocks.SIGNAL_RELAY.get().defaultBlockState()
+            .setValue(SignalRelayBlock.ACTIVE, true), 3);
+        for (int cx = x - 2; cx <= x + 2; cx++)
+            level.setBlock(new BlockPos(cx, y + 1, z - 2), ModBlocks.SIGNAL_CABLE.get().defaultBlockState(), 3);
+
+        // Visible ceiling conduits continue from the power unit to a coolant junction,
+        // rather than ending as isolated decorative pipe pieces.
+        for (int cx = x - 3; cx <= x + 3; cx++)
+            level.setBlock(new BlockPos(cx, y + 4, z - 2),
+                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X), 3);
+        for (int cz = z - 2; cz <= z + 2; cz++)
+            level.setBlock(new BlockPos(x + 3, y + 4, cz),
+                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z), 3);
+        level.setBlock(new BlockPos(x + 3, y + 1, z + 2), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(x + 4, y + 2, z - 2), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
+
         level.setBlock(new BlockPos(x - 4, y + 5, z - 4), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 4, y + 5, z + 4), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         BlockPos chestPos = new BlockPos(x, y + 1, z - 3);
