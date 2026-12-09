@@ -3,6 +3,10 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
 import com.nexor.watcher.entity.WatcherEntity;
 import com.nexor.watcher.item.ModItems;
+import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.block.LabAccessDoorBlock;
+import com.nexor.watcher.block.LabGeneratorBlock;
+import com.nexor.watcher.block.SignalRelayBlock;
 import com.nexor.watcher.network.ModNetwork;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -12,6 +16,8 @@ import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
@@ -25,10 +31,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.ArrayList;
+import java.util.List;
 @Mod.EventBusSubscriber(modid=NexorWatcher.MODID)
 public final class GameplayEvents {
     private static final String LIVES_KEY = "nexor_watcher_lives";
     private static final Map<ServerLevel, Long> NEXT_TIME_GLITCH = new WeakHashMap<>();
+    private static final Map<ServerLevel, Long> NEXT_LAB_LOCK_EVENT = new WeakHashMap<>();
+    private static final Map<ServerLevel, Long> NEXT_ELECTRICAL_FAULT = new WeakHashMap<>();
     private GameplayEvents() {}
     private static int getLives(Player p) {
         if (!p.getPersistentData().contains(LIVES_KEY)) p.getPersistentData().putInt(LIVES_KEY, 3);
@@ -100,6 +110,107 @@ public final class GameplayEvents {
             p.setGameMode(GameType.SPECTATOR);
         }
     }
+    @SubscribeEvent
+    public static void onLaboratoryProblemCycle(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD || level.players().isEmpty()) return;
+        long now = level.getGameTime();
+
+        Long nextLock = NEXT_LAB_LOCK_EVENT.get(level);
+        if (nextLock == null) {
+            NEXT_LAB_LOCK_EVENT.put(level, now + 20L * 60L * 5L);
+        } else if (now >= nextLock) {
+            triggerLaboratoryLockFault(level);
+            NEXT_LAB_LOCK_EVENT.put(level, now + 20L * 60L * 5L);
+        }
+
+        Long nextElectrical = NEXT_ELECTRICAL_FAULT.get(level);
+        if (nextElectrical == null) {
+            NEXT_ELECTRICAL_FAULT.put(level, now + 20L * 60L * 6L);
+        } else if (now >= nextElectrical) {
+            triggerElectricalFault(level);
+            NEXT_ELECTRICAL_FAULT.put(level, now + 20L * 60L * 6L);
+        }
+    }
+
+    private static boolean isLabDoor(BlockState state) {
+        return state.is(ModBlocks.LAB_ACCESS_DOOR_1.get())
+            || state.is(ModBlocks.LAB_ACCESS_DOOR_2.get())
+            || state.is(ModBlocks.LAB_ACCESS_DOOR_3.get())
+            || state.is(ModBlocks.LAB_CODE_DOOR.get());
+    }
+
+    private static void triggerLaboratoryLockFault(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            BlockPos center = player.blockPosition();
+            for (int dx = -24; dx <= 24; dx++) {
+                for (int dy = -5; dy <= 5; dy++) {
+                    for (int dz = -24; dz <= 24; dz++) {
+                        BlockPos pos = center.offset(dx, dy, dz);
+                        BlockState state = level.getBlockState(pos);
+                        if (!isLabDoor(state) || state.getValue(LabAccessDoorBlock.OPEN) == false) continue;
+                        BlockPos lower = isLabDoor(level.getBlockState(pos.below())) ? pos.below() : pos;
+                        BlockState lowerState = level.getBlockState(lower);
+                        level.setBlock(lower, lowerState.setValue(LabAccessDoorBlock.OPEN, false), 3);
+                        BlockPos upper = lower.above();
+                        BlockState upperState = level.getBlockState(upper);
+                        if (isLabDoor(upperState))
+                            level.setBlock(upper, upperState.setValue(LabAccessDoorBlock.OPEN, false), 3);
+                        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE,
+                            net.minecraft.sounds.SoundSource.BLOCKS, 0.9F, 0.75F);
+                        player.displayClientMessage(Component.literal(state.is(ModBlocks.LAB_CODE_DOOR.get())
+                            ? "§cАВАРИЙНАЯ БЛОКИРОВКА: КОДОВЫЙ ЗАМОК СБРОШЕН. НУЖНА ЗАПИСКА С КОДОМ 872."
+                            : "§cАВАРИЙНАЯ БЛОКИРОВКА: КАРТОЧНЫЙ ЗАМОК ЗАКРЫТ. ПРОВЕРЬ УРОВЕНЬ ДОСТУПА."), true);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private static void triggerElectricalFault(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            BlockPos center = player.blockPosition();
+            // First fault the active relay; if it is already down, the generator can fail next.
+            for (int dx = -24; dx <= 24; dx++) {
+                for (int dy = -5; dy <= 5; dy++) {
+                    for (int dz = -24; dz <= 24; dz++) {
+                        BlockPos pos = center.offset(dx, dy, dz);
+                        BlockState state = level.getBlockState(pos);
+                        if (state.is(ModBlocks.SIGNAL_RELAY.get())
+                                && state.getValue(SignalRelayBlock.ACTIVE)) {
+                            level.setBlock(pos, state.setValue(SignalRelayBlock.ACTIVE, false), 3);
+                            level.updateNeighborsAt(pos, ModBlocks.SIGNAL_RELAY.get());
+                            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.LEVER_CLICK,
+                                net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.55F);
+                            player.displayClientMessage(Component.literal(
+                                "§cАВАРИЯ ЭЛЕКТРОЩИТКА: РЕЛЕ ОТКЛЮЧЕНО. НАЙДИ ЕГО И ВОССТАНОВИ КОНТАКТЫ ОТВЁРТКОЙ."), true);
+                            return;
+                        }
+                    }
+                }
+            }
+            for (int dx = -24; dx <= 24; dx++) {
+                for (int dy = -5; dy <= 5; dy++) {
+                    for (int dz = -24; dz <= 24; dz++) {
+                        BlockPos pos = center.offset(dx, dy, dz);
+                        BlockState state = level.getBlockState(pos);
+                        if (state.is(ModBlocks.LAB_GENERATOR.get())
+                                && state.getValue(LabGeneratorBlock.ACTIVE)) {
+                            level.setBlock(pos, state.setValue(LabGeneratorBlock.ACTIVE, false), 3);
+                            level.updateNeighborsAt(pos, ModBlocks.LAB_GENERATOR.get());
+                            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.LEVER_CLICK,
+                                net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.55F);
+                            player.displayClientMessage(Component.literal(
+                                "§cАВАРИЯ ПИТАНИЯ: ГЕНЕРАТОР ОСТАНОВЛЕН. ПРОВЕРЬ ТОПЛИВНЫЙ МОДУЛЬ И ПЕРЕЗАПУСТИ ЕГО."), true);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @SubscribeEvent public static void onOverworldTimeGlitch(TickEvent.LevelTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel level)
                 || level.dimension() != Level.OVERWORLD) return;
