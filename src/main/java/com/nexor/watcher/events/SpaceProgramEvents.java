@@ -269,10 +269,10 @@ public final class SpaceProgramEvents {
                 flightLevel.playSound(null, engine, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.BLOCKS, 1.7F, pitch);
             }
             if (flight == 0) {
-                Entity launchEntity = flightLevel.getEntity(player.getPersistentData().getInt("nexor_rocket_vehicle_id"));
-                if (launchEntity instanceof SpaceShuttleEntity launchVehicle) {
+                Entity finishEntity = flightLevel.getEntity(player.getPersistentData().getInt("nexor_rocket_vehicle_id"));
+                if (finishEntity instanceof SpaceShuttleEntity finishVehicle) {
                     player.stopRiding();
-                    launchVehicle.discard();
+                    finishVehicle.discard();
                 }
                 player.getPersistentData().putInt("nexor_rocket_vehicle_id", 0);
                 player.getPersistentData().putInt(STAGE, 3);
