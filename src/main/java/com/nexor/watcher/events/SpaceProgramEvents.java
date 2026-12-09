@@ -147,24 +147,9 @@ public final class SpaceProgramEvents {
                 return;
             }
             if (player.getVehicle() != null) {
-                message(player, "ПЕРЕД ПОСАДКОЙ НА РАКЕТУ ОСВОБОДИ ТЕКУЩЕЕ МЕСТО.");
+                message(player, "ПЕРЕД ЗАПУСКОМ ОСВОБОДИ ТЕКУЩЕЕ МЕСТО.");
                 return;
             }
-            SpaceShuttleEntity launchVehicle = ModEntities.SPACE_SHUTTLE.get().create(level);
-            if (launchVehicle == null) {
-                message(player, "ОШИБКА СИСТЕМЫ: НЕ УДАЛОСЬ СОЗДАТЬ КОРАБЛЬ.");
-                return;
-            }
-            launchVehicle.moveTo(rocketX + 0.5D, rocketY + 2.7D, rocketZ + 0.5D,
-                player.getYRot(), 0.0F);
-            launchVehicle.setInvisible(true);
-            level.addFreshEntity(launchVehicle);
-            if (!player.startRiding(launchVehicle, true)) {
-                launchVehicle.discard();
-                message(player, "НЕ УДАЛОСЬ ЗАЙТИ В КАБИНУ. ПОВТОРИ ПОСАДКУ.");
-                return;
-            }
-            player.getPersistentData().putInt("nexor_rocket_vehicle_id", launchVehicle.getId());
             player.getPersistentData().putInt("nexor_rocket_base_y", rocketY);
             player.getPersistentData().putInt("nexor_rocket_countdown", 100);
             message(player, "ПРЕДПУСКОВАЯ ПРОВЕРКА ЗАВЕРШЕНА. ЗАПУСК ЧЕРЕЗ 5 СЕКУНД!");
@@ -225,15 +210,31 @@ public final class SpaceProgramEvents {
                 message(player, timer == 0 ? "ЗАПУСК! ДВИГАТЕЛИ НА ПОЛНУЮ МОЩНОСТЬ..." : "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
             }
             if (timer == 0) {
-                Entity launchEntity = level.getEntity(player.getPersistentData().getInt("nexor_rocket_vehicle_id"));
-                if (!(launchEntity instanceof SpaceShuttleEntity launchVehicle)) {
+                if (player.getVehicle() != null) {
                     player.getPersistentData().putInt("nexor_rocket_countdown", 0);
-                    message(player, "ОШИБКА ПОСАДКИ: КОРАБЛЬ НЕ ОБНАРУЖЕН. ПОВТОРИ ПРЕДПОЛЁТНУЮ ПРОВЕРКУ.");
+                    message(player, "ПОСАДКА ОТМЕНЕНА: СНАЧАЛА ОСВОБОДИ ТЕКУЩЕЕ МЕСТО.");
                     return;
                 }
-                clearBlockRocket(level, level.getSharedSpawnPos().getX() + 52,
-                    player.getPersistentData().getInt("nexor_rocket_base_y"),
-                    level.getSharedSpawnPos().getZ());
+                int rocketX = level.getSharedSpawnPos().getX() + 52;
+                int rocketZ = level.getSharedSpawnPos().getZ();
+                int rocketY = player.getPersistentData().getInt("nexor_rocket_base_y");
+                SpaceShuttleEntity launchVehicle = ModEntities.SPACE_SHUTTLE.get().create(level);
+                if (launchVehicle == null) {
+                    player.getPersistentData().putInt("nexor_rocket_countdown", 0);
+                    message(player, "ОШИБКА СИСТЕМЫ: НЕ УДАЛОСЬ СОЗДАТЬ КОРАБЛЬ.");
+                    return;
+                }
+                launchVehicle.moveTo(rocketX + 0.5D, rocketY + 2.7D, rocketZ + 0.5D,
+                    player.getYRot(), 0.0F);
+                level.addFreshEntity(launchVehicle);
+                if (!player.startRiding(launchVehicle, true)) {
+                    launchVehicle.discard();
+                    player.getPersistentData().putInt("nexor_rocket_countdown", 0);
+                    message(player, "НЕ УДАЛОСЬ ЗАЙТИ В КАБИНУ. РАКЕТА ОСТАЛАСЬ НА ПЛОЩАДКЕ.");
+                    return;
+                }
+                player.getPersistentData().putInt("nexor_rocket_vehicle_id", launchVehicle.getId());
+                clearBlockRocket(level, rocketX, rocketY, rocketZ);
                 launchVehicle.beginLaunchSequence();
                 player.getPersistentData().putInt("nexor_rocket_flight", 200);
                 BlockPos engine = BlockPos.containing(launchVehicle.getX(),
