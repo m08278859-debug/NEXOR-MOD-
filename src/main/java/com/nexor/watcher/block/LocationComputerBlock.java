@@ -19,6 +19,7 @@ public class LocationComputerBlock extends Block {
     private static final VoxelShape SHAPE = Shapes.or(
         box(1, 0, 1, 15, 3, 15),
         box(2, 3, 3, 5, 7, 13),
+        box(6, 3, 7, 10, 7, 13),
         box(11, 3, 3, 14, 7, 13),
         box(2, 6, 7, 14, 8, 15),
         box(3, 8, 3, 13, 16, 6),
