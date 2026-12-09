@@ -3,6 +3,7 @@ package com.nexor.watcher.world;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.block.CoolantPipeBlock;
 import com.nexor.watcher.block.LabGeneratorBlock;
 import com.nexor.watcher.block.SignalRelayBlock;
 import net.minecraft.core.BlockPos;
@@ -169,10 +170,10 @@ public final class StructureGeneration {
         // rather than ending as isolated decorative pipe pieces.
         for (int cx = x - 3; cx <= x + 3; cx++)
             level.setBlock(new BlockPos(cx, y + 4, z - 2),
-                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X), 3);
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.EAST), 3);
         for (int cz = z - 2; cz <= z + 2; cz++)
             level.setBlock(new BlockPos(x + 3, y + 4, cz),
-                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z), 3);
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.SOUTH), 3);
         level.setBlock(new BlockPos(x + 3, y + 1, z + 2), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 4, y + 2, z - 2), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
 
