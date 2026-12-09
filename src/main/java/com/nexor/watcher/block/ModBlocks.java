@@ -47,6 +47,8 @@ public final class ModBlocks {
         () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 0, true));
     public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
         () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
+    public static final RegistryObject<Block> COOLANT_PIPE = BLOCKS.register("coolant_pipe",
+        () -> new CoolantPipeBlock(BlockBehaviour.Properties.of().strength(1.5F, 2.5F).noOcclusion()));
     public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
         () -> new SignalRelayBlock(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).lightLevel(s -> s.getValue(SignalRelayBlock.ACTIVE) ? 7 : 0)));
     public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
@@ -87,6 +89,8 @@ public final class ModBlocks {
         () -> new BlockItem(LAB_CODE_DOOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
         () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> COOLANT_PIPE_ITEM = BLOCK_ITEMS.register("coolant_pipe",
+        () -> new BlockItem(COOLANT_PIPE.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
         () -> new BlockItem(SIGNAL_RELAY.get(), new Item.Properties()));
     public static final RegistryObject<Item> EARTH_OCEAN_ITEM = BLOCK_ITEMS.register("earth_ocean", () -> new BlockItem(EARTH_OCEAN.get(), new Item.Properties()));
