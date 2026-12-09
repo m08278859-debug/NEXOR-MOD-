@@ -32,9 +32,9 @@ public final class ModBlocks {
     public static final RegistryObject<Block> SOLAR_PANEL_SURFACE = BLOCKS.register("solar_panel_surface",
         () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).noOcclusion().lightLevel(s -> 2)));
     public static final RegistryObject<Block> LOCATION_COMPUTER = BLOCKS.register("location_computer",
-        () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
+        () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().lightLevel(s -> 5)));
     public static final RegistryObject<Block> SPACE_STATION_COMPUTER = BLOCKS.register("space_station_computer",
-        () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 9)));
+        () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).noOcclusion().lightLevel(s -> 9)));
     public static final RegistryObject<Block> SECURITY_CAMERA = BLOCKS.register("security_camera",
         () -> new SecurityCameraBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F).noOcclusion()));
     public static final RegistryObject<Block> LAB_GENERATOR = BLOCKS.register("lab_generator",
