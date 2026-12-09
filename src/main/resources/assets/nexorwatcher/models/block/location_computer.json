@@ -1,7 +1,8 @@
 {
   "textures": {
     "particle": "nexorwatcher:block/computer_shell_pro",
-    "all": "nexorwatcher:block/computer_shell_pro"
+    "all": "nexorwatcher:block/computer_shell_pro",
+    "screen": "nexorwatcher:block/terminal_display_pro"
   },
   "elements": [
     {
@@ -81,7 +82,7 @@
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#screen"
         },
         "south": {
           "texture": "#all"
