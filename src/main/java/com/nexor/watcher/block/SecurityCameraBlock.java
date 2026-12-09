@@ -2,13 +2,15 @@ package com.nexor.watcher.block;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.core.BlockPos;
 
 /**
  * Wall-mounted NEXOR security camera housing.
- * The camera faces away from the wall toward the player who places it.
+ * The lens points away from the supporting wall.
  */
 public class SecurityCameraBlock extends HorizontalDirectionalBlock {
     public SecurityCameraBlock(Properties properties) {
@@ -18,7 +20,18 @@ public class SecurityCameraBlock extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        Direction clickedFace = context.getClickedFace();
+        Direction facing = clickedFace.getAxis().isHorizontal()
+            ? clickedFace
+            : context.getHorizontalDirection();
+        return this.defaultBlockState().setValue(FACING, facing);
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        Direction supportDirection = state.getValue(FACING).getOpposite();
+        BlockPos supportPos = pos.relative(supportDirection);
+        return level.getBlockState(supportPos).isFaceSturdy(level, supportPos, state.getValue(FACING));
     }
 
     @Override
