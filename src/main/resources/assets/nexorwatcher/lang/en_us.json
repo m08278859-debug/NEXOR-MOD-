@@ -54,5 +54,6 @@
   "block.nexorwatcher.earth_land": "Earth Continental Surface",
   "block.nexorwatcher.astra_surface": "Astra Surface",
   "block.nexorwatcher.cryon_surface": "Cryon Ice Surface",
-  "block.nexorwatcher.ferrum_surface": "Ferrum Volcanic Surface"
+  "block.nexorwatcher.ferrum_surface": "Ferrum Volcanic Surface",
+  "block.nexorwatcher.security_camera": "NEXOR Security Camera"
 }
