@@ -58,7 +58,7 @@ public class SpaceNavigatorItem extends Item {
                 serverPlayer.getPersistentData().putInt(OxygenCanisterItem.OXYGEN_KEY, OxygenCanisterItem.OXYGEN_CAPACITY);
                 serverPlayer.displayClientMessage(Component.literal("§bСИСТЕМА ЖИЗНЕОБЕСПЕЧЕНИЯ: НАЧАЛЬНЫЙ ЗАПАС КИСЛОРОДА — 5 МИНУТ."), false);
             }
-            serverPlayer.teleportTo(space, 0.5D, 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
+            serverPlayer.teleportTo(space, 0.5D, 103.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
             serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fЧЕЛНОК ПРИБЫЛ НА ПЛАНЕТУ АСТРА. ПРАВЫЙ КЛИК — СЕСТЬ В КОСМИЧЕСКИЙ ЧЕЛНОК."), false);
             return InteractionResultHolder.success(stack);
         }
@@ -76,7 +76,10 @@ public class SpaceNavigatorItem extends Item {
             } else {
                 double[] xs = {0.5D, 500.5D, 1000.5D};
                 String[] names = {"АСТРА", "КРИОН", "ФЕРРУМ"};
-                serverPlayer.teleportTo(space, xs[next], 102.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
+                // Prepare only the selected destination; its terrain is generated
+                // incrementally by SpaceDimensionEvents over subsequent server ticks.
+                SpaceDimensionEvents.ensurePlanet(space, next);
+                serverPlayer.teleportTo(space, xs[next], 103.2D, 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SHUTTLE] §fАВТОПИЛОТ: " + names[next] + ". ПЕРЕМЕЩЕНИЕ ЗАВЕРШЕНО."), false);
             }
         } else if (serverPlayer.getVehicle() instanceof SpaceShuttleEntity) {

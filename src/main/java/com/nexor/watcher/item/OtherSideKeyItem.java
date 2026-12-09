@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
@@ -41,9 +40,11 @@ public class OtherSideKeyItem extends Item {
             if (returning) {
                 target = destination.getSharedSpawnPos();
             } else {
-                destination.getChunk(0, 0);
-                int surfaceY = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-                target = new BlockPos(0, surfaceY + 2, 0);
+                // Do not synchronously force-load a chunk and calculate its heightmap
+                // inside the item-use event. Dimension travel already requests the
+                // destination chunk; doing both here can stall the server thread.
+                // A fixed high arrival point lets normal chunk loading complete first.
+                target = new BlockPos(0, 128, 0);
             }
             serverPlayer.changeDimension(destination, new ITeleporter() {
                 @Override

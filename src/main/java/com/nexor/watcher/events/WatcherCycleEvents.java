@@ -245,6 +245,25 @@ public final class WatcherCycleEvents {
         long now = level.getGameTime();
         var data = watcher.getPersistentData();
 
+        // Sudden close-range ambush: the Watcher flashes into view, then the
+        // existing three-lives system handles the non-graphic in-game defeat.
+        if (watcher.getTarget() instanceof ServerPlayer victim && victim.isAlive()
+                && !victim.isCreative() && !victim.isSpectator()
+                && watcher.distanceToSqr(victim) <= 5.0D
+                && now >= victim.getPersistentData().getLong("nexor_watcher_ambush_cooldown")) {
+            victim.getPersistentData().putLong("nexor_watcher_ambush_cooldown", now + 20L * 45L);
+            ModNetwork.showJumpscare(victim, 38);
+            victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 38, 0, false, false, false));
+            victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 22, 0, false, false, false));
+            victim.displayClientMessage(Component.literal("§4§lTHE WATCHER — ТЫ НЕ УСПЕЛ УБЕЖАТЬ."), true);
+            level.playSound(null, victim.blockPosition(), SoundEvents.WARDEN_ROAR,
+                SoundSource.HOSTILE, 1.6F, 0.68F);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, victim.getX(), victim.getY() + 1.0D,
+                victim.getZ(), 24, 0.45D, 0.65D, 0.45D, 0.025D);
+            victim.hurt(level.damageSources().mobAttack(watcher), 1000.0F);
+            return;
+        }
+
         // Reacquire a player if the original target escaped the normal follow range.
         if (watcher.tickCount % 20 == 0) {
             LivingEntity current = watcher.getTarget();
