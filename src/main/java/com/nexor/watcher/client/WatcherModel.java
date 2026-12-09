@@ -135,16 +135,16 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
             PartPose.offset(-6.0F, 2.0F, 0.0F));
 
         // Long, separated claws make the hands readable in first- and third-person view.
-        root.addOrReplaceChild("left_claws", CubeListBuilder.create()
+        leftArm.addOrReplaceChild("left_claws", CubeListBuilder.create()
             .texOffs(48, 0).addBox(-1.8F, 0.0F, -3.0F, 1.0F, 5.0F, 1.0F)
             .texOffs(48, 0).addBox(0.0F, 0.0F, -3.0F, 1.0F, 6.0F, 1.0F)
             .texOffs(48, 0).addBox(1.7F, 0.0F, -2.8F, 1.0F, 4.0F, 1.0F),
-            PartPose.offset(6.0F, 20.0F, 0.0F));
-        root.addOrReplaceChild("right_claws", CubeListBuilder.create()
+            PartPose.offset(0.0F, 18.0F, 0.0F));
+        rightArm.addOrReplaceChild("right_claws", CubeListBuilder.create()
             .texOffs(48, 0).mirror().addBox(-2.8F, 0.0F, -3.0F, 1.0F, 5.0F, 1.0F)
             .texOffs(48, 0).mirror().addBox(-1.0F, 0.0F, -3.0F, 1.0F, 6.0F, 1.0F)
             .texOffs(48, 0).mirror().addBox(0.7F, 0.0F, -2.8F, 1.0F, 4.0F, 1.0F),
-            PartPose.offset(-6.0F, 20.0F, 0.0F));
+            PartPose.offset(0.0F, 18.0F, 0.0F));
 
         root.addOrReplaceChild("left_leg", CubeListBuilder.create()
             .texOffs(0, 0).addBox(-2.0F, 0.0F, -2.5F, 4.0F, 10.0F, 5.0F)
@@ -172,8 +172,8 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
         hunt.addOrReplaceChild("hunt_left_leg", CubeListBuilder.create().texOffs(0,0).addBox(-4,0,-4,8,15,8).texOffs(32,32).addBox(-3.5F,14,-3.5F,7,12,7).texOffs(0,52).addBox(-5,25,-6,10,4,12), PartPose.offset(4,24,0));
         hunt.addOrReplaceChild("hunt_right_leg", CubeListBuilder.create().texOffs(0,0).mirror().addBox(-4,0,-4,8,15,8).texOffs(32,32).mirror().addBox(-3.5F,14,-3.5F,7,12,7).texOffs(0,52).mirror().addBox(-5,25,-6,10,4,12), PartPose.offset(-4,24,0));
         hunt.addOrReplaceChild("hunt_back_spines", CubeListBuilder.create().texOffs(48,12).addBox(-2,2,4,4,15,3).texOffs(48,30).addBox(-6,7,4,3,10,3).addBox(3,7,4,3,10,3), PartPose.ZERO);
-        hunt.addOrReplaceChild("hunt_left_claws", CubeListBuilder.create().texOffs(56,0).addBox(-2.5F,0,-2,1,8,1).addBox(0,0,-2,1,10,1).addBox(2,0,-2,1,7,1), PartPose.offset(10,30,-1));
-        hunt.addOrReplaceChild("hunt_right_claws", CubeListBuilder.create().texOffs(56,0).mirror().addBox(-3,0,-2,1,8,1).addBox(-1,0,-2,1,10,1).addBox(1.5F,0,-2,1,7,1), PartPose.offset(-10,30,-1));
+        huntLeftArm.addOrReplaceChild("hunt_left_claws", CubeListBuilder.create().texOffs(56,0).addBox(-2.5F,0,-2,1,8,1).addBox(0,0,-2,1,10,1).addBox(2,0,-2,1,7,1), PartPose.offset(0,28,-1));
+        huntRightArm.addOrReplaceChild("hunt_right_claws", CubeListBuilder.create().texOffs(56,0).mirror().addBox(-3,0,-2,1,8,1).addBox(-1,0,-2,1,10,1).addBox(1.5F,0,-2,1,7,1), PartPose.offset(0,28,-1));
 
         return LayerDefinition.create(mesh, 64, 64);
     }
@@ -184,8 +184,8 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
                                     float ageInTicks, float netHeadYaw, float headPitch) {
         boolean hunt = entity.isSuperForm();
         head.visible = torso.visible = leftArm.visible = rightArm.visible = leftLeg.visible = rightLeg.visible = spine.visible = !hunt;
-        root.getChild("left_claws").visible = !hunt;
-        root.getChild("right_claws").visible = !hunt;
+        leftArm.getChild("left_claws").visible = !hunt;
+        rightArm.getChild("right_claws").visible = !hunt;
         huntForm.visible = hunt;
         if (hunt) {
             huntHead.yRot = netHeadYaw * (Mth.PI / 180F);
