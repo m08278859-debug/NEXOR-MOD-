@@ -35,6 +35,8 @@ public final class ModBlocks {
         () -> new LocationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 5)));
     public static final RegistryObject<Block> SPACE_STATION_COMPUTER = BLOCKS.register("space_station_computer",
         () -> new SpaceStationComputerBlock(BlockBehaviour.Properties.of().strength(4.0F, 8.0F).lightLevel(s -> 9)));
+    public static final RegistryObject<Block> SECURITY_CAMERA = BLOCKS.register("security_camera",
+        () -> new SecurityCameraBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F).noOcclusion()));
     public static final RegistryObject<Block> LAB_GENERATOR = BLOCKS.register("lab_generator",
         () -> new LabGeneratorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).lightLevel(s -> s.getValue(LabGeneratorBlock.ACTIVE) ? 12 : 0)));
     public static final RegistryObject<Block> LAB_ACCESS_DOOR_1 = BLOCKS.register("lab_access_door_1",
@@ -73,6 +75,8 @@ public final class ModBlocks {
         () -> new BlockItem(LOCATION_COMPUTER.get(), new Item.Properties()));
     public static final RegistryObject<Item> SPACE_STATION_COMPUTER_ITEM = BLOCK_ITEMS.register("space_station_computer",
         () -> new BlockItem(SPACE_STATION_COMPUTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SECURITY_CAMERA_ITEM = BLOCK_ITEMS.register("security_camera",
+        () -> new BlockItem(SECURITY_CAMERA.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_GENERATOR_ITEM = BLOCK_ITEMS.register("lab_generator",
         () -> new BlockItem(LAB_GENERATOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_ACCESS_DOOR_1_ITEM = BLOCK_ITEMS.register("lab_access_door_1",
