@@ -37,15 +37,11 @@ public class OtherSideKeyItem extends Item {
                 return InteractionResultHolder.fail(stack);
             }
             BlockPos target;
-            if (returning) {
-                target = destination.getSharedSpawnPos();
-            } else {
-                // Do not synchronously force-load a chunk and calculate its heightmap
-                // inside the item-use event. Dimension travel already requests the
-                // destination chunk; doing both here can stall the server thread.
-                // A fixed high arrival point lets normal chunk loading complete first.
-                target = new BlockPos(0, 128, 0);
-            }
+            // Use the destination world's saved spawn. The dimension uses normal
+            // overworld terrain, so a fixed Y=128 would leave the player falling
+            // from the sky. Do not call getChunk/getHeight here: dimension travel
+            // itself will request the spawn chunk without blocking the item-use event.
+            target = destination.getSharedSpawnPos().above();
             serverPlayer.changeDimension(destination, new ITeleporter() {
                 @Override
                 public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
