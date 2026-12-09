@@ -5,6 +5,8 @@ import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.item.OxygenCanisterItem;
 import com.nexor.watcher.item.SpaceNavigatorItem;
 import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.SpaceShuttleEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -143,6 +145,25 @@ public final class SpaceProgramEvents {
                 message(player, "ПРЕДПОЛЁТНАЯ ПРОВЕРКА: ПОДКЛЮЧИ КИСЛОРОДНЫЙ БАЛЛОН ПЕРЕД СТАРТОМ.");
                 return;
             }
+            if (player.getVehicle() != null) {
+                message(player, "ПЕРЕД ПОСАДКОЙ НА РАКЕТУ ОСВОБОДИ ТЕКУЩЕЕ МЕСТО.");
+                return;
+            }
+            SpaceShuttleEntity launchVehicle = ModEntities.SPACE_SHUTTLE.get().create(level);
+            if (launchVehicle == null) {
+                message(player, "ОШИБКА СИСТЕМЫ: НЕ УДАЛОСЬ СОЗДАТЬ КОРАБЛЬ.");
+                return;
+            }
+            launchVehicle.moveTo(rocketX + 0.5D, rocketY + 2.7D, rocketZ + 0.5D,
+                player.getYRot(), 0.0F);
+            launchVehicle.setInvisible(true);
+            level.addFreshEntity(launchVehicle);
+            if (!player.startRiding(launchVehicle, true)) {
+                launchVehicle.discard();
+                message(player, "НЕ УДАЛОСЬ ЗАЙТИ В КАБИНУ. ПОВТОРИ ПОСАДКУ.");
+                return;
+            }
+            player.getPersistentData().putInt("nexor_rocket_vehicle_id", launchVehicle.getId());
             player.getPersistentData().putInt("nexor_rocket_base_y", rocketY);
             player.getPersistentData().putInt("nexor_rocket_countdown", 100);
             message(player, "ПРЕДПУСКОВАЯ ПРОВЕРКА ЗАВЕРШЕНА. ЗАПУСК ЧЕРЕЗ 5 СЕКУНД!");
@@ -203,10 +224,19 @@ public final class SpaceProgramEvents {
                 message(player, timer == 0 ? "ЗАПУСК! ДВИГАТЕЛИ НА ПОЛНУЮ МОЩНОСТЬ..." : "ОБРАТНЫЙ ОТСЧЁТ: " + (timer / 20) + "...");
             }
             if (timer == 0) {
-                player.getPersistentData().putInt("nexor_rocket_flight", 200);
-                BlockPos engine = new BlockPos(level.getSharedSpawnPos().getX() + 52,
-                    player.getPersistentData().getInt("nexor_rocket_base_y") + 1,
+                Entity launchEntity = level.getEntity(player.getPersistentData().getInt("nexor_rocket_vehicle_id"));
+                if (!(launchEntity instanceof SpaceShuttleEntity launchVehicle)) {
+                    player.getPersistentData().putInt("nexor_rocket_countdown", 0);
+                    message(player, "ОШИБКА ПОСАДКИ: КОРАБЛЬ НЕ ОБНАРУЖЕН. ПОВТОРИ ПРЕДПОЛЁТНУЮ ПРОВЕРКУ.");
+                    return;
+                }
+                clearBlockRocket(level, level.getSharedSpawnPos().getX() + 52,
+                    player.getPersistentData().getInt("nexor_rocket_base_y"),
                     level.getSharedSpawnPos().getZ());
+                launchVehicle.beginLaunchSequence();
+                player.getPersistentData().putInt("nexor_rocket_flight", 200);
+                BlockPos engine = BlockPos.containing(launchVehicle.getX(),
+                    launchVehicle.getY() - 1.65D, launchVehicle.getZ());
                 level.playSound(null, engine, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.BLOCKS, 2.4F, 0.55F);
             }
         }
@@ -215,13 +245,15 @@ public final class SpaceProgramEvents {
             flight--;
             player.getPersistentData().putInt("nexor_rocket_flight", flight);
             ServerLevel flightLevel = player.serverLevel();
-            BlockPos spawn = flightLevel.getSharedSpawnPos();
-            int rise = (200 - flight) / 4;
-            BlockPos engine = new BlockPos(spawn.getX() + 52,
-                player.getPersistentData().getInt("nexor_rocket_base_y") + 1 + rise,
-                spawn.getZ());
-            // Move the assembled block-built rocket in short increments for a continuous ascent.
-            if (flight % 4 == 0) liftRocket(player);
+            Entity launchEntity = flightLevel.getEntity(player.getPersistentData().getInt("nexor_rocket_vehicle_id"));
+            if (!(launchEntity instanceof SpaceShuttleEntity launchVehicle)) {
+                message(player, "ОШИБКА ПОЛЁТА: СВЯЗЬ С КОРАБЛЁМ ПОТЕРЯНА.");
+                player.getPersistentData().putInt("nexor_rocket_flight", 0);
+                return;
+            }
+            if (player.getVehicle() != launchVehicle) player.startRiding(launchVehicle, true);
+            BlockPos engine = BlockPos.containing(launchVehicle.getX(),
+                launchVehicle.getY() - 1.65D, launchVehicle.getZ());
             // Exhaust remains attached to the moving engine instead of the player watching from the pad.
             if (flight % 2 == 0) {
                 flightLevel.sendParticles(ParticleTypes.FLAME, engine.getX() + 0.5D, engine.getY() - 0.25D,
@@ -236,6 +268,12 @@ public final class SpaceProgramEvents {
                 flightLevel.playSound(null, engine, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.BLOCKS, 1.7F, pitch);
             }
             if (flight == 0) {
+                Entity launchEntity = flightLevel.getEntity(player.getPersistentData().getInt("nexor_rocket_vehicle_id"));
+                if (launchEntity instanceof SpaceShuttleEntity launchVehicle) {
+                    player.stopRiding();
+                    launchVehicle.discard();
+                }
+                player.getPersistentData().putInt("nexor_rocket_vehicle_id", 0);
                 player.getPersistentData().putInt(STAGE, 3);
                 player.getInventory().add(new ItemStack(ModItems.LASER_CORE.get()));
                 if (!player.getInventory().contains(new ItemStack(ModItems.WHITE_EYE.get())))
@@ -437,6 +475,30 @@ public final class SpaceProgramEvents {
             return;
         }
         player.getPersistentData().putInt("nexor_ending_dialogue_tick", tick + 1);
+    }
+
+    private static void clearBlockRocket(ServerLevel level, int x, int y, int z) {
+        for (int dy = 1; dy <= 8; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
+                    if (level.getBlockState(pos).is(ModBlocks.ROCKET_HULL.get()))
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        BlockPos tip = new BlockPos(x, y + 9, z);
+        if (level.getBlockState(tip).is(ModBlocks.ROCKET_HULL.get()))
+            level.setBlock(tip, Blocks.AIR.defaultBlockState(), 3);
+        BlockPos engine = new BlockPos(x, y + 1, z);
+        if (level.getBlockState(engine).is(ModBlocks.ROCKET_ENGINE_BLOCK.get()))
+            level.setBlock(engine, Blocks.AIR.defaultBlockState(), 3);
+        for (BlockPos fin : new BlockPos[] {
+                new BlockPos(x - 2, y + 1, z), new BlockPos(x + 2, y + 1, z),
+                new BlockPos(x, y + 1, z - 2), new BlockPos(x, y + 1, z + 2) }) {
+            if (level.getBlockState(fin).is(ModBlocks.ROCKET_FIN_BLOCK.get()))
+                level.setBlock(fin, Blocks.AIR.defaultBlockState(), 3);
+        }
     }
 
     private static void liftRocket(ServerPlayer player) {
