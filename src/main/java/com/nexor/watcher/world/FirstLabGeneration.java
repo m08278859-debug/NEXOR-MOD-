@@ -3,6 +3,7 @@ package com.nexor.watcher.world;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.block.CoolantPipeBlock;
 import com.nexor.watcher.block.LabAccessDoorBlock;
 import com.nexor.watcher.block.LabGeneratorBlock;
 import com.nexor.watcher.block.SignalRelayBlock;
@@ -644,16 +645,16 @@ public final class FirstLabGeneration {
         // through the service corridor and security wing to the main lab terminal.
         for (int cx = securityX; cx <= securityX + 2; cx++)
             place(level, new BlockPos(cx, y + 3, workshopZ + 2),
-                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X), 3);
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.EAST), 3);
         for (int cz = workshopZ + 2; cz <= securityZ; cz++)
             place(level, new BlockPos(securityX, y + 3, cz),
-                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z), 3);
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.SOUTH), 3);
         for (int cx = securityX; cx >= x + 7; cx--)
             place(level, new BlockPos(cx, y + 3, securityZ),
-                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X), 3);
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.WEST), 3);
         for (int cz = securityZ; cz <= z - 4; cz++)
             place(level, new BlockPos(x + 7, y + 3, cz),
-                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z), 3);
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.NORTH), 3);
         place(level, new BlockPos(x + 7, y + 3, z - 4), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
 
         placeTerminal(level, new BlockPos(securityX, y + 1, workshopZ - 3), "MAINTENANCE WORKSHOP",
