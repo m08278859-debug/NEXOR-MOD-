@@ -123,12 +123,12 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
                 PartPose.ZERO);
         }
 
-        root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+        PartDefinition leftArm = root.addOrReplaceChild("left_arm", CubeListBuilder.create()
             .texOffs(0, 38).addBox(-1.5F, -1.0F, -2.0F, 4.0F, 13.0F, 4.0F)
             .texOffs(16, 38).addBox(-2.0F, 10.0F, -2.5F, 5.0F, 8.0F, 5.0F)
             .texOffs(32, 38).addBox(-2.0F, 16.0F, -3.0F, 5.0F, 4.0F, 6.0F),
             PartPose.offset(6.0F, 2.0F, 0.0F));
-        root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+        PartDefinition rightArm = root.addOrReplaceChild("right_arm", CubeListBuilder.create()
             .texOffs(0, 38).mirror().addBox(-2.5F, -1.0F, -2.0F, 4.0F, 13.0F, 4.0F)
             .texOffs(16, 38).mirror().addBox(-3.0F, 10.0F, -2.5F, 5.0F, 8.0F, 5.0F)
             .texOffs(32, 38).mirror().addBox(-3.0F, 16.0F, -3.0F, 5.0F, 4.0F, 6.0F),
@@ -167,8 +167,8 @@ public class WatcherModel extends HierarchicalModel<WatcherEntity> {
             .texOffs(20,58).addBox(-3.5F, 0.0F, -5.9F, 7.0F, 2.0F, 1.5F),
             PartPose.offset(0.0F, 2.0F, 0.0F));
         hunt.addOrReplaceChild("hunt_torso", CubeListBuilder.create().texOffs(0,28).addBox(-8,0,-5,16,28,10).texOffs(40,28).addBox(-9,2,-4,18,7,8).texOffs(0,48).addBox(-5,22,-5.5F,10,6,1.5F), PartPose.ZERO);
-        hunt.addOrReplaceChild("hunt_left_arm", CubeListBuilder.create().texOffs(0,0).addBox(-3,0,-3.5F,7,18,7).texOffs(28,0).addBox(-3.5F,16,-4,8,12,8).texOffs(32,48).addBox(-3,26,-5,7,5,9), PartPose.offset(10,2,0));
-        hunt.addOrReplaceChild("hunt_right_arm", CubeListBuilder.create().texOffs(0,0).mirror().addBox(-4,0,-3.5F,7,18,7).texOffs(28,0).mirror().addBox(-4.5F,16,-4,8,12,8).texOffs(32,48).mirror().addBox(-4,26,-5,7,5,9), PartPose.offset(-10,2,0));
+        PartDefinition huntLeftArm = hunt.addOrReplaceChild("hunt_left_arm", CubeListBuilder.create().texOffs(0,0).addBox(-3,0,-3.5F,7,18,7).texOffs(28,0).addBox(-3.5F,16,-4,8,12,8).texOffs(32,48).addBox(-3,26,-5,7,5,9), PartPose.offset(10,2,0));
+        PartDefinition huntRightArm = hunt.addOrReplaceChild("hunt_right_arm", CubeListBuilder.create().texOffs(0,0).mirror().addBox(-4,0,-3.5F,7,18,7).texOffs(28,0).mirror().addBox(-4.5F,16,-4,8,12,8).texOffs(32,48).mirror().addBox(-4,26,-5,7,5,9), PartPose.offset(-10,2,0));
         hunt.addOrReplaceChild("hunt_left_leg", CubeListBuilder.create().texOffs(0,0).addBox(-4,0,-4,8,15,8).texOffs(32,32).addBox(-3.5F,14,-3.5F,7,12,7).texOffs(0,52).addBox(-5,25,-6,10,4,12), PartPose.offset(4,24,0));
         hunt.addOrReplaceChild("hunt_right_leg", CubeListBuilder.create().texOffs(0,0).mirror().addBox(-4,0,-4,8,15,8).texOffs(32,32).mirror().addBox(-3.5F,14,-3.5F,7,12,7).texOffs(0,52).mirror().addBox(-5,25,-6,10,4,12), PartPose.offset(-4,24,0));
         hunt.addOrReplaceChild("hunt_back_spines", CubeListBuilder.create().texOffs(48,12).addBox(-2,2,4,4,15,3).texOffs(48,30).addBox(-6,7,4,3,10,3).addBox(3,7,4,3,10,3), PartPose.ZERO);
