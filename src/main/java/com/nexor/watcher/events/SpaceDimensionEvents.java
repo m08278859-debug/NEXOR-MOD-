@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import java.util.HashMap;
+import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class SpaceDimensionEvents {
@@ -29,14 +31,112 @@ public final class SpaceDimensionEvents {
      * single item-use event forced thousands of block writes and chunk loads onto
      * one server tick, which could freeze the client during dimension travel.
      */
+    private static final Map<ServerLevel, Map<Integer, PlanetBuildTask>> PENDING_PLANETS = new HashMap<>();
+
     public static void ensurePlanet(ServerLevel level, int index) {
         if (index < 0 || index >= PLANET_X.length) return;
         BlockPos marker = new BlockPos(PLANET_X[index], 80, 0);
-        level.getChunkAt(marker);
-        if (!level.getBlockState(marker).is(Blocks.BEDROCK)) {
-            buildPlanet(level, index);
+        if (level.getBlockState(marker).is(Blocks.BEDROCK)) {
+            upgradeFixedRelay(level, index);
+            return;
         }
-        upgradeFixedRelay(level, index);
+        Map<Integer, PlanetBuildTask> tasks = PENDING_PLANETS.computeIfAbsent(level, key -> new HashMap<>());
+        if (tasks.containsKey(index)) return;
+
+        // Keep the landing area usable immediately; build the large spherical shell
+        // in small slices over subsequent server ticks instead of freezing teleport.
+        placeLandingPad(level, index);
+        tasks.put(index, new PlanetBuildTask(index));
+    }
+
+    @SubscribeEvent
+    public static void onPlanetGenerationTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
+        Map<Integer, PlanetBuildTask> tasks = PENDING_PLANETS.get(level);
+        if (tasks == null || tasks.isEmpty()) return;
+        PlanetBuildTask task = tasks.values().iterator().next();
+        if (task.dx <= 20) {
+            buildPlanetSlice(level, task.index, task.dx++);
+            return;
+        }
+        int index = task.index;
+        BlockPos marker = new BlockPos(PLANET_X[index], 80, 0);
+        level.setBlock(marker, Blocks.BEDROCK.defaultBlockState(), 3);
+        addPlanetSurfaceDetails(level, index, PLANET_X[index], 80, 0, 20);
+        addMountainRanges(level, index, PLANET_X[index], 80, 0, 20);
+        placeLandingPad(level, index);
+        buildRelay(level, index);
+        tasks.remove(index);
+        if (tasks.isEmpty()) PENDING_PLANETS.remove(level);
+    }
+
+    private static final class PlanetBuildTask {
+        private final int index;
+        private int dx = -20;
+        private PlanetBuildTask(int index) { this.index = index; }
+    }
+
+    private static void buildPlanetSlice(ServerLevel level, int index, int dx) {
+        int cx = PLANET_X[index], cy = 80, cz = 0, radius = 20;
+        for (int dy = -radius; dy <= radius; dy++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                if (distance > radius || distance < radius - 3) continue;
+                int grain = Math.floorMod(dx * 73428767 + dy * 912931 + dz * 19349663
+                    + index * 83492791, 100);
+                var block = index == 1 ? Blocks.PACKED_ICE
+                    : index == 2 ? Blocks.RED_SANDSTONE
+                    : index == 3 ? Blocks.STONE
+                    : (dy > 5 ? Blocks.MOSS_BLOCK : Blocks.END_STONE);
+                if (distance >= radius - 1) {
+                    if (index == 0) block = com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get();
+                    else if (index == 1) block = com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get();
+                    else if (index == 2) block = com.nexor.watcher.block.ModBlocks.FERRUM_SURFACE.get();
+                    else if (Math.abs(dy) > 14) block = Blocks.SNOW_BLOCK;
+                    else if (isEarthLand(dx, dz)) block = grain < 22 ? Blocks.STONE : com.nexor.watcher.block.ModBlocks.EARTH_LAND.get();
+                    else block = com.nexor.watcher.block.ModBlocks.EARTH_OCEAN.get();
+                }
+                level.setBlock(new BlockPos(cx + dx, cy + dy, cz + dz), block.defaultBlockState(), 3);
+            }
+        }
+    }
+
+    private static void placeLandingPad(ServerLevel level, int index) {
+        int cx = PLANET_X[index], cz = 0;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
+            level.setBlock(new BlockPos(cx + dx, 101, cz + dz),
+                edge ? Blocks.IRON_BLOCK.defaultBlockState() : Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(cx, 102, cz), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(cx - 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(cx + 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(cx + 2, 102, cz + 2), com.nexor.watcher.block.ModBlocks.SPACE_STATION_COMPUTER.get().defaultBlockState(), 3);
+    }
+
+    private static void buildRelay(ServerLevel level, int index) {
+        int sx = PLANET_X[index] + 34, sy = 126, sz = 0;
+        var solar = com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState();
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++) {
+            boolean frame = Math.abs(dx) == 3 || Math.abs(dz) == 2;
+            level.setBlock(new BlockPos(sx + dx, sy, sz + dz), frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+        }
+        for (int side : new int[]{-1, 1}) {
+            for (int dx = 5; dx <= 11; dx++) for (int dz = -3; dz <= 3; dz++) {
+                boolean frame = dx == 5 || dx == 11 || dz == -3 || dz == 3;
+                level.setBlock(new BlockPos(sx + side * dx, sy, sz + dz), frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+            }
+            level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(sx + side * 2, sy + 2, sz), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        }
+        level.setBlock(new BlockPos(sx, sy + 1, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
+        level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
     }
 
     /** Compatibility entry point: prepare the initial Astra landing site only. */

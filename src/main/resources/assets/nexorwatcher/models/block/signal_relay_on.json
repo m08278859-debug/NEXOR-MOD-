@@ -2,9 +2,9 @@
   "textures": {
     "particle": "nexorwatcher:block/signal_relay_active_hd",
     "metal": "nexorwatcher:block/signal_relay_active_hd",
-    "solar": "nexorwatcher:block/solar_panel_surface",
-    "screen": "nexorwatcher:block/space_terminal",
-    "light": "nexorwatcher:block/space_terminal"
+    "solar": "nexorwatcher:block/solar_panel_cells_pro",
+    "screen": "nexorwatcher:block/terminal_display_pro",
+    "light": "nexorwatcher:block/signal_relay_active_hd"
   },
   "elements": [
     {

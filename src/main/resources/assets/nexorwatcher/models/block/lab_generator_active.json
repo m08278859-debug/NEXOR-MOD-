@@ -1,10 +1,10 @@
 {
   "textures": {
     "particle": "nexorwatcher:block/lab_panel",
-    "metal": "nexorwatcher:block/lab_panel",
-    "screen": "nexorwatcher:block/location_computer",
-    "light": "nexorwatcher:block/space_terminal",
-    "pipe": "nexorwatcher:block/containment_wall"
+    "metal": "nexorwatcher:block/generator_armor_pro",
+    "screen": "nexorwatcher:block/terminal_display_pro",
+    "light": "nexorwatcher:block/generator_core_pro",
+    "pipe": "nexorwatcher:block/coolant_pipe_pro"
   },
   "elements": [
     {

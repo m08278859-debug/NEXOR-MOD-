@@ -31,7 +31,7 @@ public final class WatcherCycleEvents {
     private static final String NIGHT_FORM = "nexor_super_night_form";
     private static final String NEXT_PHANTOM = "nexor_next_phantom_scare";
     private static final String NEXT_REAL_SCARE = "nexor_next_real_scare";
-    private static final long THREE_MINUTES = 20L * 60L * 3L;
+    private static final long ONE_MINUTE = 20L * 60L;
     private static final long SIX_MINUTES = 20L * 60L * 6L;
     private static final long SIGHTING_DURATION = 20L * 12L;
     private static final Map<ServerLevel, Boolean> NIGHT_STATES = new WeakHashMap<>();
@@ -64,12 +64,10 @@ public final class WatcherCycleEvents {
             triggerPhantomScare(level, player);
             data.putLong(NEXT_PHANTOM, now + SIX_MINUTES);
         }
-        if (!nightNow) {
-            if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
-            if (now >= data.getLong(NEXT_SIGHTING)) {
-                spawnSighting(level, player, now);
-                data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
-            }
+        if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
+        if (now >= data.getLong(NEXT_SIGHTING)) {
+            spawnSighting(level, player, now);
+            data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
         }
     }
 
@@ -182,6 +180,27 @@ public final class WatcherCycleEvents {
         watcher.getPersistentData().putBoolean("nexor_sighting", true);
         watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + SIGHTING_DURATION);
         level.addFreshEntity(watcher);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, player.getY() + 0.9D, z,
+            22, 0.42D, 0.72D, 0.42D, 0.035D);
+        level.sendParticles(ParticleTypes.POOF, x, player.getY() + 0.9D, z,
+            12, 0.32D, 0.48D, 0.32D, 0.045D);
+        level.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+            SoundSource.HOSTILE, 0.75F, 0.78F);
+    }
+
+    private static void vanishSighting(ServerLevel level, WatcherEntity watcher) {
+        double x = watcher.getX();
+        double y = watcher.getY() + 0.9D;
+        double z = watcher.getZ();
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z,
+            26, 0.48D, 0.78D, 0.48D, 0.04D);
+        level.sendParticles(ParticleTypes.SMOKE, x, y, z,
+            18, 0.38D, 0.62D, 0.38D, 0.025D);
+        level.sendParticles(ParticleTypes.POOF, x, y, z,
+            14, 0.34D, 0.5D, 0.34D, 0.045D);
+        level.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+            SoundSource.HOSTILE, 0.85F, 0.92F);
+        watcher.discard();
     }
 
     private static boolean teleportBehindPlayer(ServerLevel level, WatcherEntity watcher, Player target) {
@@ -235,8 +254,14 @@ public final class WatcherCycleEvents {
     public static void onWatcherTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof WatcherEntity watcher) || watcher.level().isClientSide) return;
         if (watcher.getPersistentData().getBoolean("nexor_sighting")) {
+            ServerLevel level = (ServerLevel) watcher.level();
+            Player nearby = level.getNearestPlayer(watcher, 2.8D);
+            if (nearby != null && nearby.isAlive() && !nearby.isCreative() && !nearby.isSpectator()) {
+                vanishSighting(level, watcher);
+                return;
+            }
             long removeAt = watcher.getPersistentData().getLong(ENTITY_REMOVE_AT);
-            if (removeAt > 0L && watcher.level().getGameTime() >= removeAt) watcher.discard();
+            if (removeAt > 0L && level.getGameTime() >= removeAt) vanishSighting(level, watcher);
             return;
         }
         if (!watcher.getPersistentData().getBoolean(NIGHT_FORM)) return;

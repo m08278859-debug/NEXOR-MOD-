@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
@@ -38,13 +37,11 @@ public class OtherSideKeyItem extends Item {
                 return InteractionResultHolder.fail(stack);
             }
             BlockPos target;
-            if (returning) {
-                target = destination.getSharedSpawnPos();
-            } else {
-                destination.getChunk(0, 0);
-                int surfaceY = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-                target = new BlockPos(0, surfaceY + 2, 0);
-            }
+            // Use the destination world's saved spawn. The dimension uses normal
+            // overworld terrain, so a fixed Y=128 would leave the player falling
+            // from the sky. Do not call getChunk/getHeight here: dimension travel
+            // itself will request the spawn chunk without blocking the item-use event.
+            target = destination.getSharedSpawnPos().above();
             serverPlayer.changeDimension(destination, new ITeleporter() {
                 @Override
                 public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
