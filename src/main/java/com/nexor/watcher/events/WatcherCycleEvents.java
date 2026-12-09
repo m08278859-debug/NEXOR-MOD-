@@ -131,9 +131,11 @@ public final class WatcherCycleEvents {
         double yaw = Math.toRadians(target.getYRot());
         double x = target.getX() + Math.sin(yaw) * 18.0D;
         double z = target.getZ() - Math.cos(yaw) * 18.0D;
-        int bx = net.minecraft.util.Mth.floor(x), bz = net.minecraft.util.Mth.floor(z);
-        int surfaceY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
-        watcher.moveTo(x, surfaceY, z, target.getYRot(), 0.0F);
+        BlockPos ground = findSafeGround(level, x, z, 8);
+        if (ground == null) return;
+        x = ground.getX() + 0.5D;
+        z = ground.getZ() + 0.5D;
+        watcher.moveTo(x, ground.getY(), z, target.getYRot(), 0.0F);
         watcher.setNoAi(false);
         watcher.setSuperForm(true);
         watcher.setTarget(target);
