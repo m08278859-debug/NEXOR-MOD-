@@ -63,5 +63,7 @@
   "block.nexorwatcher.astra_surface": "Поверхность Астры",
   "block.nexorwatcher.cryon_surface": "Ледяная поверхность Криона",
   "block.nexorwatcher.ferrum_surface": "Вулканическая поверхность Феррума",
+  "key.nexorwatcher.shuttle_camera": "Переключить камеру челнока",
+  "key.nexorwatcher.shuttle_panel": "Открыть панель челнока",
   "block.nexorwatcher.security_camera": "Камера наблюдения NEXOR"
 }
