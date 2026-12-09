@@ -2,7 +2,7 @@
   "textures": {
     "particle": "nexorwatcher:block/rocket_engine_titanium_pro",
     "all": "nexorwatcher:block/rocket_engine_titanium_pro",
-    "nozzle": "nexorwatcher:item/rocket_engine_nozzle"
+    "nozzle": "nexorwatcher:block/rocket_engine_nozzle_detail"
   },
   "elements": [
     {
