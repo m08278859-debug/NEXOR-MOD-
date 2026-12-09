@@ -174,7 +174,8 @@ public final class StructureGeneration {
         for (int cz = z - 2; cz <= z + 2; cz++)
             level.setBlock(new BlockPos(x + 3, y + 4, cz),
                 ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.SOUTH), 3);
-        level.setBlock(new BlockPos(x + 3, y + 1, z + 2), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+        // Cap the overhead coolant run with a visible copper service junction at the same height.
+        level.setBlock(new BlockPos(x + 3, y + 4, z + 2), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(x + 4, y + 2, z - 2), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
 
         level.setBlock(new BlockPos(x - 4, y + 5, z - 4), Blocks.SEA_LANTERN.defaultBlockState(), 3);
