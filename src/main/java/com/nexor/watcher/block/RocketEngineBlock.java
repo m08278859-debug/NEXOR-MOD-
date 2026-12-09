@@ -10,13 +10,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RocketEngineBlock extends Block {
     private static final VoxelShape SHAPE = Shapes.or(
-        box(4, 9, 4, 12, 16, 12),
-        box(3, 6, 3, 13, 10, 13),
-        box(5, 2, 5, 11, 7, 11),
-        box(6, 0, 6, 10, 3, 10)
+        box(4, 10, 4, 12, 16, 12),
+        box(3, 8, 3, 13, 11, 13),
+        box(3, 3, 3, 13, 9, 13),
+        box(5, 0, 5, 11, 4, 11)
     );
 
-    public RocketEngineBlock(Properties properties) { super(properties); }
+    public RocketEngineBlock(Properties properties) {
+        super(properties);
+    }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
