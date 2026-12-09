@@ -3,7 +3,7 @@ on:
   push:
     branches: [ main, cosmic-horror-expansion, 'fix/**' ]
   pull_request:
-    branches: [ main, cosmic-horror-expansion ]
+    branches: [ main, cosmic-horror-expansion, 'fix/**' ]
   workflow_dispatch:
 permissions:
   contents: write
