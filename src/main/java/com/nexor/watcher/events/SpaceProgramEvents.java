@@ -226,6 +226,7 @@ public final class SpaceProgramEvents {
                 }
                 launchVehicle.moveTo(rocketX + 0.5D, rocketY + 2.7D, rocketZ + 0.5D,
                     player.getYRot(), 0.0F);
+                launchVehicle.setInvisible(true);
                 level.addFreshEntity(launchVehicle);
                 if (!player.startRiding(launchVehicle, true)) {
                     launchVehicle.discard();
