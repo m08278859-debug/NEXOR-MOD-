@@ -29,10 +29,9 @@ public final class HorrorAtmosphereEvents {
     private HorrorAtmosphereEvents() {}
 
     private static float fogStrength(Entity cameraEntity) {
-        if (cameraEntity == null || !(cameraEntity.level() instanceof Level level)
-                || level.dimension() != Level.OVERWORLD) {
-            return 0.0F;
-        }
+        if (cameraEntity == null) return 0.0F;
+        Level level = cameraEntity.level();
+        if (level.dimension() != Level.OVERWORLD) return 0.0F;
 
         BlockPos pos = cameraEntity.blockPosition();
         long time = level.getDayTime() % 24000L;
@@ -118,7 +117,7 @@ public final class HorrorAtmosphereEvents {
             double z = mc.player.getZ() + Math.sin(angle) * distance;
             double y = mc.player.getY() + 1.0D + mc.player.getRandom().nextDouble() * 2.0D;
             float pitch = 0.55F + mc.player.getRandom().nextFloat() * 0.18F;
-            mc.level.playLocalSound(x, y, z, SoundEvents.AMBIENT_CAVE.value(),
+            mc.level.playLocalSound(x, y, z, SoundEvents.AMBIENT_CAVE,
                     SoundSource.AMBIENT, 0.32F, pitch, false);
 
             // Very sparse drifting ash-like particles catch the light inside the fog.
