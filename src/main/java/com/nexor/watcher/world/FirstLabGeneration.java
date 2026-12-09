@@ -3,6 +3,10 @@ package com.nexor.watcher.world;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.block.LabAccessDoorBlock;
+import com.nexor.watcher.block.LabGeneratorBlock;
+import com.nexor.watcher.block.SignalRelayBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -407,6 +411,7 @@ public final class FirstLabGeneration {
                     "КОМПЛЕКС NEXOR ПРИОСТАНОВИЛ ЭКСПЕРИМЕНТЫ\n\nРуководство объявило временное закрытие исследовательского крыла после серии технических сбоев. Официальная причина — неисправность системы питания.\n\nВнизу страницы от руки приписано: «Это не из-за электричества. Они что-то скрывают»."))));
                 newsTag.put("pages", newsPages);
                 archive.setItem(4, newspaper);
+                archive.setItem(5, new ItemStack(ModItems.ACCESS_CARD_BLUE.get()));
             }
         });
         BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);
@@ -576,7 +581,8 @@ public final class FirstLabGeneration {
             }
         }
         buildRoomShell(level, securityX, y, securityZ, 5, 4, 5);
-        placeDoor(level, new BlockPos(x + 9, y + 1, securityZ), Direction.EAST);
+        placeAccessDoor(level, new BlockPos(x + 9, y + 1, securityZ), Direction.EAST,
+            ModBlocks.LAB_ACCESS_DOOR_1.get());
         placeDoor(level, new BlockPos(securityX - 5, y + 1, securityZ), Direction.EAST);
 
         // Reinforced observation windows, security monitors and wall-mounted camera props.
@@ -616,10 +622,40 @@ public final class FirstLabGeneration {
         }
         buildRoomShell(level, securityX, y, workshopZ, 4, 4, 5);
         placeDoor(level, new BlockPos(securityX, y + 1, securityZ - 4), Direction.NORTH);
-        placeDoor(level, new BlockPos(securityX, y + 1, workshopZ + 4), Direction.NORTH);
+        placeAccessDoor(level, new BlockPos(securityX, y + 1, workshopZ + 4), Direction.NORTH,
+            ModBlocks.LAB_CODE_DOOR.get());
 
         place(level, new BlockPos(securityX - 2, y + 1, workshopZ - 2), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
         place(level, new BlockPos(securityX + 2, y + 1, workshopZ - 2), Blocks.ANVIL.defaultBlockState(), 3);
+        // Working power station in the maintenance workshop. The relay starts online;
+        // every six-minute fault cycle can knock it offline until the player repairs it.
+        BlockPos generatorPos = new BlockPos(securityX + 2, y + 1, workshopZ + 2);
+        BlockPos relayPos = new BlockPos(securityX - 1, y + 1, workshopZ + 2);
+        place(level, generatorPos, ModBlocks.LAB_GENERATOR.get().defaultBlockState()
+            .setValue(LabGeneratorBlock.ACTIVE, true), 3);
+        place(level, relayPos, ModBlocks.SIGNAL_RELAY.get().defaultBlockState()
+            .setValue(SignalRelayBlock.ACTIVE, true), 3);
+        for (int cx = securityX; cx <= securityX + 1; cx++)
+            place(level, new BlockPos(cx, y + 1, workshopZ + 2), ModBlocks.SIGNAL_CABLE.get().defaultBlockState(), 3);
+        place(level, new BlockPos(securityX - 3, y + 1, workshopZ + 2),
+            ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
+
+        // A visible overhead coolant/conduit run physically connects the generator
+        // through the service corridor and security wing to the main lab terminal.
+        for (int cx = securityX; cx <= securityX + 2; cx++)
+            place(level, new BlockPos(cx, y + 3, workshopZ + 2),
+                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X), 3);
+        for (int cz = workshopZ + 2; cz <= securityZ; cz++)
+            place(level, new BlockPos(securityX, y + 3, cz),
+                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z), 3);
+        for (int cx = securityX; cx >= x + 7; cx--)
+            place(level, new BlockPos(cx, y + 3, securityZ),
+                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X), 3);
+        for (int cz = securityZ; cz <= z - 4; cz++)
+            place(level, new BlockPos(x + 7, y + 3, cz),
+                Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z), 3);
+        place(level, new BlockPos(x + 7, y + 3, z - 4), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+
         placeTerminal(level, new BlockPos(securityX, y + 1, workshopZ - 3), "MAINTENANCE WORKSHOP",
             "MAINTENANCE / SERVICE BAY\n\nScrewdrivers are stored in the marked tool cabinet.\nCamera batteries can be installed at the security console.\n\nVent panels must be opened from the service side.");
         BlockPos toolBarrel = new BlockPos(securityX - 2, y + 1, workshopZ + 1);
@@ -666,6 +702,13 @@ public final class FirstLabGeneration {
             .setValue(net.minecraft.world.level.block.DoorBlock.FACING, facing)
             .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
                 net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+    }
+
+    private static void placeAccessDoor(ServerLevel level, BlockPos lower, Direction facing, Block door) {
+        BlockState state = door.defaultBlockState()
+            .setValue(LabAccessDoorBlock.FACING, facing);
+        place(level, lower, state, 3);
+        place(level, lower.above(), state, 3);
     }
 
     private static void ventCell(ServerLevel level, int x, int y, int z) {
