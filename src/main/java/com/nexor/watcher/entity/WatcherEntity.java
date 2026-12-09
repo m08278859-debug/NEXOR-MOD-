@@ -124,28 +124,43 @@ public class WatcherEntity extends Monster {
         double yaw = Math.toRadians(player.getYRot());
         double x = player.getX() + Math.sin(yaw) * 2.8D;
         double z = player.getZ() - Math.cos(yaw) * 2.8D;
-        double y = player.getY();
+        int centerX = net.minecraft.util.Mth.floor(x);
+        int centerZ = net.minecraft.util.Mth.floor(z);
+        BlockPos safeFeet = null;
 
-        BlockPos base = BlockPos.containing(x, y, z);
-        boolean foundSafeSpot = false;
-        for (int dy = 0; dy >= -3; dy--) {
-            BlockPos candidate = base.offset(0, dy, 0);
-            BlockState floor = level.getBlockState(candidate.below());
-            if (floor.isFaceSturdy(level, candidate.below(), net.minecraft.core.Direction.UP)
-                    && level.getBlockState(candidate).getCollisionShape(level, candidate).isEmpty()
-                    && level.getBlockState(candidate.above()).getCollisionShape(level, candidate.above()).isEmpty()) {
-                y = candidate.getY();
-                foundSafeSpot = true;
-                break;
+        // Search outward from the intended point and use the real surface height.
+        // The complete entity hitbox must fit, not just its feet and head blocks.
+        for (int radius = 0; radius <= 4 && safeFeet == null; radius++) {
+            for (int dx = -radius; dx <= radius && safeFeet == null; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int bx = centerX + dx;
+                    int bz = centerZ + dz;
+                    int by = level.getHeight(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                    BlockPos feet = new BlockPos(bx, by, bz);
+                    BlockPos floor = feet.below();
+                    if (!level.getBlockState(floor).isFaceSturdy(
+                            level, floor, net.minecraft.core.Direction.UP)) continue;
+                    net.minecraft.world.phys.AABB destination = this.getBoundingBox().move(
+                        bx + 0.5D - this.getX(), by - this.getY(), bz + 0.5D - this.getZ());
+                    if (!level.noCollision(this, destination)) continue;
+                    safeFeet = feet;
+                    break;
+                }
             }
         }
-        if (!foundSafeSpot) return;
+        if (safeFeet == null) return;
 
+        x = safeFeet.getX() + 0.5D;
+        z = safeFeet.getZ() + 0.5D;
+        double y = safeFeet.getY();
         Vec3 oldPos = this.position();
         spawnTeleportParticles(level, oldPos);
         level.playSound(null, this.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
             SoundSource.HOSTILE, 0.85F, 0.72F);
 
+        this.getNavigation().stop();
         this.teleportTo(x, y, z);
         this.getLookControl().setLookAt(player, 30.0F, 30.0F);
 
