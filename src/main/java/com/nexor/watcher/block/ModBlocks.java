@@ -43,8 +43,16 @@ public final class ModBlocks {
         () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 2));
     public static final RegistryObject<Block> LAB_ACCESS_DOOR_3 = BLOCKS.register("lab_access_door_3",
         () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 3));
+    public static final RegistryObject<Block> LAB_CODE_DOOR = BLOCKS.register("lab_code_door",
+        () -> new LabAccessDoorBlock(BlockBehaviour.Properties.of().strength(5.0F, 8.0F).noOcclusion(), 0, true));
     public static final RegistryObject<Block> SIGNAL_CABLE = BLOCKS.register("signal_cable",
         () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
+    public static final RegistryObject<Block> COOLANT_PIPE = BLOCKS.register("coolant_pipe",
+        () -> new CoolantPipeBlock(BlockBehaviour.Properties.of().strength(1.5F, 2.5F).noOcclusion()));
+    public static final RegistryObject<Block> COOLANT_PIPE_CORNER = BLOCKS.register("coolant_pipe_corner",
+        () -> new CoolantPipeCornerBlock(BlockBehaviour.Properties.of().strength(1.5F, 2.5F).noOcclusion()));
+    public static final RegistryObject<Block> SECURITY_CAMERA = BLOCKS.register("security_camera",
+        () -> new SecurityCameraBlock(BlockBehaviour.Properties.of().strength(1.5F, 2.5F).noOcclusion()));
     public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
         () -> new SignalRelayBlock(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).lightLevel(s -> s.getValue(SignalRelayBlock.ACTIVE) ? 7 : 0)));
     public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
@@ -81,8 +89,14 @@ public final class ModBlocks {
         () -> new BlockItem(LAB_ACCESS_DOOR_2.get(), new Item.Properties()));
     public static final RegistryObject<Item> LAB_ACCESS_DOOR_3_ITEM = BLOCK_ITEMS.register("lab_access_door_3",
         () -> new BlockItem(LAB_ACCESS_DOOR_3.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LAB_CODE_DOOR_ITEM = BLOCK_ITEMS.register("lab_code_door",
+        () -> new BlockItem(LAB_CODE_DOOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_CABLE_ITEM = BLOCK_ITEMS.register("signal_cable",
         () -> new BlockItem(SIGNAL_CABLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> COOLANT_PIPE_ITEM = BLOCK_ITEMS.register("coolant_pipe",
+        () -> new BlockItem(COOLANT_PIPE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SECURITY_CAMERA_ITEM = BLOCK_ITEMS.register("security_camera",
+        () -> new BlockItem(SECURITY_CAMERA.get(), new Item.Properties()));
     public static final RegistryObject<Item> SIGNAL_RELAY_ITEM = BLOCK_ITEMS.register("signal_relay",
         () -> new BlockItem(SIGNAL_RELAY.get(), new Item.Properties()));
     public static final RegistryObject<Item> EARTH_OCEAN_ITEM = BLOCK_ITEMS.register("earth_ocean", () -> new BlockItem(EARTH_OCEAN.get(), new Item.Properties()));

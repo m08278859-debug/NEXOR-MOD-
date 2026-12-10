@@ -1,5 +1,6 @@
 package com.nexor.watcher.block;
 
+import com.nexor.watcher.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -31,13 +32,20 @@ public class SignalRelayBlock extends Block {
     @Override public InteractionResult use(BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        boolean active = !state.getValue(ACTIVE);
-        level.setBlock(pos, state.setValue(ACTIVE, active), 3);
+        boolean active = state.getValue(ACTIVE);
+        if (!active && !player.getAbilities().instabuild
+                && !player.getItemInHand(hand).is(ModItems.SCREWDRIVER.get())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                "§cЭЛЕКТРОЩИТОК: НУЖНА ОТВЁРТКА ДЛЯ ВОССТАНОВЛЕНИЯ КОНТАКТОВ"), true);
+            return InteractionResult.CONSUME;
+        }
+        boolean nextActive = !active;
+        level.setBlock(pos, state.setValue(ACTIVE, nextActive), 3);
         level.updateNeighborsAt(pos, this);
-        level.playSound(null, pos, active ? SoundEvents.LEVER_CLICK : SoundEvents.LEVER_CLICK,
-            SoundSource.BLOCKS, 0.8F, active ? 1.15F : 0.85F);
+        level.playSound(null, pos, SoundEvents.LEVER_CLICK,
+            SoundSource.BLOCKS, 0.8F, nextActive ? 1.15F : 0.85F);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-            active ? "§aNEXOR RELAY: SIGNAL ONLINE" : "§cNEXOR RELAY: SIGNAL OFFLINE"), true);
+            nextActive ? "§aЭЛЕКТРОЩИТОК: ПИТАНИЕ ВОССТАНОВЛЕНО" : "§cЭЛЕКТРОЩИТОК: ПИТАНИЕ ОТКЛЮЧЕНО"), true);
         return InteractionResult.CONSUME;
     }
 

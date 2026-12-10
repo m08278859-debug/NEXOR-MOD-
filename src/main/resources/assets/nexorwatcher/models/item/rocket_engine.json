@@ -1,7 +1,8 @@
 {
   "textures": {
-    "particle": "nexorwatcher:item/rocket_engine_nozzle",
-    "engine": "nexorwatcher:item/rocket_engine_nozzle"
+    "particle": "nexorwatcher:item/rocket_engine_block_metal",
+    "engine": "nexorwatcher:item/rocket_engine_block_metal",
+    "nozzle": "nexorwatcher:item/rocket_engine_nozzle"
   },
   "gui_light": "front",
   "elements": [
@@ -18,22 +19,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#engine"
+          "texture": "#nozzle"
         },
         "south": {
-          "texture": "#engine"
+          "texture": "#nozzle"
         },
         "east": {
-          "texture": "#engine"
+          "texture": "#nozzle"
         },
         "west": {
-          "texture": "#engine"
+          "texture": "#nozzle"
         },
         "up": {
-          "texture": "#engine"
+          "texture": "#nozzle"
         },
         "down": {
-          "texture": "#engine"
+          "texture": "#nozzle"
         }
       }
     },

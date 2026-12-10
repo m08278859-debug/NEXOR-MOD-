@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "nexorwatcher:block/coolant_pipe_corner"},
+    "facing=east": {"model": "nexorwatcher:block/coolant_pipe_corner", "y": 90},
+    "facing=south": {"model": "nexorwatcher:block/coolant_pipe_corner", "y": 180},
+    "facing=west": {"model": "nexorwatcher:block/coolant_pipe_corner", "y": 270}
+  }
+}

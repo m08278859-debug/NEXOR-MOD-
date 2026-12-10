@@ -1,7 +1,8 @@
 {
   "textures": {
     "particle": "nexorwatcher:block/rocket_engine_titanium_pro",
-    "all": "nexorwatcher:block/rocket_engine_titanium_pro"
+    "engine": "nexorwatcher:block/rocket_engine_titanium_pro",
+    "nozzle": "nexorwatcher:item/rocket_engine_nozzle"
   },
   "elements": [
     {
@@ -17,22 +18,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "down": {
-          "texture": "#all"
+          "texture": "#engine"
         }
       }
     },
@@ -49,22 +50,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "down": {
-          "texture": "#all"
+          "texture": "#engine"
         }
       }
     },
@@ -81,22 +82,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#engine"
         },
         "down": {
-          "texture": "#all"
+          "texture": "#engine"
         }
       }
     },
@@ -113,22 +114,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "texture": "#nozzle"
         },
         "south": {
-          "texture": "#all"
+          "texture": "#nozzle"
         },
         "east": {
-          "texture": "#all"
+          "texture": "#nozzle"
         },
         "west": {
-          "texture": "#all"
+          "texture": "#nozzle"
         },
         "up": {
-          "texture": "#all"
+          "texture": "#nozzle"
         },
         "down": {
-          "texture": "#all"
+          "texture": "#nozzle"
         }
       }
     }

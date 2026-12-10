@@ -68,7 +68,7 @@ public final class WatcherCycleEvents {
             if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
             if (now >= data.getLong(NEXT_SIGHTING)) {
                 spawnSighting(level, player, now);
-                data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
+                data.putLong(NEXT_SIGHTING, now + ONE_MINUTE);
             }
         }
     }
@@ -131,9 +131,11 @@ public final class WatcherCycleEvents {
         double yaw = Math.toRadians(target.getYRot());
         double x = target.getX() + Math.sin(yaw) * 18.0D;
         double z = target.getZ() - Math.cos(yaw) * 18.0D;
-        int bx = net.minecraft.util.Mth.floor(x), bz = net.minecraft.util.Mth.floor(z);
-        int surfaceY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
-        watcher.moveTo(x, surfaceY, z, target.getYRot(), 0.0F);
+        BlockPos ground = findSafeGround(level, x, z, 8);
+        if (ground == null) return;
+        x = ground.getX() + 0.5D;
+        z = ground.getZ() + 0.5D;
+        watcher.moveTo(x, ground.getY(), z, target.getYRot(), 0.0F);
         watcher.setNoAi(false);
         watcher.setSuperForm(true);
         watcher.setTarget(target);
@@ -176,19 +178,59 @@ public final class WatcherCycleEvents {
         double side = level.random.nextBoolean() ? 1.4D : -1.4D;
         double x = player.getX() + forwardX * 5.0D + Math.cos(yaw) * side;
         double z = player.getZ() + forwardZ * 5.0D + Math.sin(yaw) * side;
-        watcher.moveTo(x, player.getY(), z, player.getYRot() + 180.0F, 0.0F);
+        BlockPos ground = findSafeGround(level, x, z, 5);
+        if (ground == null) {
+            watcher.discard();
+            return;
+        }
+        x = ground.getX() + 0.5D;
+        z = ground.getZ() + 0.5D;
+        double groundY = ground.getY();
+        watcher.moveTo(x, groundY, z, player.getYRot() + 180.0F, 0.0F);
         watcher.setNoAi(true);
         watcher.setInvulnerable(true);
         watcher.getPersistentData().putBoolean("nexor_sighting", true);
         watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + SIGHTING_DURATION);
         level.addFreshEntity(watcher);
         // The brief apparition materializes in a visible smoke burst.
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, player.getY() + 0.9D, z,
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, groundY + 0.9D, z,
             22, 0.38D, 0.65D, 0.38D, 0.025D);
-        level.sendParticles(ParticleTypes.POOF, x, player.getY() + 0.9D, z,
+        level.sendParticles(ParticleTypes.POOF, x, groundY + 0.9D, z,
             12, 0.28D, 0.45D, 0.28D, 0.035D);
-        level.playSound(null, BlockPos.containing(x, player.getY(), z),
+        level.playSound(null, BlockPos.containing(x, groundY, z),
             SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.65F, 0.82F);
+    }
+
+
+    /**
+     * Finds a real, collision-free ground position for a brief apparition.
+     * The Watcher never uses the player's Y coordinate, so jumping/flying players
+     * cannot cause the sighting to materialize in mid-air.
+     */
+    private static BlockPos findSafeGround(ServerLevel level, double x, double z, int radius) {
+        int centerX = net.minecraft.util.Mth.floor(x);
+        int centerZ = net.minecraft.util.Mth.floor(z);
+        for (int ring = 0; ring <= radius; ring++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
+                    int bx = centerX + dx;
+                    int bz = centerZ + dz;
+                    int by = level.getHeight(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                    BlockPos feet = new BlockPos(bx, by, bz);
+                    BlockPos floor = feet.below();
+                    if (!level.getBlockState(floor).isFaceSturdy(level, floor, net.minecraft.core.Direction.UP)) continue;
+                    if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()) continue;
+                    if (!level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) continue;
+                    net.minecraft.world.phys.AABB box = ModEntities.WATCHER.get().getDimensions()
+                        .makeBoundingBox(bx + 0.5D, by, bz + 0.5D);
+                    if (!level.noCollision(box)) continue;
+                    return feet;
+                }
+            }
+        }
+        return null;
     }
 
     private static boolean teleportBehindPlayer(ServerLevel level, WatcherEntity watcher, Player target) {

@@ -3,6 +3,13 @@ package com.nexor.watcher.world;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.block.ModBlocks;
+import com.nexor.watcher.block.CoolantPipeBlock;
+import com.nexor.watcher.block.CoolantPipeCornerBlock;
+import com.nexor.watcher.block.LabAccessDoorBlock;
+import com.nexor.watcher.block.LabGeneratorBlock;
+import com.nexor.watcher.block.SignalRelayBlock;
+import com.nexor.watcher.block.SecurityCameraBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,8 +21,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.core.Rotations;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -105,20 +113,18 @@ public final class FirstLabGeneration {
 
 
     private static void spawnDisplayCorpse(ServerLevel level, BlockPos pos, float yaw, String role, int color, boolean soldier) {
-        ArmorStand body = new ArmorStand(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        // Use a real textured living-entity model instead of an ArmorStand wearing armor.
+        // The sleeping pose lays the personnel model on the floor; no AI or despawning.
+        Zombie body = new Zombie(EntityType.ZOMBIE, level);
         body.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, yaw, 0.0F);
-        body.setShowArms(true);
-        body.setNoBasePlate(true);
-        body.setNoGravity(true);
+        body.setNoAi(true);
+        body.setPersistenceRequired();
+        body.setSilent(true);
         body.setInvulnerable(true);
+        body.setCanPickUpLoot(false);
         body.setCustomName(Component.literal(role));
         body.setCustomNameVisible(false);
-        body.setHeadPose(new Rotations(0.0F, 0.0F, 72.0F));
-        body.setBodyPose(new Rotations(0.0F, 0.0F, 88.0F));
-        body.setLeftArmPose(new Rotations(0.0F, 0.0F, 115.0F));
-        body.setRightArmPose(new Rotations(0.0F, 0.0F, -105.0F));
-        body.setLeftLegPose(new Rotations(0.0F, 0.0F, 76.0F));
-        body.setRightLegPose(new Rotations(0.0F, 0.0F, -78.0F));
+        body.startSleeping(pos);
         if (soldier) {
             body.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             body.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
@@ -337,6 +343,16 @@ public final class FirstLabGeneration {
             place(level, new BlockPos(x + dx, y + 6, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
 
+        // Four wall-mounted security cameras watch the entrance and the central lab.
+        place(level, new BlockPos(x + 8, y + 5, z), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.WEST), 3);
+        place(level, new BlockPos(x - 8, y + 5, z), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.EAST), 3);
+        place(level, new BlockPos(x, y + 5, z - 6), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.SOUTH), 3);
+        place(level, new BlockPos(x, y + 5, z + 6), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.NORTH), 3);
+
         // Manual floor button releases the reinforced entrance door.
         place(level, new BlockPos(x - 10, y, z), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
         place(level, new BlockPos(x - 10, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
@@ -407,8 +423,26 @@ public final class FirstLabGeneration {
                     "КОМПЛЕКС NEXOR ПРИОСТАНОВИЛ ЭКСПЕРИМЕНТЫ\n\nРуководство объявило временное закрытие исследовательского крыла после серии технических сбоев. Официальная причина — неисправность системы питания.\n\nВнизу страницы от руки приписано: «Это не из-за электричества. Они что-то скрывают»."))));
                 newsTag.put("pages", newsPages);
                 archive.setItem(4, newspaper);
+                archive.setItem(5, new ItemStack(ModItems.ACCESS_CARD_BLUE.get()));
             }
         });
+        // A separate field note is deliberately placed in the service desk, not hidden in the archive chest.
+        BlockPos fieldNoteBarrel = new BlockPos(x + 7, y + 1, z - 1);
+        place(level, fieldNoteBarrel, Blocks.BARREL.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(fieldNoteBarrel) instanceof Container desk) {
+                ItemStack fieldNote = new ItemStack(Items.WRITTEN_BOOK);
+                CompoundTag noteTag = fieldNote.getOrCreateTag();
+                noteTag.putString("title", "ПОСЛЕДНЯЯ ЗАПИСКА СМЕНЫ");
+                noteTag.putString("author", "Инженер смены");
+                ListTag notePages = new ListTag();
+                notePages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(
+                    "Если ты нашёл эту запись, значит эвакуация не состоялась.\\n\\nКамеры отключаются не одновременно: сначала пропадает изображение у восточного коридора, затем у камеры содержания. Не доверяй мониторам, если на них нет отметки времени.\\n\\nМедные трубы охлаждения ведут к сервисному узлу. Там должен быть запасной предохранитель и схема вентиляции."))));
+                noteTag.put("pages", notePages);
+                desk.setItem(0, fieldNote);
+            }
+        });
+
         BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);
         place(level, serviceBarrel, Blocks.BARREL.defaultBlockState(), 3);
         afterPlacement(() -> {
@@ -576,7 +610,8 @@ public final class FirstLabGeneration {
             }
         }
         buildRoomShell(level, securityX, y, securityZ, 5, 4, 5);
-        placeDoor(level, new BlockPos(x + 9, y + 1, securityZ), Direction.EAST);
+        placeAccessDoor(level, new BlockPos(x + 9, y + 1, securityZ), Direction.EAST,
+            ModBlocks.LAB_ACCESS_DOOR_1.get());
         placeDoor(level, new BlockPos(securityX - 5, y + 1, securityZ), Direction.EAST);
 
         // Reinforced observation windows, security monitors and wall-mounted camera props.
@@ -616,10 +651,47 @@ public final class FirstLabGeneration {
         }
         buildRoomShell(level, securityX, y, workshopZ, 4, 4, 5);
         placeDoor(level, new BlockPos(securityX, y + 1, securityZ - 4), Direction.NORTH);
-        placeDoor(level, new BlockPos(securityX, y + 1, workshopZ + 4), Direction.NORTH);
+        placeAccessDoor(level, new BlockPos(securityX, y + 1, workshopZ + 4), Direction.NORTH,
+            ModBlocks.LAB_CODE_DOOR.get());
 
         place(level, new BlockPos(securityX - 2, y + 1, workshopZ - 2), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
         place(level, new BlockPos(securityX + 2, y + 1, workshopZ - 2), Blocks.ANVIL.defaultBlockState(), 3);
+        // Working power station in the maintenance workshop. The relay starts online;
+        // every six-minute fault cycle can knock it offline until the player repairs it.
+        BlockPos generatorPos = new BlockPos(securityX + 2, y + 1, workshopZ + 2);
+        BlockPos relayPos = new BlockPos(securityX - 1, y + 1, workshopZ + 2);
+        place(level, generatorPos, ModBlocks.LAB_GENERATOR.get().defaultBlockState()
+            .setValue(LabGeneratorBlock.ACTIVE, true), 3);
+        place(level, relayPos, ModBlocks.SIGNAL_RELAY.get().defaultBlockState()
+            .setValue(SignalRelayBlock.ACTIVE, true), 3);
+        for (int cx = securityX; cx <= securityX + 1; cx++)
+            place(level, new BlockPos(cx, y + 1, workshopZ + 2), ModBlocks.SIGNAL_CABLE.get().defaultBlockState(), 3);
+        place(level, new BlockPos(securityX - 3, y + 1, workshopZ + 2),
+            ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
+
+        // A visible overhead coolant/conduit run physically connects the generator
+        // through the service corridor and security wing to the main lab terminal.
+        // Three elbow manifolds keep the overhead run physically connected at every turn.
+        place(level, new BlockPos(securityX, y + 3, workshopZ + 2),
+            ModBlocks.COOLANT_PIPE_CORNER.get().defaultBlockState()
+                .setValue(CoolantPipeCornerBlock.FACING, Direction.NORTH), 3);
+        for (int cx = securityX + 1; cx <= securityX + 2; cx++)
+            place(level, new BlockPos(cx, y + 3, workshopZ + 2),
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.EAST), 3);
+        for (int cz = workshopZ + 3; cz < securityZ; cz++)
+            place(level, new BlockPos(securityX, y + 3, cz),
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.SOUTH), 3);
+        place(level, new BlockPos(securityX, y + 3, securityZ),
+            ModBlocks.COOLANT_PIPE_CORNER.get().defaultBlockState()
+                .setValue(CoolantPipeCornerBlock.FACING, Direction.SOUTH), 3);
+        for (int cx = securityX - 1; cx >= x + 8; cx--)
+            place(level, new BlockPos(cx, y + 3, securityZ),
+                ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.WEST), 3);
+        place(level, new BlockPos(x + 7, y + 3, securityZ),
+            ModBlocks.COOLANT_PIPE_CORNER.get().defaultBlockState()
+                .setValue(CoolantPipeCornerBlock.FACING, Direction.NORTH), 3);
+        place(level, new BlockPos(x + 7, y + 3, z - 4), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
+
         placeTerminal(level, new BlockPos(securityX, y + 1, workshopZ - 3), "MAINTENANCE WORKSHOP",
             "MAINTENANCE / SERVICE BAY\n\nScrewdrivers are stored in the marked tool cabinet.\nCamera batteries can be installed at the security console.\n\nVent panels must be opened from the service side.");
         BlockPos toolBarrel = new BlockPos(securityX - 2, y + 1, workshopZ + 1);
@@ -666,6 +738,13 @@ public final class FirstLabGeneration {
             .setValue(net.minecraft.world.level.block.DoorBlock.FACING, facing)
             .setValue(net.minecraft.world.level.block.DoorBlock.HALF,
                 net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+    }
+
+    private static void placeAccessDoor(ServerLevel level, BlockPos lower, Direction facing, Block door) {
+        BlockState state = door.defaultBlockState()
+            .setValue(LabAccessDoorBlock.FACING, facing);
+        place(level, lower, state, 3);
+        place(level, lower.above(), state, 3);
     }
 
     private static void ventCell(ServerLevel level, int x, int y, int z) {

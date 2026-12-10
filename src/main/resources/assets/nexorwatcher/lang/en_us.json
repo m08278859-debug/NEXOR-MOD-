@@ -56,5 +56,6 @@
   "block.nexorwatcher.cryon_surface": "Cryon Ice Surface",
   "block.nexorwatcher.ferrum_surface": "Ferrum Volcanic Surface",
   "key.nexorwatcher.shuttle_camera": "Toggle shuttle camera",
-  "key.nexorwatcher.shuttle_panel": "Open shuttle cockpit panel"
+  "key.nexorwatcher.shuttle_panel": "Open shuttle cockpit panel",
+  "block.nexorwatcher.security_camera": "Security Camera"
 }

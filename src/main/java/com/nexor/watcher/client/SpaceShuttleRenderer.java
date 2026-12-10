@@ -12,12 +12,12 @@ import net.minecraft.resources.ResourceLocation;
 
 public class SpaceShuttleRenderer extends EntityRenderer<SpaceShuttleEntity> {
     private static final ResourceLocation TEXTURE =
-        new ResourceLocation("nexorwatcher", "textures/entity/space_shuttle.png");
-    private final SpaceShuttleModel model;
+        new ResourceLocation("nexorwatcher", "textures/entity/heavy_rocket.png");
+    private final HeavyRocketModel model;
 
     public SpaceShuttleRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.model = new SpaceShuttleModel(context.bakeLayer(SpaceShuttleModel.LAYER));
+        this.model = new HeavyRocketModel(context.bakeLayer(HeavyRocketModel.LAYER));
         this.shadowRadius = 1.65F;
     }
 
@@ -28,7 +28,7 @@ public class SpaceShuttleRenderer extends EntityRenderer<SpaceShuttleEntity> {
         poseStack.translate(0.0D, 0.28D, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(-entity.getXRot()));
-        poseStack.scale(0.085F, -0.085F, -0.085F);
+        poseStack.scale(0.12F, -0.12F, -0.12F);
         model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick,
             entity.getYRot(), entity.getXRot());
         model.renderToBuffer(poseStack,
