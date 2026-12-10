@@ -20,9 +20,9 @@ public class CoolantPipeCornerBlock extends Block {
     private static final VoxelShape SOUTH = Shapes.or(
         HUB, Block.box(0, 6, 6, 8, 10, 10), Block.box(6, 6, 0, 10, 10, 8));
     private static final VoxelShape EAST = Shapes.or(
-        HUB, Block.box(6, 6, 0, 10, 10, 8), Block.box(0, 6, 6, 8, 10, 10));
+        HUB, Block.box(0, 6, 6, 8, 10, 10), Block.box(6, 6, 8, 10, 10, 16));
     private static final VoxelShape WEST = Shapes.or(
-        HUB, Block.box(6, 6, 8, 10, 10, 16), Block.box(8, 6, 6, 16, 10, 10));
+        HUB, Block.box(6, 6, 0, 10, 10, 8), Block.box(8, 6, 6, 16, 10, 10));
 
     public CoolantPipeCornerBlock(Properties properties) {
         super(properties);
