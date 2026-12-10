@@ -1,5 +1,6 @@
 package com.nexor.watcher.client;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.entity.ModEntities;
@@ -21,28 +22,50 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientModEvents {
  public static final KeyMapping ASSISTANT_KEY = new KeyMapping("key.nexorwatcher.assistant", InputConstants.Type.KEYSYM, InputConstants.KEY_F, "key.categories.nexorwatcher");
  private static int jumpscareTicks;
+ private static boolean phantomJumpscare;
  private ClientModEvents(){}
   @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event){ event.register(ASSISTANT_KEY); event.register(ShuttleCockpitScreen.CAMERA_KEY); event.register(ShuttleCockpitScreen.PANEL_KEY); }
- public static void triggerJumpscare(int durationTicks){
+ public static void triggerJumpscare(int durationTicks){triggerJumpscare(durationTicks,false);}
+ public static void triggerJumpscare(int durationTicks,boolean phantom){
   jumpscareTicks=Math.max(jumpscareTicks,Math.min(80,durationTicks));
+  phantomJumpscare=phantom;
   var mc=Minecraft.getInstance();
-  if(mc.player!=null) mc.player.playSound(SoundEvents.ELDER_GUARDIAN_CURSE,1.7F,0.72F);
+  if(mc.player!=null) mc.player.playSound(phantom?SoundEvents.PHANTOM_AMBIENT:SoundEvents.ELDER_GUARDIAN_CURSE,
+      phantom?0.9F:1.9F,phantom?0.55F:0.68F);
  }
  @SubscribeEvent public static void registerOverlays(RegisterGuiOverlaysEvent event){
   event.registerAboveAll("nexor_face_jumpscare",(gui,graphics,partialTick,width,height)->{
    if(jumpscareTicks<=0)return;
    jumpscareTicks--;
    long tick=Minecraft.getInstance().level==null?0L:Minecraft.getInstance().level.getGameTime();
-   int flash=(tick%2L==0L)?0xD0100000:0xB0000000;
-   graphics.fill(0,0,width,height,flash);
-   int faceSize=Math.min(Math.min(width,height)*3/4,300);
-   int x=(width-faceSize)/2;
-   int y=(height-faceSize)/2;
+   int faceSize;
+   int x;
+   int y;
    ResourceLocation face=new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher_super.png");
-   graphics.blit(face,x,y,0,0.0F,0.0F,64,64,64,64);
-   graphics.fill(0,0,width,Math.max(5,height/36),0xA0A00000);
-   graphics.fill(0,height-Math.max(5,height/36),width,height,0xA0A00000);
-   if(jumpscareTicks<8)graphics.fill(0,0,width,height,0x60FFFFFF);
+   if(phantomJumpscare){
+    // Phantom: an incomplete silhouette flickers at the edge instead of a full attack.
+    faceSize=Math.min(Math.min(width,height)*2/5,190);
+    int side=(tick%2L==0L)?1:-1;
+    x=side>0?width-faceSize-12:12;
+    y=(int)(height*0.18D)+((tick%3L==0L)?-9:8);
+    graphics.fill(0,0,width,height,0x35120A20);
+    RenderSystem.setShaderColor(0.58F,0.64F,0.78F,0.78F);
+    graphics.blit(face,x,y,0,0.0F,0.0F,64,64,64,64);
+    RenderSystem.setShaderColor(1.0F,1.0F,1.0F,1.0F);
+    for(int line=0;line<height;line+=7) graphics.fill(0,line,width,line+1,0x2418D9D0);
+    if(jumpscareTicks<7)graphics.fill(0,0,width,height,0x25101018);
+   } else {
+    // Real scare: abrupt close-up, red flicker and a short camera-like shake.
+    faceSize=Math.min(Math.min(width,height)*9/10,420);
+    int shake=(int)((tick%4L)-2L)*5;
+    x=(width-faceSize)/2+shake;
+    y=(height-faceSize)/2-shake/2;
+    graphics.fill(0,0,width,height,(tick%2L==0L)?0xD0180000:0xB0000000);
+    graphics.blit(face,x,y,0,0.0F,0.0F,64,64,64,64);
+    graphics.fill(0,0,width,Math.max(7,height/24),0xC0A00000);
+    graphics.fill(0,height-Math.max(7,height/24),width,height,0xC0A00000);
+    if(jumpscareTicks<8)graphics.fill(0,0,width,height,0x70FFFFFF);
+   }
   });
   event.registerAboveAll("nexor_lives",(gui,graphics,partialTick,width,height)->{
    var player=Minecraft.getInstance().player;if(player==null)return;
