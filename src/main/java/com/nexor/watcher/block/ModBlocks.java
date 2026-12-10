@@ -49,6 +49,8 @@ public final class ModBlocks {
         () -> new SignalCableBlock(BlockBehaviour.Properties.of().strength(0.5F).noCollission().noOcclusion()));
     public static final RegistryObject<Block> COOLANT_PIPE = BLOCKS.register("coolant_pipe",
         () -> new CoolantPipeBlock(BlockBehaviour.Properties.of().strength(1.5F, 2.5F).noOcclusion()));
+    public static final RegistryObject<Block> COOLANT_PIPE_CORNER = BLOCKS.register("coolant_pipe_corner",
+        () -> new CoolantPipeCornerBlock(BlockBehaviour.Properties.of().strength(1.5F, 2.5F).noOcclusion()));
     public static final RegistryObject<Block> SIGNAL_RELAY = BLOCKS.register("signal_relay",
         () -> new SignalRelayBlock(BlockBehaviour.Properties.of().strength(2.5F, 4.0F).lightLevel(s -> s.getValue(SignalRelayBlock.ACTIVE) ? 7 : 0)));
     public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
