@@ -265,18 +265,27 @@ public final class SpaceProgramEvents {
                 int rocketX = level.getSharedSpawnPos().getX() + 52;
                 int rocketZ = level.getSharedSpawnPos().getZ();
                 int rocketY = player.getPersistentData().getInt("nexor_rocket_base_y");
-                SpaceShuttleEntity launchVehicle = ModEntities.SPACE_SHUTTLE.get().create(level);
+                var vehicleBounds = new net.minecraft.world.phys.AABB(
+                    rocketX - 8.0D, rocketY - 2.0D, rocketZ - 8.0D,
+                    rocketX + 8.0D, rocketY + 18.0D, rocketZ + 8.0D);
+                SpaceShuttleEntity launchVehicle = level.getEntitiesOfClass(
+                    SpaceShuttleEntity.class, vehicleBounds).stream().findFirst().orElse(null);
+                boolean createdForLaunch = false;
                 if (launchVehicle == null) {
-                    player.getPersistentData().putInt("nexor_rocket_countdown", 0);
-                    message(player, "ОШИБКА СИСТЕМЫ: НЕ УДАЛОСЬ СОЗДАТЬ КОРАБЛЬ.");
-                    return;
+                    launchVehicle = ModEntities.SPACE_SHUTTLE.get().create(level);
+                    if (launchVehicle == null) {
+                        player.getPersistentData().putInt("nexor_rocket_countdown", 0);
+                        message(player, "ОШИБКА СИСТЕМЫ: НЕ УДАЛОСЬ СОЗДАТЬ КОРАБЛЬ.");
+                        return;
+                    }
+                    launchVehicle.moveTo(rocketX + 0.5D, rocketY + 1.0D, rocketZ + 0.5D,
+                        player.getYRot(), 0.0F);
+                    level.addFreshEntity(launchVehicle);
+                    createdForLaunch = true;
                 }
-                launchVehicle.moveTo(rocketX + 0.5D, rocketY + 2.7D, rocketZ + 0.5D,
-                    player.getYRot(), 0.0F);
-                launchVehicle.setInvisible(true);
-                level.addFreshEntity(launchVehicle);
+                launchVehicle.setInvisible(false);
                 if (!player.startRiding(launchVehicle, true)) {
-                    launchVehicle.discard();
+                    if (createdForLaunch) launchVehicle.discard();
                     player.getPersistentData().putInt("nexor_rocket_countdown", 0);
                     message(player, "НЕ УДАЛОСЬ ЗАЙТИ В КАБИНУ. РАКЕТА ОСТАЛАСЬ НА ПЛОЩАДКЕ.");
                     return;
