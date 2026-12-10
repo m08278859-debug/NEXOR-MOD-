@@ -4,6 +4,7 @@ import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.block.ModBlocks;
 import com.nexor.watcher.block.CoolantPipeBlock;
+import com.nexor.watcher.block.CoolantPipeCornerBlock;
 import com.nexor.watcher.block.LabGeneratorBlock;
 import com.nexor.watcher.block.SignalRelayBlock;
 import net.minecraft.core.BlockPos;
@@ -168,10 +169,14 @@ public final class StructureGeneration {
 
         // Visible ceiling conduits continue from the power unit to a coolant junction,
         // rather than ending as isolated decorative pipe pieces.
-        for (int cx = x - 3; cx <= x + 3; cx++)
+        for (int cx = x - 3; cx < x + 3; cx++)
             level.setBlock(new BlockPos(cx, y + 4, z - 2),
                 ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.EAST), 3);
-        for (int cz = z - 2; cz <= z + 2; cz++)
+        // The elbow has one arm toward the generator and one toward the service junction.
+        level.setBlock(new BlockPos(x + 3, y + 4, z - 2),
+            ModBlocks.COOLANT_PIPE_CORNER.get().defaultBlockState()
+                .setValue(CoolantPipeCornerBlock.FACING, Direction.NORTH), 3);
+        for (int cz = z - 1; cz < z + 2; cz++)
             level.setBlock(new BlockPos(x + 3, y + 4, cz),
                 ModBlocks.COOLANT_PIPE.get().defaultBlockState().setValue(CoolantPipeBlock.FACING, Direction.SOUTH), 3);
         // Cap the overhead coolant run with a visible copper service junction at the same height.
