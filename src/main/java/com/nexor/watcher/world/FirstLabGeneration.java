@@ -20,8 +20,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.core.Rotations;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -111,20 +112,18 @@ public final class FirstLabGeneration {
 
 
     private static void spawnDisplayCorpse(ServerLevel level, BlockPos pos, float yaw, String role, int color, boolean soldier) {
-        ArmorStand body = new ArmorStand(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        // Use a real textured living-entity model instead of an ArmorStand wearing armor.
+        // The sleeping pose lays the personnel model on the floor; no AI or despawning.
+        Zombie body = new Zombie(EntityType.ZOMBIE, level);
         body.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, yaw, 0.0F);
-        body.setShowArms(true);
-        body.setNoBasePlate(true);
-        body.setNoGravity(true);
+        body.setNoAi(true);
+        body.setPersistenceRequired();
+        body.setSilent(true);
         body.setInvulnerable(true);
+        body.setCanPickUpLoot(false);
         body.setCustomName(Component.literal(role));
         body.setCustomNameVisible(false);
-        body.setHeadPose(new Rotations(0.0F, 0.0F, 72.0F));
-        body.setBodyPose(new Rotations(0.0F, 0.0F, 88.0F));
-        body.setLeftArmPose(new Rotations(0.0F, 0.0F, 115.0F));
-        body.setRightArmPose(new Rotations(0.0F, 0.0F, -105.0F));
-        body.setLeftLegPose(new Rotations(0.0F, 0.0F, 76.0F));
-        body.setRightLegPose(new Rotations(0.0F, 0.0F, -78.0F));
+        body.startSleeping(pos);
         if (soldier) {
             body.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             body.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
