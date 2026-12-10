@@ -54,6 +54,6 @@ public class SpaceShuttleEntity extends Entity {
   return InteractionResult.PASS;
  }
  @Override protected boolean canAddPassenger(Entity passenger){return this.getPassengers().isEmpty()&&passenger instanceof Player;}
- @Override public double getPassengersRidingOffset(){return 0.52D;}
+ @Override public double getPassengersRidingOffset(){return 2.65D;}
  @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }
