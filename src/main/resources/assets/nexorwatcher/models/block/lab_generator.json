@@ -4,7 +4,7 @@
     "metal": "nexorwatcher:block/generator_armor_pro",
     "screen": "nexorwatcher:block/terminal_display_pro",
     "light": "nexorwatcher:block/terminal_display_pro",
-    "pipe": "nexorwatcher:block/coolant_pipe_pro"
+    "pipe": "nexorwatcher:block/coolant_pipe"
   },
   "elements": [
     {
