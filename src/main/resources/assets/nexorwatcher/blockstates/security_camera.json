@@ -1,17 +1,17 @@
 {
   "variants": {
-    "facing_north": {
+    "facing=north": {
       "model": "nexorwatcher:block/security_camera"
     },
-    "facing_south": {
+    "facing=south": {
       "model": "nexorwatcher:block/security_camera",
       "y": 180
     },
-    "facing_west": {
+    "facing=west": {
       "model": "nexorwatcher:block/security_camera",
       "y": 270
     },
-    "facing_east": {
+    "facing=east": {
       "model": "nexorwatcher:block/security_camera",
       "y": 90
     }
