@@ -425,6 +425,10 @@ public final class SpaceProgramEvents {
     }
 
     private static boolean isAssembledRocket(ServerLevel level, int x, int y, int z) {
+        // After the player boards, the full-size entity replaces the block-built shell.
+        var vehicleBounds = new net.minecraft.world.phys.AABB(
+            x - 8.0D, y - 2.0D, z - 8.0D, x + 8.0D, y + 18.0D, z + 8.0D);
+        if (!level.getEntitiesOfClass(SpaceShuttleEntity.class, vehicleBounds).isEmpty()) return true;
         int hullPieces = 0;
         for (int dy = 1; dy <= 8; dy++) {
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
@@ -532,13 +536,15 @@ public final class SpaceProgramEvents {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
-                    if (level.getBlockState(pos).is(ModBlocks.ROCKET_HULL.get()))
+                    var state = level.getBlockState(pos);
+                    if (state.is(ModBlocks.ROCKET_HULL.get()) || state.is(Blocks.RED_CONCRETE))
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }
         BlockPos tip = new BlockPos(x, y + 9, z);
-        if (level.getBlockState(tip).is(ModBlocks.ROCKET_HULL.get()))
+        if (level.getBlockState(tip).is(ModBlocks.ROCKET_HULL.get())
+                || level.getBlockState(tip).is(Blocks.POINTED_DRIPSTONE))
             level.setBlock(tip, Blocks.AIR.defaultBlockState(), 3);
         BlockPos engine = new BlockPos(x, y + 1, z);
         if (level.getBlockState(engine).is(ModBlocks.ROCKET_ENGINE_BLOCK.get()))
