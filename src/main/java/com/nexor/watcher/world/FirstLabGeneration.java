@@ -8,6 +8,7 @@ import com.nexor.watcher.block.CoolantPipeCornerBlock;
 import com.nexor.watcher.block.LabAccessDoorBlock;
 import com.nexor.watcher.block.LabGeneratorBlock;
 import com.nexor.watcher.block.SignalRelayBlock;
+import com.nexor.watcher.block.SecurityCameraBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
@@ -342,6 +343,16 @@ public final class FirstLabGeneration {
             place(level, new BlockPos(x + dx, y + 6, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
 
+        // Four wall-mounted security cameras watch the entrance and the central lab.
+        place(level, new BlockPos(x + 8, y + 5, z), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.WEST), 3);
+        place(level, new BlockPos(x - 8, y + 5, z), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.EAST), 3);
+        place(level, new BlockPos(x, y + 5, z - 6), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.SOUTH), 3);
+        place(level, new BlockPos(x, y + 5, z + 6), ModBlocks.SECURITY_CAMERA.get().defaultBlockState()
+            .setValue(SecurityCameraBlock.FACING, Direction.NORTH), 3);
+
         // Manual floor button releases the reinforced entrance door.
         place(level, new BlockPos(x - 10, y, z), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
         place(level, new BlockPos(x - 10, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
@@ -415,6 +426,23 @@ public final class FirstLabGeneration {
                 archive.setItem(5, new ItemStack(ModItems.ACCESS_CARD_BLUE.get()));
             }
         });
+        // A separate field note is deliberately placed in the service desk, not hidden in the archive chest.
+        BlockPos fieldNoteBarrel = new BlockPos(x + 7, y + 1, z - 1);
+        place(level, fieldNoteBarrel, Blocks.BARREL.defaultBlockState(), 3);
+        afterPlacement(() -> {
+            if (level.getBlockEntity(fieldNoteBarrel) instanceof Container desk) {
+                ItemStack fieldNote = new ItemStack(Items.WRITTEN_BOOK);
+                CompoundTag noteTag = fieldNote.getOrCreateTag();
+                noteTag.putString("title", "ПОСЛЕДНЯЯ ЗАПИСКА СМЕНЫ");
+                noteTag.putString("author", "Инженер смены");
+                ListTag notePages = new ListTag();
+                notePages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(
+                    "Если ты нашёл эту запись, значит эвакуация не состоялась.\\n\\nКамеры отключаются не одновременно: сначала пропадает изображение у восточного коридора, затем у камеры содержания. Не доверяй мониторам, если на них нет отметки времени.\\n\\nМедные трубы охлаждения ведут к сервисному узлу. Там должен быть запасной предохранитель и схема вентиляции."))));
+                noteTag.put("pages", notePages);
+                desk.setItem(0, fieldNote);
+            }
+        });
+
         BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);
         place(level, serviceBarrel, Blocks.BARREL.defaultBlockState(), 3);
         afterPlacement(() -> {
