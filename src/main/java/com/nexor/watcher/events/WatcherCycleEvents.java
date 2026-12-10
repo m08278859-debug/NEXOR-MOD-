@@ -75,7 +75,7 @@ public final class WatcherCycleEvents {
 
     private static void triggerRealScreamer(ServerLevel level, ServerPlayer player, long now) {
         // Real Watcher scare: full face overlay plus brief damage and atmosphere.
-        ModNetwork.showJumpscare(player, 32);
+        ModNetwork.showJumpscare(player, 38, false);
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 65, 0, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 24, 0, false, false, false));
         player.hurt(level.damageSources().magic(), 2.0F);
@@ -90,17 +90,25 @@ public final class WatcherCycleEvents {
     private static void triggerPhantomScare(ServerLevel level, ServerPlayer player) {
         // A harmless fake scare: the same face overlay as a real scare, but no damage.
         // It runs on a six-minute per-player cooldown.
-        ModNetwork.showJumpscare(player, 24);
+        ModNetwork.showJumpscare(player, 36, true);
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 18, 0, false, false, false));
         player.displayClientMessage(Component.literal("§5§l...ТЕБЕ ПОКАЗАЛОСЬ."), true);
+        double angle = level.random.nextDouble() * Math.PI * 2.0D;
+        double distance = 7.0D + level.random.nextDouble() * 6.0D;
+        BlockPos falseSource = BlockPos.containing(player.getX() + Math.cos(angle) * distance,
+            player.getY() + 1.0D, player.getZ() + Math.sin(angle) * distance);
+        level.playSound(null, falseSource, SoundEvents.PHANTOM_AMBIENT,
+            SoundSource.AMBIENT, 1.25F, 0.52F);
         level.playSound(player, player.blockPosition(), SoundEvents.AMBIENT_CAVE.value(),
-            SoundSource.AMBIENT, 1.5F, 0.62F);
+            SoundSource.AMBIENT, 0.85F, 0.48F);
+        level.sendParticles(ParticleTypes.SOUL, falseSource.getX() + 0.5D, falseSource.getY(),
+            falseSource.getZ() + 0.5D, 24, 0.7D, 0.9D, 0.7D, 0.025D);
         level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0D,
-            player.getZ(), 48, 0.8D, 0.9D, 0.8D, 0.12D);
+            player.getZ(), 32, 0.65D, 0.8D, 0.65D, 0.08D);
         level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.0D,
-            player.getZ(), 18, 0.55D, 0.7D, 0.55D, 0.025D);
+            player.getZ(), 24, 0.55D, 0.7D, 0.55D, 0.035D);
     }
 
     public static void spawnIntroSighting(ServerPlayer player) {
@@ -315,7 +323,7 @@ public final class WatcherCycleEvents {
                 && watcher.distanceToSqr(victim) <= 5.0D
                 && now >= victim.getPersistentData().getLong("nexor_watcher_ambush_cooldown")) {
             victim.getPersistentData().putLong("nexor_watcher_ambush_cooldown", now + 20L * 45L);
-            ModNetwork.showJumpscare(victim, 38);
+            ModNetwork.showJumpscare(victim, 44, false);
             victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 38, 0, false, false, false));
             victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 22, 0, false, false, false));
             victim.displayClientMessage(Component.literal("§4§lTHE WATCHER — ТЫ НЕ УСПЕЛ УБЕЖАТЬ."), true);
