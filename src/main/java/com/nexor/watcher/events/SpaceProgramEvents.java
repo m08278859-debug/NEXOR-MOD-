@@ -57,6 +57,53 @@ public final class SpaceProgramEvents {
     }
 
     @SubscribeEvent
+    public static void onRocketBoard(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(event.getLevel() instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD) return;
+        var clicked = level.getBlockState(event.getPos());
+        if (!clicked.is(ModBlocks.ROCKET_HULL.get())
+                && !clicked.is(ModBlocks.ROCKET_ENGINE_BLOCK.get())
+                && !clicked.is(ModBlocks.ROCKET_FIN_BLOCK.get())) return;
+        event.setCanceled(true);
+        if (player.getPersistentData().getInt(STAGE) < 1) {
+            message(player, "СНАЧАЛА СОБЕРИ РАКЕТУ НА ПУЛЬТЕ УПРАВЛЕНИЯ.");
+            return;
+        }
+        if (player.getVehicle() != null) return;
+        BlockPos spawn = level.getSharedSpawnPos();
+        int rocketX = spawn.getX() + 52;
+        int rocketZ = spawn.getZ();
+        int padY = findLaunchPadY(level, rocketX, rocketZ);
+        if (padY < 0) {
+            message(player, "СТАРТОВАЯ ПЛОЩАДКА НЕ НАЙДЕНА.");
+            return;
+        }
+        var bounds = new net.minecraft.world.phys.AABB(
+            rocketX - 8.0D, padY - 2.0D, rocketZ - 8.0D,
+            rocketX + 8.0D, padY + 18.0D, rocketZ + 8.0D);
+        SpaceShuttleEntity vehicle = level.getEntitiesOfClass(SpaceShuttleEntity.class, bounds)
+            .stream().findFirst().orElse(null);
+        boolean created = false;
+        if (vehicle == null) {
+            vehicle = ModEntities.SPACE_SHUTTLE.get().create(level);
+            if (vehicle == null) return;
+            vehicle.moveTo(rocketX + 0.5D, padY + 1.0D, rocketZ + 0.5D, player.getYRot(), 0.0F);
+            vehicle.setInvisible(true);
+            level.addFreshEntity(vehicle);
+            created = true;
+        }
+        if (!player.startRiding(vehicle, true)) {
+            if (created) vehicle.discard();
+            message(player, "НЕ УДАЛОСЬ ЗАЙТИ В КАБИНУ РАКЕТЫ.");
+            return;
+        }
+        vehicle.setInvisible(false);
+        clearBlockRocket(level, rocketX, padY, rocketZ);
+        message(player, "ТЫ В КАБИНЕ. ОТКРОЙ ПАНЕЛЬ УПРАВЛЕНИЯ ДЛЯ ПРЕДПОЛЁТНОЙ ПРОВЕРКИ.");
+    }
+
+    @SubscribeEvent
     public static void onRocketPanelButton(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
                 || !(event.getLevel() instanceof ServerLevel level)
