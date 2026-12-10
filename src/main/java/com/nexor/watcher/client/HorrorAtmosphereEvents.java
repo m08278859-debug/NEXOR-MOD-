@@ -47,9 +47,9 @@ public final class HorrorAtmosphereEvents {
                 && localLight <= 7;
 
         float strength = 0.0F;
-        if (night) strength += woods ? 0.62F : 0.36F;
-        if (underground) strength = Math.max(strength, 0.58F);
-        if (night && underground) strength = 0.78F;
+        if (night) strength += woods ? 0.78F : 0.52F;
+        if (underground) strength = Math.max(strength, 0.72F);
+        if (night && underground) strength = 0.90F;
 
         // A slow, subtle fog-bank swell: it never clears the fog completely.
         long phase = level.getGameTime() % 1200L;
@@ -68,8 +68,8 @@ public final class HorrorAtmosphereEvents {
         float strength = fogStrength(cameraEntity);
         if (strength <= 0.01F) return;
 
-        float far = Mth.lerp(strength, event.getFarPlaneDistance(), 42.0F);
-        float near = Mth.lerp(strength, event.getNearPlaneDistance(), 7.0F);
+        float far = Mth.lerp(strength, event.getFarPlaneDistance(), 30.0F);
+        float near = Mth.lerp(strength, event.getNearPlaneDistance(), 4.0F);
         event.setNearPlaneDistance(near);
         event.setFarPlaneDistance(Math.max(near + 8.0F, far));
         event.setCanceled(true);
@@ -133,6 +133,6 @@ public final class HorrorAtmosphereEvents {
         }
 
         // 45–90 seconds between cues: enough silence for tension to build.
-        nextAmbientEvent = now + 20L * (45L + mc.player.getRandom().nextInt(46));
+        nextAmbientEvent = now + 20L * (30L + mc.player.getRandom().nextInt(31));
     }
 }
