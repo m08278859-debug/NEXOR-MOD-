@@ -1,3 +1,8 @@
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
+import java.util.Arrays
+import java.util.zip.CRC32
+
 plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
     id 'eclipse'
@@ -43,4 +48,100 @@ tasks.named('jar', Jar).configure {
         ])
     }
     finalizedBy 'reobfJar'
+}
+
+tasks.register('repairBrokenTexturePngs') {
+    doLast {
+        def textureRoot = file('src/main/resources/assets/nexorwatcher/textures')
+        def targets = [
+            'block/coolant_pipe_pro.png',
+            'block/generator_core_pro.png',
+            'block/hazard_chevrons_pro.png',
+            'block/industrial_floor_pro.png',
+            'block/lab_bulkhead_pro.png',
+            'block/security_rack_pro.png',
+            'block/ventilation_duct_pro.png',
+            'item/access_card_black_pro.png',
+            'item/access_card_blue_pro.png',
+            'item/access_card_red_pro.png',
+            'item/anomaly_shard_surface_pro.png',
+            'item/fuel_cell_casing_pro.png'
+        ]
+
+        targets.each { relative ->
+            File imageFile = new File(textureRoot, relative)
+            if (!imageFile.isFile()) {
+                throw new GradleException("Missing texture asset: ${relative}")
+            }
+            byte[] bytes = imageFile.bytes
+
+            if (relative == 'block/generator_core_pro.png') {
+                int idatType = -1
+                for (int i = 0; i <= bytes.length - 4; i++) {
+                    if ((bytes[i] & 0xff) == 73 && (bytes[i + 1] & 0xff) == 68 &&
+                        (bytes[i + 2] & 0xff) == 65 && (bytes[i + 3] & 0xff) == 84) {
+                        idatType = i
+                        break
+                    }
+                }
+                if (idatType == 829) {
+                    byte[] fixed = new byte[bytes.length - 12]
+                    System.arraycopy(bytes, 0, fixed, 0, 813)
+                    System.arraycopy(bytes, 825, fixed, 813, bytes.length - 825)
+                    bytes = fixed
+                } else if (idatType != 817) {
+                    throw new GradleException("Unexpected generator_core_pro PNG layout: IDAT at ${idatType}")
+                }
+            }
+
+            byte[] signature = [(byte)137, 80, 78, 71, 13, 10, 26, 10] as byte[]
+            if (bytes.length < 20 || !Arrays.equals(Arrays.copyOfRange(bytes, 0, 8), signature)) {
+                throw new GradleException("Invalid PNG signature: ${relative}")
+            }
+
+            ByteArrayOutputStream repaired = new ByteArrayOutputStream(bytes.length)
+            repaired.write(bytes, 0, 8)
+            int offset = 8
+            boolean foundEnd = false
+
+            while (offset + 12 <= bytes.length) {
+                long chunkLength = ((bytes[offset] & 0xffL) << 24) |
+                    ((bytes[offset + 1] & 0xffL) << 16) |
+                    ((bytes[offset + 2] & 0xffL) << 8) |
+                    (bytes[offset + 3] & 0xffL)
+                if (chunkLength > Integer.MAX_VALUE || offset + 12L + chunkLength > bytes.length) {
+                    throw new GradleException("Corrupt PNG chunk in ${relative} at ${offset}")
+                }
+
+                int dataLength = (int) chunkLength
+                byte[] chunkType = Arrays.copyOfRange(bytes, offset + 4, offset + 8)
+                byte[] chunkData = Arrays.copyOfRange(bytes, offset + 8, offset + 8 + dataLength)
+                CRC32 crc = new CRC32()
+                crc.update(chunkType)
+                crc.update(chunkData)
+
+                DataOutputStream output = new DataOutputStream(repaired)
+                output.writeInt(dataLength)
+                output.write(chunkType)
+                output.write(chunkData)
+                output.writeInt((int) crc.getValue())
+
+                offset += 12 + dataLength
+                if (new String(chunkType, 'US-ASCII') == 'IEND') {
+                    foundEnd = true
+                    break
+                }
+            }
+
+            if (!foundEnd) {
+                throw new GradleException("PNG has no IEND chunk: ${relative}")
+            }
+            imageFile.bytes = repaired.toByteArray()
+            logger.lifecycle("Repaired texture PNG: ${relative}")
+        }
+    }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    dependsOn tasks.named('repairBrokenTexturePngs')
 }

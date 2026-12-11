@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "pipe": "nexorwatcher:block/coolant_pipe",
-    "particle": "nexorwatcher:block/coolant_pipe"
+    "pipe": "nexorwatcher:block/coolant_pipe_pro",
+    "particle": "nexorwatcher:block/coolant_pipe_pro"
   },
   "elements": [
     {
