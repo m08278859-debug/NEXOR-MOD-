@@ -9,7 +9,7 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 public final class ModNetwork {
- private static final String PROTOCOL="1";
+ private static final String PROTOCOL="2";
  public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(NexorWatcher.MODID,"main"),()->PROTOCOL,PROTOCOL::equals,PROTOCOL::equals);
  private static int id=0;
  private ModNetwork(){}
@@ -21,5 +21,6 @@ public final class ModNetwork {
  }
  public static void openLabComputer(ServerPlayer player, BlockPos pos){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenLabComputerPacket(pos));}
  public static void syncLives(ServerPlayer player,int lives){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new LivesSyncPacket(lives));}
- public static void showJumpscare(ServerPlayer player,int durationTicks){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new JumpscarePacket(durationTicks));}
+ public static void showJumpscare(ServerPlayer player,int durationTicks){showJumpscare(player,durationTicks,false);}
+ public static void showJumpscare(ServerPlayer player,int durationTicks,boolean phantom){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new JumpscarePacket(durationTicks,phantom));}
 }
