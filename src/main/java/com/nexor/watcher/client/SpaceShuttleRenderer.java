@@ -10,22 +10,29 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
+/**
+ * Renders the full launch vehicle. HeavyRocketModel was already registered by
+ * the client, but the old renderer never used it and displayed the small shuttle
+ * mesh instead. Keep the existing vehicle entity and cockpit controls.
+ */
 public class SpaceShuttleRenderer extends EntityRenderer<SpaceShuttleEntity> {
     private static final ResourceLocation TEXTURE =
-        new ResourceLocation("nexorwatcher", "textures/entity/space_shuttle.png");
-    private final SpaceShuttleModel model;
+        new ResourceLocation("nexorwatcher", "textures/entity/heavy_rocket.png");
+    private final HeavyRocketModel model;
 
     public SpaceShuttleRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.model = new SpaceShuttleModel(context.bakeLayer(SpaceShuttleModel.LAYER));
-        this.shadowRadius = 1.65F;
+        this.model = new HeavyRocketModel(context.bakeLayer(HeavyRocketModel.LAYER));
+        this.shadowRadius = 2.4F;
     }
 
     @Override
     public void render(SpaceShuttleEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        poseStack.translate(0.0D, 0.28D, 0.0D);
+        // HeavyRocketModel is authored around its centerline; lift the mesh so
+        // the engine bell sits close to the vehicle's feet rather than underground.
+        poseStack.translate(0.0D, 1.10D, 0.0D);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(-entity.getXRot()));
         poseStack.scale(0.085F, -0.085F, -0.085F);

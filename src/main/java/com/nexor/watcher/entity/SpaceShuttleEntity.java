@@ -3,8 +3,10 @@ package com.nexor.watcher.entity;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -15,6 +17,7 @@ public class SpaceShuttleEntity extends Entity {
  @Override protected void defineSynchedData(){}
  @Override protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){}
  @Override protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){}
+ @Override public EntityDimensions getDimensions(Pose pose){return EntityDimensions.scalable(3.2F,7.4F);}
  @Override public void tick(){
   super.tick();this.setNoGravity(true);
   if(this.level().isClientSide)return;
@@ -37,6 +40,7 @@ public class SpaceShuttleEntity extends Entity {
   }
  }
  @Override protected boolean canAddPassenger(Entity passenger){return this.getPassengers().isEmpty()&&passenger instanceof Player;}
- @Override public double getPassengersRidingOffset(){return 0.52D;}
+ // Place the rider in the upper command section of the tall launch vehicle.
+ @Override public double getPassengersRidingOffset(){return 3.55D;}
  @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }
