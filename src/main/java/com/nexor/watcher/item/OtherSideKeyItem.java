@@ -40,9 +40,10 @@ public class OtherSideKeyItem extends Item {
             if (returning) {
                 target = destination.getSharedSpawnPos();
             } else {
-                destination.getChunk(0, 0);
-                int surfaceY = destination.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-                target = new BlockPos(0, surfaceY + 2, 0);
+                // Do not force chunk generation and heightmap calculation during item use.
+                // The normal dimension transfer loads the arrival chunk; this avoids doing
+                // two expensive synchronous operations on the server thread.
+                target = new BlockPos(0, 100, 0);
             }
             serverPlayer.changeDimension(destination, new ITeleporter() {
                 @Override
