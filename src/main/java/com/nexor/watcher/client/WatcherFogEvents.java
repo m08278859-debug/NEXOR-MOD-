@@ -28,7 +28,7 @@ public final class WatcherFogEvents {
         // Keep the horror atmosphere, but leave enough visibility to navigate.
         event.setNearPlaneDistance(8.0F);
         event.setFarPlaneDistance(38.0F);
-        event.setCanceled(true);
+        // Do not cancel the event: Forge skips vanilla fog application when canceled.
     }
 
     @SubscribeEvent
@@ -38,14 +38,14 @@ public final class WatcherFogEvents {
         long dayTime = minecraft.level.getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
         if (night) {
-            event.setRed(0.055F);
-            event.setGreen(0.070F);
-            event.setBlue(0.095F);
+            event.setRed(0.075F);
+            event.setGreen(0.090F);
+            event.setBlue(0.125F);
         } else {
             // Daytime fog is a light, cool grey-blue rather than a dark opaque veil.
-            event.setRed(0.28F);
-            event.setGreen(0.32F);
-            event.setBlue(0.36F);
+            event.setRed(0.40F);
+            event.setGreen(0.47F);
+            event.setBlue(0.55F);
         }
     }
 }
