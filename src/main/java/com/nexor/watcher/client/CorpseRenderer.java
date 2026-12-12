@@ -23,7 +23,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
     @Override public void render(CorpseEntity entity, float entityYaw, float partialTick,
                                  PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        poseStack.translate(0.0D, 1.45D, 0.0D);
+        poseStack.translate(0.0D, 0.125D, 0.0D);
         model.setupAnim(entity, 0, 0, 0, 0, 0);
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(getTextureLocation(entity)));
         model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
