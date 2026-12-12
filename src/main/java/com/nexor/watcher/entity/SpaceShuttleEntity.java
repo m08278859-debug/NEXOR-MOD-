@@ -88,7 +88,10 @@ public class SpaceShuttleEntity extends Entity {
 
   if (this.getPassengers().isEmpty() && serverPlayer.startRiding(this, true)) {
    data.putBoolean("nexor_shuttle_engine", true);
-   data.putInt("nexor_shuttle_throttle", 2);
+   serverPlayer.getPersistentData().putBoolean("nexor_shuttle_engine", true);
+   serverPlayer.getPersistentData().putInt("nexor_shuttle_throttle", 2);
+   serverPlayer.getPersistentData().putBoolean("nexor_shuttle_ascend", true);
+   serverPlayer.getPersistentData().putBoolean("nexor_shuttle_descend", false);
    data.putInt(FUEL_TICKS, 0);
    serverPlayer.displayClientMessage(Component.literal("§b[NEXOR LAUNCH] §fДвигатели запущены. Смотри вверх для набора высоты."), false);
    return InteractionResult.CONSUME;
@@ -97,6 +100,9 @@ public class SpaceShuttleEntity extends Entity {
   if (serverPlayer.getVehicle() == this) {
    serverPlayer.stopRiding();
    data.putBoolean("nexor_shuttle_engine", false);
+   serverPlayer.getPersistentData().putBoolean("nexor_shuttle_engine", false);
+   serverPlayer.getPersistentData().putBoolean("nexor_shuttle_ascend", false);
+   serverPlayer.getPersistentData().putBoolean("nexor_shuttle_descend", false);
    serverPlayer.displayClientMessage(Component.literal("§eДвигатели отключены. Ракета остаётся на месте."), true);
    return InteractionResult.CONSUME;
   }
@@ -145,7 +151,11 @@ public class SpaceShuttleEntity extends Entity {
   }
 
   Vec3 direction = player.getLookAngle();
-  Vec3 desired = direction.scale(0.12D).add(0.0D, 0.16D, 0.0D);
+  int throttle = Math.max(1, Math.min(5, pilotData.getInt("nexor_shuttle_throttle")));
+  double thrust = 0.035D + throttle * 0.025D;
+  double verticalAssist = pilotData.getBoolean("nexor_shuttle_ascend") ? 0.055D
+      : pilotData.getBoolean("nexor_shuttle_descend") ? -0.035D : 0.0D;
+  Vec3 desired = direction.scale(thrust).add(0.0D, verticalAssist, 0.0D);
   this.setYRot(player.getYRot());
   this.setXRot(player.getXRot());
   this.setDeltaMovement(this.getDeltaMovement().scale(0.35D).add(desired.scale(0.65D)));
