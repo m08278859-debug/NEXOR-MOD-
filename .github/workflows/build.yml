@@ -1,17 +1,21 @@
 name: Build NEXOR THE WATCHER
 on:
   push:
-    branches: [ main, cosmic-horror-expansion, feature/earth-mechanics ]
+    branches:
+      - main
+      - cosmic-horror-expansion
+      - feature/earth-mechanics
+      - fix/user-reported-rendering-gameplay
+      - fix/rideable-rocket-controls
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
+      - fix/user-reported-rendering-gameplay
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   build:
-    # Use the pinned Ubuntu image instead of the moving ubuntu-latest alias.
-    # This is a runner-allocation workaround; the previous failures happened
-    # before checkout or any build step could execute.
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
@@ -37,8 +41,6 @@ jobs:
           status=$?
           set -e
           echo "Forge server process exit code: $status"
-          # Gradle may return non-zero after the dedicated server has completed startup.
-          # The authoritative smoke-test signal is the server's Done (...) line below.
           if ! grep -q "Done (" run/logs/latest.log; then
             echo "Forge server did not finish loading the world"
             tail -n 200 run/logs/latest.log || true
