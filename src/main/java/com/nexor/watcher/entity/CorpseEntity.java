@@ -20,7 +20,6 @@ public class CorpseEntity extends Entity {
     }
 
     @Override protected void defineSynchedData() {
-        super.defineSynchedData();
         this.entityData.define(SOLDIER, false);
     }
 
