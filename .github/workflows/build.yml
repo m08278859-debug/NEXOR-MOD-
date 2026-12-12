@@ -35,11 +35,12 @@ jobs:
       - name: Verify every item has its own 3D model and texture
         run: |
           python - <<'PY'
-          import json, sys
+          import hashlib, json, sys
           from pathlib import Path
           root = Path("src/main/resources/assets/nexorwatcher")
           models = sorted((root / "models/item").glob("*.json"))
           errors = []
+          texture_hashes = set()
           for model in models:
               data = json.loads(model.read_text(encoding="utf-8"))
               tex = root / "textures/item" / (model.stem + ".png")
@@ -47,13 +48,23 @@ jobs:
                   errors.append(f"{model.name}: no 3D geometry")
               if not tex.is_file():
                   errors.append(f"{model.name}: missing dedicated texture")
-              elif tex.stat().st_size < 1000:
-                  errors.append(f"{model.name}: texture file is unexpectedly small")
+                  continue
+              raw = tex.read_bytes()
+              if len(raw) < 1000 or raw[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+                  errors.append(f"{model.name}: invalid or unexpectedly small PNG")
+              elif int.from_bytes(raw[16:20], "big") != 512 or int.from_bytes(raw[20:24], "big") != 512:
+                  errors.append(f"{model.name}: texture is not 512x512")
+              digest = hashlib.sha256(raw).hexdigest()
+              if digest in texture_hashes:
+                  errors.append(f"{model.name}: texture is duplicated")
+              texture_hashes.add(digest)
               if data.get("textures", {}).get("mat") != f"nexorwatcher:item/{model.stem}":
                   errors.append(f"{model.name}: model is not linked to its own texture")
+          if len(models) != 101:
+              errors.append(f"Expected 101 item models, found {len(models)}")
           if errors:
               print("\\n".join(errors)); sys.exit(1)
-          print(f"PASS: {len(models)} items each have unique 3D model JSON and dedicated texture file.")
+          print(f"PASS: all {len(models)} items have 3D geometry and distinct valid 512x512 textures.")
           PY
       - name: Validate model JSON, texture paths, and block bottoms
         run: |
