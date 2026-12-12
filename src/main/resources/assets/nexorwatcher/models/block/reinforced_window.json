@@ -1,9 +1,9 @@
 {
   "textures": {
     "frame": "nexorwatcher:block/containment_wall",
-    "glass": "minecraft:block/glass",
+    "glass": "nexorwatcher:block/reinforced_glass",
     "brace": "minecraft:block/iron_block",
-    "particle": "minecraft:block/glass"
+    "particle": "nexorwatcher:block/reinforced_glass"
   },
   "elements": [
     {
