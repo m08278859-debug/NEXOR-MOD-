@@ -251,5 +251,6 @@ def main():
         name=path.stem
         (TEX_DIR/(name+".png")).write_bytes(make_texture(name))
         path.write_text(json.dumps(model_for(name),indent=2)+"\n",encoding="utf-8")
-    generate_block_textures()\n    print(f"Generated {len(models)} dedicated 3D item models, unique 512x512 item textures, and distinct lab materials.")
+    generate_block_textures()
+    print(f"Generated {len(models)} dedicated 3D item models, unique 512x512 item textures, and distinct lab materials.")
 if __name__=="__main__": main()
