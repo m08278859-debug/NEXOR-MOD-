@@ -57,7 +57,10 @@ public final class ModBlocks {
         () -> new GasPipeBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F)));
     public static final RegistryObject<Block> REINFORCED_WINDOW = BLOCKS.register("reinforced_window",
         () -> new ReinforcedWindowBlock(BlockBehaviour.Properties.of().strength(4.0F, 6.0F).noOcclusion()
-            .isViewBlocking((state, level, pos) -> false)\n            .isSuffocating((state, level, pos) -> false)\n            .isRedstoneConductor((state, level, pos) -> false)\n            .requiresCorrectToolForDrops()));
+            .isViewBlocking((state, level, pos) -> false)
+            .isSuffocating((state, level, pos) -> false)
+            .isRedstoneConductor((state, level, pos) -> false)
+            .requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> EARTH_OCEAN = BLOCKS.register("earth_ocean", () -> new Block(BlockBehaviour.Properties.of().strength(2.0F, 4.0F)));
     public static final RegistryObject<Block> EARTH_LAND = BLOCKS.register("earth_land", () -> new Block(BlockBehaviour.Properties.of().strength(2.5F, 4.0F)));
     public static final RegistryObject<Block> ASTRA_SURFACE = BLOCKS.register("astra_surface", () -> new Block(BlockBehaviour.Properties.of().strength(3.0F, 5.0F)));
