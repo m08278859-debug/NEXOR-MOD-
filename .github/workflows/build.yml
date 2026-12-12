@@ -30,6 +30,45 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
+      - name: Validate model JSON, texture paths, and block bottoms
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          assets = Path("src/main/resources/assets")
+          errors = []
+          model_count = 0
+          texture_count = 0
+          for model in assets.glob("*/models/**/*.json"):
+              model_count += 1
+              try:
+                  data = json.loads(model.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"{model}: invalid JSON ({exc})")
+                  continue
+              namespace = model.parts[4]
+              for texture in data.get("textures", {}).values():
+                  if not isinstance(texture, str) or texture.startswith("#"):
+                      continue
+                  ns, _, texture_path = texture.partition(":")
+                  if not texture_path:
+                      texture_path, ns = ns, namespace
+                  if ns != "minecraft":
+                      target = assets / ns / "textures" / (texture_path + ".png")
+                      texture_count += 1
+                      if not target.is_file():
+                          errors.append(f"{model}: missing texture {target}")
+              if "/models/block/" in model.as_posix():
+                  for element in data.get("elements", []):
+                      if element.get("from", [0, 1])[1] == 0 and "down" not in element.get("faces", {}):
+                          errors.append(f"{model}: bottom element has no down face")
+          if errors:
+              print("\\n".join(errors))
+              sys.exit(1)
+          print(f"Validated {model_count} model JSON files and {texture_count} texture references.")
+          PY
       - name: Build Forge mod
         run: gradle build --no-daemon
       - name: Smoke-test Forge server world creation
