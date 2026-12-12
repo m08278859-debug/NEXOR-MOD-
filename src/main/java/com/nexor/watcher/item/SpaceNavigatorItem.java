@@ -51,7 +51,9 @@ public class SpaceNavigatorItem extends Item {
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR NAV] §fАВТОПИЛОТ: ВОЗВРАТ НА СОБСТВЕННУЮ ОРБИТАЛЬНУЮ БАЗУ."), false);
                 return InteractionResultHolder.success(stack);
             }
-            SpaceDimensionEvents.ensureSpaceWorld(space);
+            SpaceDimensionEvents.requestSpaceWorldLanding(serverPlayer, space);
+            return InteractionResultHolder.success(stack);
+            // Landing setup is queued and processed in bounded server-tick slices.
             serverPlayer.getPersistentData().putInt(DESTINATION, 0);
             serverPlayer.getPersistentData().putBoolean(FLIGHT, false);
             if (!serverPlayer.getPersistentData().contains(OxygenCanisterItem.OXYGEN_KEY)) {
