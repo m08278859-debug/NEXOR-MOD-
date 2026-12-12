@@ -178,6 +178,10 @@ public class SpaceShuttleEntity extends Entity {
    space.addFreshEntity(orbitalRocket);
    player.teleportTo(space, 4.5D, 107.0D, 4.5D, player.getYRot(), player.getXRot());
    player.startRiding(orbitalRocket, true);
+   // The real rideable shuttle now completes the orbital progression; the old
+   // block-assembly checklist is not required for this entity-based launch path.
+   player.getPersistentData().putInt("nexor_space_program_stage", 3);
+   orbitalRocket.getPersistentData().putInt("nexor_space_program_stage", 3);
    player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fВыход на орбиту завершён. Добро пожаловать в космос."), false);
    this.discard();
   }
