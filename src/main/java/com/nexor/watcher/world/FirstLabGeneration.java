@@ -256,6 +256,7 @@ public final class FirstLabGeneration {
             if (level.getBlockEntity(fuelBarrel) instanceof Container barrel) {
                 barrel.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
                 barrel.setItem(1, new ItemStack(ModItems.OXYGEN_CANISTER.get(), 2));
+                barrel.setItem(2, new ItemStack(ModItems.BATTERY.get(), 2));
             }
         });
     }
