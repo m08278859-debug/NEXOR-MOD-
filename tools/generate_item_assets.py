@@ -30,10 +30,10 @@ def png_bytes(rgb):
 
 
 def png_bytes_rgba(pixels):
-    raw = b"".join(b"\\x00" + bytes([c for px in row for c in px]) for row in pixels)
+    raw = b"".join(b"\x00" + bytes([c for px in row for c in px]) for row in pixels)
     def chunk(tag, data):
         return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
-    return (b"\\x89PNG\\r\\n\\x1a\\n" +
+    return (b"\x89PNG\r\n\x1a\n" +
             chunk(b"IHDR",struct.pack(">IIBBBBB",SIZE,SIZE,8,6,0,0,0)) +
             chunk(b"IDAT",zlib.compress(raw,9)) + chunk(b"IEND",b""))
 
