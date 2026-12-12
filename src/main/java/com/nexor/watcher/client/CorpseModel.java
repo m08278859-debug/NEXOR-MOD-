@@ -1,6 +1,8 @@
 package com.nexor.watcher.client;
 
 import com.nexor.watcher.entity.CorpseEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -34,6 +36,10 @@ public class CorpseModel extends EntityModel<CorpseEntity> {
         root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(24, 32)
             .addBox(-4.0F, -1.5F, 4.0F, 3.0F, 3.0F, 9.0F), PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    @Override public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
     @Override public void setupAnim(CorpseEntity entity, float limbSwing, float limbSwingAmount,
