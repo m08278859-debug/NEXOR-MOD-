@@ -141,49 +141,133 @@ def make_texture(name):
     rng = random.Random(seed)
     dark, mid, light, accent, black = PALETTES[seed % len(PALETTES)]
     pixels = [[black for _ in range(SIZE)] for _ in range(SIZE)]
+    n = name.lower()
+
+    # Four deliberately different UV panels are used for the six faces.
+    # Semantic markings make the item recognizable instead of giving every
+    # object the same generic circuit-board texture.
     face_colors = [(mid,light),(dark,mid),(mid,accent),(black,dark)]
     for face,(base,edge) in enumerate(face_colors):
         ox=(face%4)*TILE
-        oy=0
         for y in range(TILE):
             for x in range(TILE):
                 t=(x+y)/(2*(TILE-1))
-                col=tuple(int(base[k]*(1-t*.23)+edge[k]*(t*.23)) for k in range(3))
-                pixels[oy+y][ox+x]=col
-        # beveled frame
-        for i in range(5):
+                shade=0.18 if (x//16+y//16)%2 else 0.0
+                col=tuple(max(0,min(255,int(base[k]*(1-t*.23-shade*.18)+edge[k]*(t*.23+shade*.18)))) for k in range(3))
+                pixels[y][ox+x]=col
+
+        # machined perimeter, corner fasteners and fine panel seams
+        for i in range(4):
             for x in range(5+i,TILE-5-i):
-                pixels[oy+5+i][ox+x]=light
-                pixels[oy+TILE-6-i][ox+x]=black
+                pixels[5+i][ox+x]=light
+                pixels[TILE-6-i][ox+x]=black
             for y in range(5+i,TILE-5-i):
-                pixels[oy+y][ox+5+i]=light
-                pixels[oy+y][ox+TILE-6-i]=black
-        # item-specific panel layout, serial marks and circuit traces
-        for j in range(4):
-            yy=18+j*25+rng.randrange(-3,4)
-            x0=16+rng.randrange(0,12)
-            x1=TILE-16-rng.randrange(0,12)
-            for x in range(x0,x1):
-                pixels[oy+yy][ox+x]=accent if j%2==0 else dark
-        for bx,by in [(13,13),(TILE-14,13),(13,TILE-14),(TILE-14,TILE-14)]:
+                pixels[y][ox+5+i]=light
+                pixels[y][ox+TILE-6-i]=black
+        for bx,by in [(12,12),(TILE-13,12),(12,TILE-13),(TILE-13,TILE-13)]:
             for yy in range(by-2,by+3):
                 for xx in range(bx-2,bx+3):
-                    if 0<=xx<TILE and 0<=yy<TILE:
-                        pixels[oy+yy][ox+xx]=light if (xx+yy)%2 else black
-        # distinctive central emblem, generated from item-name hash
-        code=hashlib.sha256((name+str(face)).encode()).digest()
-        cx,cy=64,64
-        for k in range(24):
-            dx=(code[k%len(code)]%31)-15
-            dy=(code[(k+7)%len(code)]%31)-15
-            xx=max(8,min(TILE-9,cx+dx)); yy=max(8,min(TILE-9,cy+dy))
-            pixels[oy+yy][ox+xx]=accent
-            if xx+1<TILE: pixels[oy+yy][ox+xx+1]=light
-        # small technical label bars
-        for yy in range(100,116,3):
-            width=12+(code[yy%len(code)]%28)
-            for xx in range(12, min(TILE-10,12+width)):
-                pixels[oy+yy][ox+xx]=light if yy%2 else accent
+                    pixels[yy][ox+xx]=light if (xx+yy)%2 else black
+
+        # subtle unique serial code and etched traces on each face
+        code=hashlib.sha256((name+":"+str(face)).encode()).digest()
+        for j in range(5):
+            yy=20+j*19+(code[j]%5)
+            x0=16+(code[j+4]%9)
+            x1=TILE-16-(code[j+8]%9)
+            for xx in range(x0,x1):
+                if (xx+j*7)%13 < 2:
+                    pixels[yy][ox+xx]=accent
+        for k in range(18):
+            xx=16+(code[k]%96)
+            yy=18+(code[(k+9)%len(code)]%92)
+            pixels[yy][ox+xx]=light
+
+        # Object-specific artwork shared consistently across the four UV panels.
+        if any(k in n for k in ("keycard","access_card","card_")):
+            for yy in range(36,94):
+                for xx in range(20,108):
+                    if xx in (20,21,106,107) or yy in (36,37,92,93):
+                        pixels[yy][ox+xx]=light
+            for yy in range(42,53):
+                for xx in range(26,102):
+                    pixels[yy][ox+xx]=accent
+            for yy in range(62,83,4):
+                for xx in range(28,28+(code[yy%len(code)]%55)):
+                    pixels[yy][ox+xx]=light
+            for yy in range(68,86):
+                for xx in range(84,101):
+                    pixels[yy][ox+xx]=dark if (xx+yy)%3 else accent
+        elif any(k in n for k in ("goggle","glasses","neurovision")):
+            for cx in (42,86):
+                for yy in range(42,86):
+                    for xx in range(20,65):
+                        d=((xx-cx)/1.0)**2+((yy-64)/1.0)**2
+                        if 250 <= d <= 390: pixels[yy][ox+xx]=light
+                        elif d < 220: pixels[yy][ox+xx]=accent if (xx+yy)%7==0 else dark
+            for yy in range(60,68):
+                for xx in range(61,68): pixels[yy][ox+xx]=light
+        elif any(k in n for k in ("computer","monitor","terminal","server","screen")):
+            for yy in range(26,100):
+                for xx in range(20,108):
+                    pixels[yy][ox+xx]=black if xx in (20,21,106,107) or yy in (26,27,98,99) else dark
+            for yy in range(32,91):
+                for xx in range(26,102):
+                    pixels[yy][ox+xx]=tuple(max(0,min(255,int(accent[c]*(0.65+0.25*((xx+yy)%9)/8)))) for c in range(3))
+            for yy in range(39,84,9):
+                for xx in range(32,96):
+                    if (xx+yy)%4: pixels[yy][ox+xx]=light
+            for xx in range(34,94,12):
+                pixels[88][ox+xx]=light
+        elif any(k in n for k in ("camera","microscope","scanner","navigator","sensor")):
+            cx,cy=64,62
+            for yy in range(24,104):
+                for xx in range(24,104):
+                    d=(xx-cx)**2+(yy-cy)**2
+                    if 1050 <= d <= 1450: pixels[yy][ox+xx]=light
+                    elif 500 <= d < 1050: pixels[yy][ox+xx]=accent
+                    elif d < 500: pixels[yy][ox+xx]=black
+            for yy in range(58,67):
+                for xx in range(58,67): pixels[yy][ox+xx]=tuple(min(255,v+35) for v in accent)
+        elif any(k in n for k in ("flask","canister","water","oxygen","fuel_cell","bottle")):
+            for yy in range(25,102):
+                for xx in range(43,86):
+                    if xx in (43,44,84,85) or yy in (25,26,100,101): pixels[yy][ox+xx]=light
+                    else: pixels[yy][ox+xx]=accent if (xx//5+yy//7)%4==0 else mid
+            for yy in range(17,29):
+                for xx in range(53,76): pixels[yy][ox+xx]=light
+            for yy in range(68,78):
+                for xx in range(46,83): pixels[yy][ox+xx]=dark
+        elif any(k in n for k in ("cassette","tape","data_log","orbital_data")):
+            for cx in (43,85):
+                for yy in range(48,81):
+                    for xx in range(cx-16,cx+17):
+                        d=(xx-cx)**2+(yy-64)**2
+                        if d<240: pixels[yy][ox+xx]=black
+                        elif d<300: pixels[yy][ox+xx]=light
+            for yy in range(88,94):
+                for xx in range(28,100): pixels[yy][ox+xx]=accent
+        elif any(k in n for k in ("sword","blade")):
+            for yy in range(18,108):
+                xx=64+(yy-18)//5
+                if 8<xx<120:
+                    for w in range(-3,4): pixels[yy][ox+xx+w]=light if w==0 else accent if abs(w)<3 else dark
+            for yy in range(90,104):
+                for xx in range(40,90): pixels[yy][ox+xx]=light if yy in (90,103) or xx in (40,89) else accent
+        elif any(k in n for k in ("pipe","cable","wire","signal")):
+            for xx in (38,39,40,78,79,80):
+                for yy in range(18,110): pixels[yy][ox+xx]=light
+            for yy in (34,35,90,91):
+                for xx in range(28,92): pixels[yy][ox+xx]=accent
+        else:
+            # Distinct industrial control panel with a name-derived glyph.
+            for yy in range(36,92):
+                for xx in range(36,92):
+                    if xx in (36,37,90,91) or yy in (36,37,90,91): pixels[yy][ox+xx]=light
+            for k in range(24):
+                xx=48+(code[k]%33); yy=48+(code[(k+5)%len(code)]%33)
+                pixels[yy][ox+xx]=accent if k%2 else light
+
     return png_bytes(pixels)
 
 def cube(frm,to):
