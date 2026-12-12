@@ -3,6 +3,7 @@ package com.nexor.watcher.world;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.CorpseEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 import com.nexor.watcher.block.ModBlocks;
@@ -16,10 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.core.Rotations;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -108,37 +105,14 @@ public final class FirstLabGeneration {
 
 
     private static void spawnDisplayCorpse(ServerLevel level, BlockPos pos, float yaw, String role, int color, boolean soldier) {
-        ArmorStand body = new ArmorStand(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        CorpseEntity body = ModEntities.CORPSE.get().create(level);
+        if (body == null) return;
         body.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, yaw, 0.0F);
-        body.setShowArms(true);
-        body.setNoBasePlate(true);
-        body.setNoGravity(true);
-        body.setInvulnerable(true);
+        body.setSoldier(soldier);
         body.setCustomName(Component.literal(role));
         body.setCustomNameVisible(false);
-        body.setHeadPose(new Rotations(0.0F, 0.0F, 72.0F));
-        body.setBodyPose(new Rotations(0.0F, 0.0F, 88.0F));
-        body.setLeftArmPose(new Rotations(0.0F, 0.0F, 115.0F));
-        body.setRightArmPose(new Rotations(0.0F, 0.0F, -105.0F));
-        body.setLeftLegPose(new Rotations(0.0F, 0.0F, 76.0F));
-        body.setRightLegPose(new Rotations(0.0F, 0.0F, -78.0F));
-        if (soldier) {
-            body.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-            body.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
-            body.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.CHAINMAIL_LEGGINGS));
-            body.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
-        } else {
-            ItemStack coat = new ItemStack(Items.LEATHER_CHESTPLATE);
-            ((DyeableLeatherItem) coat.getItem()).setColor(coat, color);
-            ItemStack pants = new ItemStack(Items.LEATHER_LEGGINGS);
-            ((DyeableLeatherItem) pants.getItem()).setColor(pants, color);
-            ItemStack cap = new ItemStack(Items.LEATHER_HELMET);
-            ((DyeableLeatherItem) cap.getItem()).setColor(cap, color);
-            body.setItemSlot(EquipmentSlot.HEAD, cap);
-            body.setItemSlot(EquipmentSlot.CHEST, coat);
-            body.setItemSlot(EquipmentSlot.LEGS, pants);
-            body.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-        }
+        body.setNoGravity(true);
+        body.setInvulnerable(true);
         level.addFreshEntity(body);
     }
 
@@ -256,6 +230,7 @@ public final class FirstLabGeneration {
             if (level.getBlockEntity(fuelBarrel) instanceof Container barrel) {
                 barrel.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
                 barrel.setItem(1, new ItemStack(ModItems.OXYGEN_CANISTER.get(), 2));
+                barrel.setItem(2, new ItemStack(ModItems.BATTERY.get(), 2));
             }
         });
     }
@@ -652,6 +627,8 @@ public final class FirstLabGeneration {
                 tools.setItem(0, new ItemStack(ModItems.SCREWDRIVER.get()));
                 tools.setItem(1, new ItemStack(ModItems.CAMERA_BATTERY.get(), 3));
                 tools.setItem(2, new ItemStack(Items.IRON_INGOT, 6));
+                tools.setItem(3, new ItemStack(ModItems.PIPE_WRENCH.get()));
+                tools.setItem(4, new ItemStack(ModItems.GAS_VALVE_KEY.get()));
             }
         });
         BlockPos supplyCrate = new BlockPos(securityX + 2, y + 1, workshopZ + 1);

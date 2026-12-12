@@ -42,9 +42,9 @@ public class GasPipeBlock extends Block {
         return random.nextInt(3);
     }
 
-    // Different pipe sections fail after different in-game intervals: 10–40 minutes.
+    // Each intact pipe is checked every five in-game minutes.
     private static int nextFailureDelay(RandomSource random) {
-        return 12000 + random.nextInt(36001);
+        return 20 * 60 * 5;
     }
 
     @Override
@@ -77,26 +77,14 @@ public class GasPipeBlock extends Block {
             return InteractionResult.CONSUME;
         }
 
-        if (held.is(ModItems.PIPE_WRENCH.get()) || held.is(ModItems.SEALANT_KIT.get())) {
+        if (held.is(ModItems.PIPE_WRENCH.get())) {
             if (!leaking) {
                 player.displayClientMessage(Component.literal("§aТруба исправна. Повреждений не обнаружено."), true);
                 return InteractionResult.CONSUME;
             }
-            if (!valveClosed) {
-                player.displayClientMessage(Component.literal("§cСначала перекройте подачу газа специальным ключом клапана!"), true);
-                return InteractionResult.CONSUME;
-            }
 
-            int failure = state.getValue(FAILURE);
-            boolean correctTool = failure == 0
-                ? held.is(ModItems.PIPE_WRENCH.get())
-                : held.is(ModItems.SEALANT_KIT.get());
-            if (!correctTool) {
-                String required = failure == 0 ? "трубный ключ" : "комплект герметика";
-                player.displayClientMessage(Component.literal("§eДля этого повреждения нужен: " + required + "."), true);
-                return InteractionResult.CONSUME;
-            }
-
+            // The pipe wrench both tightens the damaged joint and restores the line.
+            // A separate valve key remains an optional manual shutoff control.
             level.setBlock(pos, defaultBlockState(), 3);
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.85F, 1.2F);
             player.displayClientMessage(Component.literal("§aРЕМОНТ ЗАВЕРШЁН. Газовая линия восстановлена."), true);

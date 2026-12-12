@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "nexorwatcher:item/computer_terminal"
-  }
+  "parent": "nexorwatcher:block/computer_terminal"
 }

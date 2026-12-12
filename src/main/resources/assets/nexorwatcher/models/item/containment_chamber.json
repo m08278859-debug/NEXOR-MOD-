@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "nexorwatcher:item/containment_chamber"
-  }
+  "parent": "nexorwatcher:block/containment_chamber"
 }
