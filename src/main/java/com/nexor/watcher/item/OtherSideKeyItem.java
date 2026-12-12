@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
@@ -28,6 +29,10 @@ public class OtherSideKeyItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            if (serverPlayer.getPersistentData().getBoolean("nexor_other_side_transfer_pending")) {
+                serverPlayer.displayClientMessage(Component.literal("§eПЕРЕХОД УЖЕ ПОДГОТАВЛИВАЕТСЯ..."), true);
+                return InteractionResultHolder.success(stack);
+            }
             boolean returning = serverPlayer.serverLevel().dimension().equals(OTHER_SIDE);
             ServerLevel destination = returning
                 ? serverPlayer.server.getLevel(Level.OVERWORLD)
@@ -36,26 +41,35 @@ public class OtherSideKeyItem extends Item {
                 serverPlayer.displayClientMessage(Component.literal("§cИЗМЕРЕНИЕ ДРУГОЙ СТОРОНЫ НЕ ЗАГРУЖЕНО. ПРОВЕРЬТЕ ВЕРСИЮ МОДА."), true);
                 return InteractionResultHolder.fail(stack);
             }
-            BlockPos target;
-            if (returning) {
-                target = destination.getSharedSpawnPos();
-            } else {
-                // Do not force chunk generation and heightmap calculation during item use.
-                // The normal dimension transfer loads the arrival chunk; this avoids doing
-                // two expensive synchronous operations on the server thread.
-                target = new BlockPos(0, 100, 0);
-            }
-            serverPlayer.changeDimension(destination, new ITeleporter() {
-                @Override
-                public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
-                                                Function<ServerLevel, PortalInfo> defaultInfo) {
-                    return new PortalInfo(new Vec3(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D),
-                        Vec3.ZERO, entity.getYRot(), entity.getXRot());
-                }
-            });
-            serverPlayer.displayClientMessage(Component.literal(returning
-                ? "§bВОЗВРАЩЕНИЕ В ОСНОВНОЙ МИР."
-                : "§5ТЫ ПЕРЕШЁЛ В ОТДЕЛЬНОЕ ИЗМЕРЕНИЕ: ДРУГАЯ СТОРОНА."), false);
+            BlockPos target = returning ? destination.getSharedSpawnPos() : new BlockPos(0, 100, 0);
+            int chunkX = target.getX() >> 4;
+            int chunkZ = target.getZ() >> 4;
+            serverPlayer.getPersistentData().putBoolean("nexor_other_side_transfer_pending", true);
+            serverPlayer.displayClientMessage(Component.literal("§5ПОДГОТОВКА ПЕРЕХОДА... ЗАГРУЖАЕТСЯ МЕСТО ПРИБЫТИЯ."), true);
+
+            // Ask the chunk system to prepare the destination asynchronously.
+            // The player is transferred only after the FULL chunk is ready, so
+            // first-time dimension generation does not block item-use handling.
+            destination.getChunkSource().getChunkFuture(chunkX, chunkZ, ChunkStatus.FULL, true)
+                .whenComplete((chunkResult, error) -> serverPlayer.server.execute(() -> {
+                    serverPlayer.getPersistentData().putBoolean("nexor_other_side_transfer_pending", false);
+                    if (serverPlayer.isRemoved()) return;
+                    if (error != null || chunkResult == null || chunkResult.left().isEmpty()) {
+                        serverPlayer.displayClientMessage(Component.literal("§cНЕ УДАЛОСЬ ПОДГОТОВИТЬ ЧАНК ИЗМЕРЕНИЯ. ПОПРОБУЙТЕ ЕЩЁ РАЗ."), true);
+                        return;
+                    }
+                    serverPlayer.changeDimension(destination, new ITeleporter() {
+                        @Override
+                        public PortalInfo getPortalInfo(Entity entity, ServerLevel world,
+                                                        Function<ServerLevel, PortalInfo> defaultInfo) {
+                            return new PortalInfo(new Vec3(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D),
+                                Vec3.ZERO, entity.getYRot(), entity.getXRot());
+                        }
+                    });
+                    serverPlayer.displayClientMessage(Component.literal(returning
+                        ? "§bВОЗВРАЩЕНИЕ В ОСНОВНОЙ МИР."
+                        : "§5ТЫ ПЕРЕШЁЛ В ОТДЕЛЬНОЕ ИЗМЕРЕНИЕ: ДРУГАЯ СТОРОНА."), false);
+                }));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
