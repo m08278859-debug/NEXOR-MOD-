@@ -28,6 +28,114 @@ def png_bytes(rgb):
             chunk(b"IHDR",struct.pack(">IIBBBBB",SIZE,SIZE,8,2,0,0,0)) +
             chunk(b"IDAT",zlib.compress(raw,9)) + chunk(b"IEND",b""))
 
+
+def png_bytes_rgba(pixels):
+    raw = b"".join(b"\\x00" + bytes([c for px in row for c in px]) for row in pixels)
+    def chunk(tag, data):
+        return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
+    return (b"\\x89PNG\\r\\n\\x1a\\n" +
+            chunk(b"IHDR",struct.pack(">IIBBBBB",SIZE,SIZE,8,6,0,0,0)) +
+            chunk(b"IDAT",zlib.compress(raw,9)) + chunk(b"IEND",b""))
+
+def make_block_texture(kind):
+    # Separate architectural materials: tiled floor, modular ceiling, and
+    # vertical containment-wall panels. Deterministic 512px pixel-art finish.
+    px = [[(22,29,37,255) for _ in range(SIZE)] for _ in range(SIZE)]
+    if kind == "lab_floor":
+        for y in range(SIZE):
+            for x in range(SIZE):
+                gx, gy = x % 128, y % 128
+                edge = gx < 5 or gy < 5 or gx > 122 or gy > 122
+                seam = gx in (7, 120) or gy in (7, 120)
+                speck = ((x * 17 + y * 31) % 97 == 0)
+                base = (68,82,91,255) if (x//128+y//128)%2 == 0 else (59,73,83,255)
+                if edge: col=(27,39,49,255)
+                elif seam: col=(105,122,130,255)
+                elif speck: col=(119,133,138,255)
+                else: col=base
+                px[y][x]=col
+        # recessed service strips
+        for y in (58, 442):
+            for x in range(24,488):
+                px[y][x]=(31,172,184,255) if x%64<3 else (38,51,60,255)
+    elif kind == "lab_ceiling":
+        for y in range(SIZE):
+            for x in range(SIZE):
+                gx,gy=x%128,y%128
+                edge=gx<4 or gy<4 or gx>123 or gy>123
+                center=abs(gx-64)<2 or abs(gy-64)<2
+                if edge: col=(24,36,47,255)
+                elif center: col=(87,112,124,255)
+                else: col=(88,103,114,255) if (x//128+y//128)%2==0 else (76,92,104,255)
+                px[y][x]=col
+        for y in range(32,SIZE,128):
+            for x in range(32,SIZE,128):
+                for yy in range(y-8,y+9):
+                    for xx in range(x-8,x+9):
+                        if 0<=xx<SIZE and 0<=yy<SIZE:
+                            px[yy][xx]=(42,190,197,255) if abs(xx-x)<3 or abs(yy-y)<3 else (34,48,59,255)
+    elif kind == "containment_wall":
+        for y in range(SIZE):
+            for x in range(SIZE):
+                gx,gy=x%128,y%128
+                edge=gx<5 or gx>122 or gy<5 or gy>122
+                groove=gx in (15,112) or gy in (15,112)
+                col=(26,39,51,255) if edge else (48,63,76,255) if groove else (77,91,102,255)
+                px[y][x]=col
+        for x in (56, 440):
+            for y in range(18,SIZE-18):
+                px[y][x]=(26,178,188,255)
+                px[y][x+1]=(26,178,188,255)
+    elif kind == "security_camera":
+        for y in range(SIZE):
+            for x in range(SIZE):
+                noise=((x*13+y*7)%19)-9
+                px[y][x]=(max(0,39+noise),max(0,51+noise),max(0,63+noise),255)
+        # Camera casing, raised seams, status LED and lens rings.
+        for y in range(64,448):
+            for x in range(40,472):
+                if x<54 or x>457 or y<78 or y>432: col=(13,20,27,255)
+                elif x<70 or x>440 or y<98 or y>414: col=(91,108,119,255)
+                else: col=(47,62,74,255)
+                px[y][x]=col
+        for y in range(180,390):
+            for x in range(180,390):
+                d=(x-285)**2+(y-285)**2
+                if d<10000: col=(9,16,24,255)
+                elif d<15000: col=(98,130,147,255)
+                else: continue
+                px[y][x]=col
+        for y in range(255,316):
+            for x in range(255,316):
+                if (x-285)**2+(y-285)**2<850:
+                    px[y][x]=(20,106,148,255)
+        for y in range(110,145):
+            for x in range(360,405):
+                px[y][x]=(40,220,150,255)
+    return png_bytes_rgba(px)
+
+def make_reinforced_glass():
+    px=[]
+    for y in range(SIZE):
+        row=[]
+        for x in range(SIZE):
+            edge=min(x,y,SIZE-1-x,SIZE-1-y)
+            if edge<12: col=(105,190,211,150)
+            elif (x//64+y//64)%2==0: col=(105,177,198,62)
+            else: col=(65,133,159,48)
+            # Fine diagonal reflections, with a mostly transparent center.
+            if (x+y)%173<3: col=(190,230,240,115)
+            row.append(col)
+        px.append(row)
+    return png_bytes_rgba(px)
+
+def generate_block_textures():
+    block_dir = ROOT / "textures/block"
+    block_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("lab_floor", "lab_ceiling", "containment_wall", "security_camera"):
+        (block_dir/(name+".png")).write_bytes(make_block_texture(name))
+    (block_dir/"reinforced_glass.png").write_bytes(make_reinforced_glass())
+
 def make_texture(name):
     seed = int(hashlib.sha256(name.encode()).hexdigest()[:8],16)
     rng = random.Random(seed)
@@ -143,5 +251,5 @@ def main():
         name=path.stem
         (TEX_DIR/(name+".png")).write_bytes(make_texture(name))
         path.write_text(json.dumps(model_for(name),indent=2)+"\n",encoding="utf-8")
-    print(f"Generated {len(models)} dedicated 3D item models and {len(models)} unique 512x512 textures.")
+    generate_block_textures()\n    print(f"Generated {len(models)} dedicated 3D item models, unique 512x512 item textures, and distinct lab materials.")
 if __name__=="__main__": main()
