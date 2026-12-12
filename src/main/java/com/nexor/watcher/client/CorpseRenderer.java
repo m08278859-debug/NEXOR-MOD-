@@ -24,7 +24,6 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
                                  PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
         poseStack.translate(0.0D, 1.45D, 0.0D);
-        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90.0F));
         model.setupAnim(entity, 0, 0, 0, 0, 0);
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(getTextureLocation(entity)));
         model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
