@@ -30,6 +30,31 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
+      - name: Generate dedicated 3D model and 512px texture for every item
+        run: python tools/generate_item_assets.py
+      - name: Verify every item has its own 3D model and texture
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          root = Path("src/main/resources/assets/nexorwatcher")
+          models = sorted((root / "models/item").glob("*.json"))
+          errors = []
+          for model in models:
+              data = json.loads(model.read_text(encoding="utf-8"))
+              tex = root / "textures/item" / (model.stem + ".png")
+              if not data.get("elements"):
+                  errors.append(f"{model.name}: no 3D geometry")
+              if not tex.is_file():
+                  errors.append(f"{model.name}: missing dedicated texture")
+              elif tex.stat().st_size < 1000:
+                  errors.append(f"{model.name}: texture file is unexpectedly small")
+              if data.get("textures", {}).get("mat") != f"nexorwatcher:item/{model.stem}":
+                  errors.append(f"{model.name}: model is not linked to its own texture")
+          if errors:
+              print("\\n".join(errors)); sys.exit(1)
+          print(f"PASS: {len(models)} items each have unique 3D model JSON and dedicated texture file.")
+          PY
       - name: Validate model JSON, texture paths, and block bottoms
         run: |
           python - <<'PY'
