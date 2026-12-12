@@ -9,6 +9,8 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -24,6 +26,36 @@ import java.util.WeakHashMap;
 public final class GameplayEvents {
     private static final Map<ServerLevel, Long> NEXT_TIME_GLITCH = new WeakHashMap<>();
     private GameplayEvents() {}
+    /**
+     * Freeze ordinary overworld mobs for the full night. The Watcher is excluded
+     * so its night hunt remains active. Each mob's original no-AI state is restored at dawn.
+     */
+    @SubscribeEvent
+    public static void freezeMobsAtNight(LivingEvent.LivingTickEvent event) {
+        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide) return;
+        if (!(mob.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        if (mob instanceof WatcherEntity) return;
+
+        var data = mob.getPersistentData();
+        long time = Math.floorMod(level.getDayTime(), 24000L);
+        boolean night = time >= 13000L && time < 23000L;
+
+        if (night) {
+            if (!data.getBoolean("nexor_night_freeze_active")) {
+                data.putBoolean("nexor_night_freeze_original_no_ai", mob.isNoAi());
+                data.putBoolean("nexor_night_freeze_active", true);
+            }
+            mob.setNoAi(true);
+            mob.setTarget(null);
+            mob.getNavigation().stop();
+            mob.setDeltaMovement(Vec3.ZERO);
+        } else if (data.getBoolean("nexor_night_freeze_active")) {
+            mob.setNoAi(data.getBoolean("nexor_night_freeze_original_no_ai"));
+            data.remove("nexor_night_freeze_original_no_ai");
+            data.remove("nexor_night_freeze_active");
+        }
+    }
+
     @SubscribeEvent public static void onWatcherHurt(LivingHurtEvent e) {
         if (!(e.getEntity() instanceof WatcherEntity) || !(e.getSource().getEntity() instanceof Player attacker)) return;
         if (attacker.getMainHandItem().is(ModItems.GOD_SWORD.get())) e.setAmount(e.getAmount() * 2.5F);
