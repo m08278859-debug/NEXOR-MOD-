@@ -51,18 +51,13 @@ public class SpaceNavigatorItem extends Item {
                 serverPlayer.displayClientMessage(Component.literal("§b[NEXOR NAV] §fАВТОПИЛОТ: ВОЗВРАТ НА СОБСТВЕННУЮ ОРБИТАЛЬНУЮ БАЗУ."), false);
                 return InteractionResultHolder.success(stack);
             }
-            SpaceDimensionEvents.requestSpaceWorldLanding(serverPlayer, space);
-            return InteractionResultHolder.success(stack);
-            // Landing setup is queued and processed in bounded server-tick slices.
             serverPlayer.getPersistentData().putInt(DESTINATION, 0);
             serverPlayer.getPersistentData().putBoolean(FLIGHT, false);
             if (!serverPlayer.getPersistentData().contains(OxygenCanisterItem.OXYGEN_KEY)) {
                 serverPlayer.getPersistentData().putInt(OxygenCanisterItem.OXYGEN_KEY, OxygenCanisterItem.OXYGEN_CAPACITY);
                 serverPlayer.displayClientMessage(Component.literal("§bСИСТЕМА ЖИЗНЕОБЕСПЕЧЕНИЯ: НАЧАЛЬНЫЙ ЗАПАС КИСЛОРОДА — 5 МИНУТ."), false);
             }
-            // Land beside the central beacon; the block at (0, 102, 0) is solid.
-            serverPlayer.teleportTo(space, 1.5D, 102.2D, 1.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
-            serverPlayer.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fЧЕЛНОК ПРИБЫЛ НА ПЛАНЕТУ АСТРА. ПРАВЫЙ КЛИК — СЕСТЬ В КОСМИЧЕСКИЙ ЧЕЛНОК."), false);
+            SpaceDimensionEvents.requestSpaceWorldLanding(serverPlayer, space);
             return InteractionResultHolder.success(stack);
         }
 
