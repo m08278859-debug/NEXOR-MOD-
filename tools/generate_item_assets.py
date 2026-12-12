@@ -48,10 +48,10 @@ def make_block_texture(kind):
                 edge = gx < 5 or gy < 5 or gx > 122 or gy > 122
                 seam = gx in (7, 120) or gy in (7, 120)
                 speck = ((x * 17 + y * 31) % 97 == 0)
-                base = (68,82,91,255) if (x//128+y//128)%2 == 0 else (59,73,83,255)
-                if edge: col=(27,39,49,255)
-                elif seam: col=(105,122,130,255)
-                elif speck: col=(119,133,138,255)
+                base = (57,72,82,255) if (x//128+y//128)%2 == 0 else (43,56,66,255)
+                if edge: col=(19,30,40,255)
+                elif seam: col=(136,157,166,255)
+                elif speck: col=(160,176,179,255)
                 else: col=base
                 px[y][x]=col
         # recessed service strips
@@ -65,27 +65,27 @@ def make_block_texture(kind):
                 edge=gx<4 or gy<4 or gx>123 or gy>123
                 center=abs(gx-64)<2 or abs(gy-64)<2
                 if edge: col=(24,36,47,255)
-                elif center: col=(87,112,124,255)
-                else: col=(88,103,114,255) if (x//128+y//128)%2==0 else (76,92,104,255)
+                elif center: col=(64,185,198,255)
+                else: col=(145,164,174,255) if (x//128+y//128)%2==0 else (112,132,145,255)
                 px[y][x]=col
         for y in range(32,SIZE,128):
             for x in range(32,SIZE,128):
                 for yy in range(y-8,y+9):
                     for xx in range(x-8,x+9):
                         if 0<=xx<SIZE and 0<=yy<SIZE:
-                            px[yy][xx]=(42,190,197,255) if abs(xx-x)<3 or abs(yy-y)<3 else (34,48,59,255)
+                            px[yy][xx]=(205,241,245,255) if abs(xx-x)<3 or abs(yy-y)<3 else (39,63,74,255)
     elif kind == "containment_wall":
         for y in range(SIZE):
             for x in range(SIZE):
                 gx,gy=x%128,y%128
                 edge=gx<5 or gx>122 or gy<5 or gy>122
                 groove=gx in (15,112) or gy in (15,112)
-                col=(26,39,51,255) if edge else (48,63,76,255) if groove else (77,91,102,255)
+                col=(23,29,37,255) if edge else (30,116,124,255) if groove else (105,83,65,255)
                 px[y][x]=col
         for x in (56, 440):
             for y in range(18,SIZE-18):
-                px[y][x]=(26,178,188,255)
-                px[y][x+1]=(26,178,188,255)
+                px[y][x]=(224,161,68,255)
+                px[y][x+1]=(224,161,68,255)
     elif kind == "security_camera":
         for y in range(SIZE):
             for x in range(SIZE):
