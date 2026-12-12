@@ -25,8 +25,9 @@ public final class WatcherFogEvents {
     @SubscribeEvent
     public static void onRenderFog(ViewportEvent.RenderFog event) {
         if (!shouldApplyFog()) return;
-        event.setNearPlaneDistance(0.0F);
-        event.setFarPlaneDistance(20.0F);
+        // Keep the horror atmosphere, but leave enough visibility to navigate.
+        event.setNearPlaneDistance(8.0F);
+        event.setFarPlaneDistance(38.0F);
         event.setCanceled(true);
     }
 
@@ -37,13 +38,14 @@ public final class WatcherFogEvents {
         long dayTime = minecraft.level.getDayTime() % 24000L;
         boolean night = dayTime >= 13000L && dayTime < 23000L;
         if (night) {
-            event.setRed(0.035F);
-            event.setGreen(0.045F);
-            event.setBlue(0.055F);
+            event.setRed(0.055F);
+            event.setGreen(0.070F);
+            event.setBlue(0.095F);
         } else {
-            event.setRed(0.105F);
-            event.setGreen(0.125F);
-            event.setBlue(0.12F);
+            // Daytime fog is a light, cool grey-blue rather than a dark opaque veil.
+            event.setRed(0.28F);
+            event.setGreen(0.32F);
+            event.setBlue(0.36F);
         }
     }
 }
