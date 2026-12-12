@@ -280,46 +280,109 @@ def cube(frm,to):
 
 def model_for(name):
     h=int(hashlib.sha256(name.encode()).hexdigest()[:8],16)
-    r=random.Random(h)
-    parts=[]
-    def add(a,b): parts.append(cube(a,b))
     n=name.lower()
-    # Distinct silhouettes by item family; small hash variations avoid cloned geometry.
-    if "planet_" in n or "globe" in n:
-        add([4,3,4],[12,13,12]); add([3,5,3],[13,11,13]); add([5,2,5],[11,14,11])
-        add([6,1,6],[10,15,10])
-    elif any(k in n for k in ("sword","blade")):
-        add([7,5,6],[9,15,10]); add([6,3,5],[10,6,11]); add([7,0,7],[9,4,9]); add([6,14,6],[10,16,10])
-    elif any(k in n for k in ("card","keycard","access")):
-        add([1,4,7],[15,12,9]); add([2,3,7],[14,13,9])
-    elif any(k in n for k in ("juice","tea","soda","flask","canister","water","oxygen","fuel_cell","berry")):
-        add([4,2,4],[12,12,12]); add([5,12,5],[11,15,11]); add([6,0,6],[10,3,10])
-        add([6,14,6],[10,16,10])
-    elif any(k in n for k in ("glass","goggle","glasses","neurovision")):
-        add([1,7,6],[7,12,10]); add([9,7,6],[15,12,10]); add([6,9,6],[10,10,10])
+    parts=[]
+    def add(frm,to): parts.append(cube(frm,to))
+
+    # Named silhouettes first: these are actual multi-part object shapes,
+    # not a single generic cube reused for unrelated equipment.
+    if "security_camera" in n:
+        add([2,6,3],[14,14,13])       # camera housing
+        add([4,7,0],[12,13,4])        # forward lens barrel
+        add([5,8,0],[11,12,1])        # glass lens face
+        add([6,3,7],[10,7,9])         # short mounting neck
+        add([4,1,5],[12,3,11])        # wall/ceiling mount
+        add([11,12,4],[13,14,6])      # status indicator
+    elif "goggles" in n or "glasses" in n or "neurovision" in n:
+        add([0,6,6],[7,12,10]); add([9,6,6],[16,12,10])
+        add([6,8,6],[10,10,10])       # bridge
         add([0,8,7],[2,10,9]); add([14,8,7],[16,10,9])
-    elif any(k in n for k in ("wrench","screwdriver","scanner","navigator","tool","sword","sword")):
-        add([6,1,6],[10,10,10]); add([3,9,6],[13,12,10]); add([5,11,6],[11,15,10])
-    elif any(k in n for k in ("cassette","tape","data_log","orbital_data")):
-        add([2,3,4],[14,13,12]); add([4,5,3],[7,11,4]); add([9,5,3],[12,11,4])
-    elif any(k in n for k in ("computer","monitor","terminal","server","microscope","station","generator","chamber","pod","camera","mechanism","controller","resonator","relay","core","panel","door","table","crate","supply","vent","window")):
-        add([2,2,3],[14,12,13]); add([3,12,4],[13,15,12]); add([1,0,5],[15,2,11])
-        add([4,7,2],[12,11,3])
-        if h%2: add([1,5,6],[3,9,10])
-        else: add([13,5,6],[15,9,10])
+        add([1,7,5],[6,11,6]); add([10,7,5],[15,11,6])
+    elif "microscope" in n:
+        add([2,0,5],[14,2,12])        # weighted base
+        add([7,2,8],[9,12,10])        # column
+        add([6,10,5],[10,12,10])      # arm
+        add([8,11,2],[10,15,5])       # eyepiece tube
+        add([6,7,2],[11,9,5])         # objective housing
+        add([4,3,4],[12,4,12])        # stage
+    elif any(k in n for k in ("computer","monitor","terminal","server_rack","space_station")):
+        add([1,4,3],[15,15,6])        # screen frame
+        add([2,5,2],[14,14,3])        # screen panel
+        add([7,1,5],[9,4,7])          # support
+        add([4,0,4],[12,2,9])         # foot
+        if "server" in n or "station" in n:
+            add([2,2,7],[14,14,14])
+            add([3,3,6],[13,13,8])
+            add([4,5,6],[5,7,7]); add([11,5,6],[12,7,7])
+    elif any(k in n for k in ("canister","flask","water_flask","oxygen","fuel_cell","battery","accumulator","energy_cell")):
+        add([4,2,4],[12,12,12])        # main container
+        add([5,12,5],[11,14,11])      # shoulder
+        add([6,14,6],[10,16,10])      # cap
+        add([3,4,5],[4,10,11])         # side grip
+        add([12,4,5],[13,10,11])
+        if "battery" in n or "cell" in n or "accumulator" in n:
+            add([3,5,3],[13,11,13])
+            add([6,13,6],[10,15,10])
+    elif "access_card" in n or "keycard" in n:
+        add([1,4,7],[15,12,9])
+        add([2,5,6],[14,11,10])        # bevelled card body
+        add([3,8,5],[13,10,6])         # raised ID strip
+        add([10,5,5],[13,8,6])         # chip
+    elif "cassette" in n or "data_log" in n or "orbital_data" in n:
+        add([2,3,4],[14,13,12])
+        add([3,4,3],[13,12,5])
+        add([4,6,2],[7,10,4]); add([9,6,2],[12,10,4])
+        add([6,5,2],[10,11,4])
+    elif "planet_" in n or "globe" in n:
+        # Layered voxel sphere with a small display stand.
+        add([5,3,5],[11,13,11]); add([3,5,5],[13,11,11])
+        add([5,5,3],[11,11,13]); add([4,4,4],[12,12,12])
+        add([7,1,7],[9,4,9]); add([4,0,4],[12,2,12])
+    elif "rocket_vehicle" in n or n == "rocket":
+        add([5,3,5],[11,13,11])        # main fuselage
+        add([6,13,6],[10,16,10])       # nose
+        add([2,3,5],[5,8,11]); add([11,3,5],[14,8,11])
+        add([6,0,6],[10,3,10])         # engine bell
+        add([4,2,4],[12,4,12])
+    elif any(k in n for k in ("lab_floor","lab_ceiling","containment_wall","earth_land","earth_ocean","astra_surface","cryon_surface","ferrum_surface","reinforced_window")):
+        add([0,0,0],[16,16,16])
+        if "reinforced_window" in n:
+            add([1,1,1],[3,15,15]); add([13,1,1],[15,15,15])
+            add([3,1,1],[13,3,15]); add([3,13,1],[13,15,15])
+            add([4,4,7],[12,12,9])
     elif any(k in n for k in ("cable","wire","pipe","signal")):
-        add([6,1,6],[10,14,10]); add([3,11,5],[13,13,11]); add([5,0,5],[11,2,11])
+        add([7,0,7],[9,16,9])
+        add([4,3,4],[12,5,12]); add([4,11,4],[12,13,12])
+        add([6,0,6],[10,2,10]); add([6,14,6],[10,16,10])
+    elif any(k in n for k in ("door","vent","panel","hatch")):
+        add([2,0,4],[14,16,12])
+        add([3,1,3],[13,15,5])
+        add([4,3,2],[12,13,4])
+        add([11,7,1],[13,9,3])
+    elif any(k in n for k in ("table","chemical_station","research_unit","medical_pod","containment_chamber","sample_container","lab_generator","supply_crate")):
+        add([2,3,2],[14,12,14])
+        add([3,12,3],[13,15,13])
+        add([1,0,1],[4,4,4]); add([12,0,1],[15,4,4])
+        add([1,0,12],[4,4,15]); add([12,0,12],[15,4,15])
+        add([4,13,4],[12,14,12])
+    elif any(k in n for k in ("sword","blade")):
+        add([7,4,7],[9,15,9]); add([6,2,6],[10,5,10])
+        add([5,4,6],[11,5,10]); add([7,0,7],[9,3,9])
+    elif any(k in n for k in ("wrench","screwdriver","scanner","navigator","tool","key")):
+        add([6,1,6],[10,10,10]); add([3,9,6],[13,12,10])
+        add([5,11,6],[11,15,10])
     else:
+        # Equipment-specific base proportions with a deterministic side module.
         add([3,2,4],[13,13,12]); add([4,1,3],[12,14,13])
-        add([5,13,5],[11,15,11])
-        # Distinct side attachment and top module
-        if h%3==0: add([1,5,6],[3,10,10])
-        elif h%3==1: add([13,5,6],[15,10,10])
+        if h % 3 == 0: add([1,5,6],[3,10,10])
+        elif h % 3 == 1: add([13,5,6],[15,10,10])
         else: add([6,14,5],[10,16,11])
-    # Each item gets a unique, deterministic silhouette accent.
+
+    # Distinct serial detail so similarly-shaped variants remain identifiable.
     x=2+(h%11); z=2+((h>>5)%11)
     add([x,1,z],[min(15,x+2),3,min(15,z+2)])
-    return {"credit":"NEXOR THE WATCHER - dedicated 3D item asset","textures":{"mat":"nexorwatcher:item/"+name},
+    return {"credit":"NEXOR THE WATCHER - dedicated multipart 3D item asset",
+            "textures":{"mat":"nexorwatcher:item/"+name},
             "elements":parts,"texture_size":[512,512],
             "display":{"gui":{"rotation":[25,135,0],"scale":[0.9,0.9,0.9]},
                        "ground":{"translation":[0,2,0],"scale":[0.5,0.5,0.5]},
