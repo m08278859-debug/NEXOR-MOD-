@@ -268,6 +268,20 @@ def make_texture(name):
                 xx=48+(code[k]%33); yy=48+(code[(k+5)%len(code)]%33)
                 pixels[yy][ox+xx]=accent if k%2 else light
 
+    if "reinforced_window" in n:
+        glass = [[(75, 155, 180, 28) for _ in range(SIZE)] for _ in range(SIZE)]
+        for face in range(4):
+            ox = face * TILE
+            for yy in range(TILE):
+                for xx in range(TILE):
+                    edge = min(xx, yy, TILE - 1 - xx, TILE - 1 - yy)
+                    if edge < 7:
+                        glass[yy][ox + xx] = (142, 177, 190, 220)
+                    elif 61 <= xx <= 65 or 61 <= yy <= 65:
+                        glass[yy][ox + xx] = (190, 226, 238, 145)
+                    elif (xx + yy) % 79 == 0:
+                        glass[yy][ox + xx] = (210, 239, 247, 110)
+        return png_bytes_rgba(glass)
     return png_bytes(pixels)
 
 def cube(frm,to):
