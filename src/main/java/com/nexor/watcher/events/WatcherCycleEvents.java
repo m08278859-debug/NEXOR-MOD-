@@ -163,6 +163,21 @@ public final class WatcherCycleEvents {
         for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
             if (entity instanceof WatcherEntity watcher
                     && watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
+                // The night hunter remains present for the entire night. At dawn,
+                // show a clear evaporation effect before removing the entity.
+                double x = watcher.getX();
+                double y = watcher.getY() + 1.0D;
+                double z = watcher.getZ();
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z,
+                    18, 0.42D, 0.72D, 0.42D, 0.018D);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z,
+                    30, 0.48D, 0.85D, 0.48D, 0.035D);
+                level.sendParticles(ParticleTypes.POOF, x, y, z,
+                    22, 0.38D, 0.68D, 0.38D, 0.045D);
+                level.sendParticles(ParticleTypes.PORTAL, x, y, z,
+                    16, 0.35D, 0.62D, 0.35D, 0.08D);
+                level.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                    SoundSource.HOSTILE, 1.0F, 0.68F);
                 watcher.discard();
             }
         }
