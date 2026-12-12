@@ -653,6 +653,8 @@ public final class FirstLabGeneration {
                 tools.setItem(0, new ItemStack(ModItems.SCREWDRIVER.get()));
                 tools.setItem(1, new ItemStack(ModItems.CAMERA_BATTERY.get(), 3));
                 tools.setItem(2, new ItemStack(Items.IRON_INGOT, 6));
+                tools.setItem(3, new ItemStack(ModItems.PIPE_WRENCH.get()));
+                tools.setItem(4, new ItemStack(ModItems.GAS_VALVE_KEY.get()));
             }
         });
         BlockPos supplyCrate = new BlockPos(securityX + 2, y + 1, workshopZ + 1);
