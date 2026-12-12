@@ -201,7 +201,7 @@ def make_texture(name):
         elif any(k in n for k in ("goggle","glasses","neurovision")):
             for cx in (42,86):
                 for yy in range(42,86):
-                    for xx in range(20,65):
+                    for xx in range(cx-22,cx+23):
                         d=((xx-cx)/1.0)**2+((yy-64)/1.0)**2
                         if 250 <= d <= 390: pixels[yy][ox+xx]=light
                         elif d < 220: pixels[yy][ox+xx]=accent if (xx+yy)%7==0 else dark
