@@ -339,7 +339,7 @@ public final class FirstLabGeneration {
         for (int dy = 2; dy <= 5; dy++) {
             for (int dx = -2; dx <= 2; dx++) {
                 place(level, new BlockPos(x + dx, y + dy, z + 2),
-                    Blocks.TINTED_GLASS.defaultBlockState(), 3);
+                    ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
             }
         }
         place(level, new BlockPos(x, y + 1, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
@@ -568,8 +568,8 @@ public final class FirstLabGeneration {
 
         // Reinforced observation windows, security monitors and wall-mounted camera props.
         for (int dy = 2; dy <= 3; dy++) {
-            place(level, new BlockPos(securityX + 5, y + dy, securityZ - 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
-            place(level, new BlockPos(securityX + 5, y + dy, securityZ + 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            place(level, new BlockPos(securityX + 5, y + dy, securityZ - 2), ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
+            place(level, new BlockPos(securityX + 5, y + dy, securityZ + 2), ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
         }
         place(level, new BlockPos(securityX - 2, y + 1, securityZ - 3), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
         place(level, new BlockPos(securityX + 2, y + 1, securityZ - 3), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
