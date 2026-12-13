@@ -34,10 +34,9 @@ public final class CameraFeedScreen extends Screen {
                 cameraAnchor.setInvisible(true);
                 cameraAnchor.setNoGravity(true);
                 cameraAnchor.setInvulnerable(true);
-                cameraAnchor.setPos(cameraPos.getX() + 0.5D, cameraPos.getY() + 0.65D, cameraPos.getZ() + 0.5D);
+                cameraAnchor.setPos(cameraPos.getX() + 0.5D, cameraPos.getY() - 1.0D, cameraPos.getZ() + 0.5D);
                 cameraAnchor.setYRot(180.0F);
                 cameraAnchor.setXRot(0.0F);
-                mc.level.addEntity(cameraAnchor.getId(), cameraAnchor);
                 mc.setCameraEntity(cameraAnchor);
                 cameraInstalled = true;
             }
@@ -58,7 +57,6 @@ public final class CameraFeedScreen extends Screen {
     @Override public void onClose() {
         Minecraft mc = Minecraft.getInstance();
         if (cameraInstalled) {
-            if (cameraAnchor != null) cameraAnchor.discard();
             if (mc.player != null) mc.setCameraEntity(previousCamera == null ? mc.player : previousCamera);
             cameraInstalled = false;
         }
