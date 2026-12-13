@@ -42,6 +42,7 @@ public final class LabComputerScreen extends Screen {
     private Button closeButton;
     private Button cameraPreviousButton;
     private Button cameraNextButton;
+    private Button cameraViewButton;
     private final List<BlockPos> cameraPositions = new ArrayList<>();
     private int selectedCamera;
     private boolean cameraPanelVisible;
@@ -92,6 +93,8 @@ public final class LabComputerScreen extends Screen {
             .bounds(panelX + 154, panelY + 126, 112, 20).build());
         cameraNextButton = addRenderableWidget(Button.builder(Component.literal("СЛЕД. ▶"), b -> cycleCamera(1))
             .bounds(panelX + 276, panelY + 126, 122, 20).build());
+        cameraViewButton = addRenderableWidget(Button.builder(Component.literal("ОТКРЫТЬ ВИДЕО"), b -> openCameraFeed())
+            .bounds(panelX + 154, panelY + 150, 244, 20).build());
         refreshCameras();
 
         accessCodeBox = new EditBox(font, panelX + 128, panelY + 150, 150, 20, Component.literal("Код доступа"));
@@ -118,6 +121,7 @@ public final class LabComputerScreen extends Screen {
         if (closeButton != null) closeButton.visible = showMain;
         if (cameraPreviousButton != null) cameraPreviousButton.visible = showMain && !glassesMode && cameraPanelVisible;
         if (cameraNextButton != null) cameraNextButton.visible = showMain && !glassesMode && cameraPanelVisible;
+        if (cameraViewButton != null) cameraViewButton.visible = showMain && !glassesMode && cameraPanelVisible && !cameraPositions.isEmpty();
     }
 
     @Override public void tick() {
@@ -168,6 +172,15 @@ public final class LabComputerScreen extends Screen {
         cameraPositions.sort(Comparator.comparingDouble(pos -> pos.distSqr(origin)));
         if (cameraPositions.isEmpty()) selectedCamera = 0;
         else selectedCamera = Math.floorMod(selectedCamera, cameraPositions.size());
+    }
+
+    private void openCameraFeed() {
+        refreshCameras();
+        if (cameraPositions.isEmpty()) {
+            answer = "CCTV: НЕТ ДОСТУПНЫХ КАМЕР.";
+            return;
+        }
+        Minecraft.getInstance().setScreen(new CameraFeedScreen(cameraPositions.get(selectedCamera)));
     }
 
     private void cycleCamera(int direction) {
