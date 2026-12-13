@@ -33,6 +33,8 @@ public class GasPipeBlock extends Block {
 
     private static final VoxelShape PIPE_SHAPE = Shapes.or(
         Block.box(6, 0, 6, 10, 16, 10),
+        Block.box(0, 6, 6, 16, 10, 10),
+        Block.box(6, 6, 0, 10, 10, 16),
         Block.box(4, 2, 4, 12, 5, 12),
         Block.box(4, 11, 4, 12, 14, 12)
     );
@@ -103,11 +105,14 @@ public class GasPipeBlock extends Block {
                 return InteractionResult.CONSUME;
             }
 
-            // The pipe wrench both tightens the damaged joint and restores the line.
-            // A separate valve key remains an optional manual shutoff control.
+            if (!valveClosed) {
+                player.displayClientMessage(Component.literal("§cСНАЧАЛА ПЕРЕКРОЙТЕ КЛАПАН КЛЮЧОМ. Ремонт под давлением заблокирован."), true);
+                return InteractionResult.CONSUME;
+            }
+            // Repair is only possible after the gas supply has been shut off.
             level.setBlock(pos, defaultBlockState(), 3);
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.85F, 1.2F);
-            player.displayClientMessage(Component.literal("§aРЕМОНТ ЗАВЕРШЁН. Газовая линия восстановлена."), true);
+            player.displayClientMessage(Component.literal("§aРЕМОНТ ЗАВЕРШЁН. Клапан открыт, газовая линия восстановлена."), true);
             if (level instanceof ServerLevel serverLevel) {
                 serverLevel.scheduleTick(pos, this, nextFailureDelay(serverLevel.getRandom()));
             }
