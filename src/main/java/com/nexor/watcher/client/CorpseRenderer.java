@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import com.mojang.math.Axis;
 
 public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
     private final CorpseModel model;
@@ -24,6 +25,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
                                  PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.125D, 0.0D);
+        // Preserve the corpse's individual placement direction instead of rendering every body along the same axis.
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         model.setupAnim(entity, 0, 0, 0, 0, 0);
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(getTextureLocation(entity)));
         model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);

@@ -46,6 +46,8 @@ public final class FirstLabGeneration {
     private static LabData PENDING_DATA;
     private static boolean PENDING_LAB;
     private static boolean PENDING_LAUNCH;
+    private static boolean PENDING_ARCHIVE;
+    private static boolean PENDING_ARCHIVE_READY;
     private static boolean PENDING_PLAN_BUILT;
     private static ServerLevel PENDING_LEVEL;
     private static UUID PENDING_PLAYER;
@@ -91,18 +93,51 @@ public final class FirstLabGeneration {
             }
             if (PENDING_LAB) PENDING_DATA.generated = true;
             if (PENDING_LAUNCH) PENDING_DATA.launchSiteGenerated = true;
+            if (PENDING_LAB || (PENDING_ARCHIVE && PENDING_ARCHIVE_READY)) PENDING_DATA.archivePopulated = true;
             PENDING_DATA.setDirty();
             PENDING_DATA.generationInProgress = false;
             PENDING_DATA = null;
             pendingDelayTicks = 0;
             PENDING_LAB = false;
             PENDING_LAUNCH = false;
+            PENDING_ARCHIVE = false;
+            PENDING_ARCHIVE_READY = false;
             PENDING_PLAN_BUILT = false;
             PENDING_LEVEL = null;
             PENDING_PLAYER = null;
         }
     }
 
+
+
+    /**
+     * Adds an archive update to already-generated worlds without rebuilding the
+     * laboratory or overwriting anything the player has stored in the chest.
+     */
+    private static void populateArchiveAddendum(ServerLevel level, BlockPos pos) {
+        if (!level.getBlockState(pos).is(Blocks.CHEST)) {
+            level.setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
+        }
+        if (!(level.getBlockEntity(pos) instanceof Container archive)) return;
+        if (archive.getItem(5).isEmpty()) archive.setItem(5, archiveNote("ЖУРНАЛ ДЕЖУРНОГО ТЕХНИКА", "И. Волков",
+            "Смена 04:00–12:00.\n\nКамеры в восточном коридоре теряют сигнал возле сектора 872. Неисправность не связана с кабелями.\n\nЕсли услышишь три коротких сигнала, проверь питание аварийного шлюза."));
+        if (archive.getItem(6).isEmpty()) archive.setItem(6, archiveNote("ЗАМЕТКИ О ВЕНТИЛЯЦИИ", "Инженерная служба",
+            "Вентиляционный проход за технической стеной ведёт к старому сервисному узлу.\n\nПосле отключения питания заслонки можно открыть только вручную. Не оставляй их открытыми: давление в системе нестабильно."));
+        if (archive.getItem(7).isEmpty()) archive.setItem(7, archiveNote("ПОСЛЕДНЯЯ СМЕНА", "М. Орлова",
+            "Нас попросили покинуть лабораторию, но список эвакуации неполный. Доктор Гарретт забрал документы, а доктор Бирин запер архив.\n\nЯ оставила копии записей здесь. Если кто-нибудь найдёт их, проверь старый терминал и подземное хранилище."));
+        archive.setChanged();
+    }
+
+    private static ItemStack archiveNote(String title, String author, String page) {
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        CompoundTag tag = book.getOrCreateTag();
+        tag.putString("title", title);
+        tag.putString("author", author);
+        ListTag pages = new ListTag();
+        pages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(page))));
+        tag.put("pages", pages);
+        return book;
+    }
 
     private static void spawnDisplayCorpse(ServerLevel level, BlockPos pos, float yaw, String role, int color, boolean soldier) {
         CorpseEntity body = ModEntities.CORPSE.get().create(level);
@@ -119,13 +154,15 @@ public final class FirstLabGeneration {
     private static final class LabData extends SavedData {
         private boolean generated;
         private boolean launchSiteGenerated;
+        private boolean archivePopulated;
         private boolean generationInProgress;
         private LabData() {}
-        private LabData(CompoundTag tag) { generated = tag.getBoolean("generated"); launchSiteGenerated = tag.getBoolean("launchSiteGenerated"); }
+        private LabData(CompoundTag tag) { generated = tag.getBoolean("generated"); launchSiteGenerated = tag.getBoolean("launchSiteGenerated"); archivePopulated = tag.getBoolean("archivePopulated"); }
         public static LabData load(CompoundTag tag) { return new LabData(tag); }
         @Override public CompoundTag save(CompoundTag tag) {
             tag.putBoolean("generated", generated);
             tag.putBoolean("launchSiteGenerated", launchSiteGenerated);
+            tag.putBoolean("archivePopulated", archivePopulated);
             return tag;
         }
     }
@@ -140,7 +177,8 @@ public final class FirstLabGeneration {
         if (data.generationInProgress || PENDING_DATA == data) return;
         boolean firstWorldStart = !data.generated;
         boolean launchSiteNeeded = !data.launchSiteGenerated;
-        if (!firstWorldStart && !launchSiteNeeded) return;
+        boolean archiveNeeded = data.generated && !data.archivePopulated;
+        if (!firstWorldStart && !launchSiteNeeded && !archiveNeeded) return;
 
         PENDING_DATA = data;
         PENDING_LEVEL = overworld;
@@ -148,6 +186,8 @@ public final class FirstLabGeneration {
         pendingDelayTicks = JOIN_SETTLE_TICKS;
         PENDING_LAB = firstWorldStart;
         PENDING_LAUNCH = launchSiteNeeded;
+        PENDING_ARCHIVE = archiveNeeded;
+        PENDING_ARCHIVE_READY = false;
         PENDING_PLAN_BUILT = false;
         data.generationInProgress = true;
     }
@@ -184,6 +224,21 @@ public final class FirstLabGeneration {
                 buildEarthModel(level, launchX, launchY, launchZ);
                 buildFuelDepot(level, launchX - 34, launchZ + 18);
                 buildFuelDepot(level, launchX + 34, launchZ + 18);
+            }
+            if (PENDING_ARCHIVE) {
+                BlockPos spawn = level.getSharedSpawnPos();
+                int labX = spawn.getX() + 14;
+                int labZ = spawn.getZ();
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, labX, labZ);
+                int floorY = Integer.MIN_VALUE;
+                for (int scan = top; scan >= level.getMinBuildHeight(); scan--) {
+                    if (level.getBlockState(new BlockPos(labX, scan, labZ)).is(ModBlocks.LAB_FLOOR.get())) { floorY = scan; break; }
+                }
+                if (floorY != Integer.MIN_VALUE) {
+                    BlockPos archive = new BlockPos(labX - 7, floorY + 1, labZ + 5);
+                    afterPlacement(() -> populateArchiveAddendum(level, archive));
+                    PENDING_ARCHIVE_READY = true;
+                }
             }
         } finally {
             BUILD_PLAN = null;
