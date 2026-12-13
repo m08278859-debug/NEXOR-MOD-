@@ -9,6 +9,22 @@ TEX_DIR = ROOT / "textures/item"
 SIZE = 512
 TILE = 128
 
+# BlockItems display their actual placed-block model in the hand and inventory.
+BLOCK_ITEM_NAMES = {
+    "ancient_resonator", "ancient_gate", "containment_wall", "lab_panel",
+    "lab_floor", "lab_ceiling", "rocket_hull", "rocket_engine_block",
+    "rocket_fin_block", "solar_panel_surface", "location_computer",
+    "space_station_computer", "lab_generator", "lab_access_door_1",
+    "lab_access_door_2", "lab_access_door_3", "signal_cable", "signal_relay",
+    "security_camera", "gas_pipe", "reinforced_window", "earth_ocean",
+    "earth_land", "astra_surface", "cryon_surface", "ferrum_surface",
+    "containment_chamber", "sample_container", "research_unit", "medical_pod",
+    "monitor", "server_rack", "computer_terminal", "microscope", "test_tubes",
+    "flask", "chemical_station", "lab_table", "dimension_stabilizer",
+    "dimension_controller", "ancient_computer", "defense_mechanism",
+    "mechanical_door",
+}
+
 PALETTES = [
     ((24,32,43),(65,82,99),(151,174,188),(30,185,196),(8,13,20)),
     ((39,29,25),(105,66,43),(188,139,82),(224,173,65),(20,14,12)),
@@ -198,6 +214,60 @@ def make_texture(name):
             for yy in range(68,86):
                 for xx in range(84,101):
                     pixels[yy][ox+xx]=dark if (xx+yy)%3 else accent
+        elif "planet_" in n or "globe" in n:
+            # Four separate UV panels form a recognizable, planet-specific globe.
+            planet = n.replace("planet_", "").replace("_globe", "")
+            palettes = {
+                "earth": ((18, 68, 132), (42, 145, 78), (192, 220, 232), (15, 35, 75)),
+                "mars": ((166, 68, 38), (218, 125, 68), (245, 177, 108), (88, 37, 28)),
+                "mercury": ((91, 94, 98), (142, 145, 146), (190, 188, 177), (47, 49, 53)),
+                "venus": ((181, 126, 54), (224, 185, 105), (247, 220, 155), (105, 68, 33)),
+                "jupiter": ((166, 105, 68), (220, 174, 123), (239, 211, 170), (95, 55, 39)),
+                "saturn": ((174, 145, 91), (222, 194, 139), (246, 224, 180), (112, 82, 47)),
+                "uranus": ((70, 158, 177), (115, 199, 205), (191, 232, 225), (30, 94, 120)),
+                "neptune": ((24, 55, 139), (47, 103, 194), (112, 166, 226), (10, 25, 82)),
+                "sun": ((206, 75, 16), (247, 145, 24), (255, 221, 80), (112, 29, 8)),
+                "astra": ((37, 110, 91), (87, 176, 127), (174, 220, 170), (23, 55, 63)),
+                "cryon": ((73, 133, 177), (145, 203, 222), (224, 245, 248), (31, 74, 115)),
+                "ferrum": ((88, 47, 42), (157, 73, 54), (219, 126, 78), (39, 27, 30)),
+            }
+            base, midtone, highlight, shadow = palettes.get(planet, palettes["earth"])
+            for yy in range(TILE):
+                for xx in range(TILE):
+                    wave = int(10 * math.sin((yy + face * 13) / 8.0) + 5 * math.sin(xx / 11.0))
+                    if planet in ("jupiter", "saturn", "sun", "venus"):
+                        band = int((yy + 7 * math.sin(xx / 10.0 + face)) / 13) % 4
+                        col = (base, midtone, highlight, midtone)[band]
+                    else:
+                        noise = ((xx * 17 + yy * 31 + face * 23) % 17) - 8
+                        col = tuple(max(0, min(255, base[k] + noise + wave)) for k in range(3))
+                    if planet == "earth":
+                        land = (((xx - 37 - face * 11) / 25) ** 2 + ((yy - 48) / 19) ** 2 < 1.0
+                                or ((xx - 91 + face * 5) / 18) ** 2 + ((yy - 82) / 27) ** 2 < 1.0)
+                        if land: col = midtone
+                        if (xx + yy * 2 + face * 9) % 97 < 2: col = highlight
+                    elif planet in ("mars", "mercury", "ferrum"):
+                        if (xx * 3 + yy * 5 + face * 17) % 43 < 3: col = shadow
+                    elif planet in ("astra", "cryon", "neptune", "uranus"):
+                        if abs((yy + int(8 * math.sin(xx / 15.0))) % 47 - 23) < 2: col = highlight
+                    if planet == "sun" and (xx + yy + face * 7) % 41 < 3: col = highlight
+                    pixels[yy][ox + xx] = col
+        elif "rocket" in n:
+            # Metallic rocket panels, nose stripe and engine heat shield.
+            for yy in range(18, 112):
+                for xx in range(22, 106):
+                    if 54 <= xx <= 73: col = (220, 228, 232)
+                    elif yy < 39: col = (205, 215, 224)
+                    elif yy > 88: col = (93, 111, 126)
+                    else: col = (57, 78, 96) if (xx // 7 + yy // 9) % 3 else (107, 130, 146)
+                    pixels[yy][ox + xx] = col
+            for yy in range(42, 86):
+                for xx in range(34, 96):
+                    if xx in (34, 35, 94, 95) or yy in (42, 43, 84, 85):
+                        pixels[yy][ox + xx] = (232, 145, 52)
+            for yy in range(94, 108):
+                for xx in range(45, 84):
+                    pixels[yy][ox + xx] = (205, 82, 38) if (xx + yy) % 3 else (255, 190, 70)
         elif any(k in n for k in ("goggle","glasses","neurovision")):
             for cx in (42,86):
                 for yy in range(42,86):
@@ -404,14 +474,75 @@ def model_for(name):
                        "thirdperson_righthand":{"rotation":[0,90,-35],"translation":[0,1,0],"scale":[0.85,0.85,0.85]},
                        "firstperson_righthand":{"rotation":[0,-90,25],"translation":[1.13,3.2,1.13],"scale":[0.68,0.68,0.68]}}}
 
+
+def png_bytes_rgba_custom(pixels):
+    height, width = len(pixels), len(pixels[0])
+    raw = b"".join(b"\x00" + bytes([c for px in row for c in px]) for row in pixels)
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" +
+            chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) +
+            chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+def make_corpse_texture(soldier=False):
+    # 64x64 humanoid UV skin with distinct lab-coat and soldier-uniform details.
+    px = [[(31, 38, 45, 255) for _ in range(64)] for _ in range(64)]
+    skin = (178, 139, 112, 255) if soldier else (205, 174, 151, 255)
+    skin_shadow = (116, 79, 63, 255) if soldier else (151, 112, 92, 255)
+    cloth = (67, 82, 61, 255) if soldier else (205, 213, 216, 255)
+    cloth_dark = (35, 48, 39, 255) if soldier else (104, 127, 139, 255)
+    trim = (176, 143, 74, 255) if soldier else (42, 139, 165, 255)
+    def rect(x0, y0, x1, y1, color):
+        for yy in range(max(0, y0), min(64, y1)):
+            for xx in range(max(0, x0), min(64, x1)):
+                px[yy][xx] = color
+    rect(2, 1, 26, 12, skin)
+    rect(2, 1, 26, 4, cloth_dark if soldier else (77, 57, 48, 255))
+    rect(4, 5, 24, 10, skin)
+    rect(7, 7, 9, 8, (35, 39, 43, 255))
+    rect(18, 7, 20, 8, (35, 39, 43, 255))
+    rect(11, 10, 16, 11, skin_shadow)
+    rect(16, 16, 56, 32, cloth)
+    rect(16, 16, 56, 18, cloth_dark)
+    rect(32, 18, 36, 31, trim)
+    rect(21, 21, 28, 27, trim if soldier else (48, 115, 145, 255))
+    rect(40, 16, 64, 30, cloth)
+    rect(40, 16, 64, 18, cloth_dark)
+    rect(43, 23, 61, 25, trim)
+    rect(1, 32, 48, 46, cloth_dark if soldier else (61, 72, 81, 255))
+    rect(2, 42, 23, 47, (31, 35, 39, 255))
+    rect(26, 42, 47, 47, (31, 35, 39, 255))
+    rect(5, 34, 20, 39, cloth)
+    rect(29, 34, 44, 39, cloth)
+    if soldier:
+        rect(3, 35, 20, 37, trim)
+        rect(27, 35, 44, 37, trim)
+        rect(49, 19, 63, 28, cloth_dark)
+    else:
+        rect(48, 20, 61, 28, (223, 229, 231, 255))
+        rect(51, 21, 59, 24, trim)
+    return png_bytes_rgba_custom(px)
+
+def generate_entity_textures():
+    entity_dir = ROOT / "textures/entity"
+    entity_dir.mkdir(parents=True, exist_ok=True)
+    (entity_dir / "corpse_scientist.png").write_bytes(make_corpse_texture(False))
+    (entity_dir / "corpse_soldier.png").write_bytes(make_corpse_texture(True))
+
 def main():
-    MODEL_DIR.mkdir(parents=True,exist_ok=True); TEX_DIR.mkdir(parents=True,exist_ok=True)
-    models=sorted(MODEL_DIR.glob("*.json"))
-    if not models: raise SystemExit("No item models found")
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    TEX_DIR.mkdir(parents=True, exist_ok=True)
+    models = sorted(MODEL_DIR.glob("*.json"))
+    if not models:
+        raise SystemExit("No item models found")
     for path in models:
-        name=path.stem
-        (TEX_DIR/(name+".png")).write_bytes(make_texture(name))
-        path.write_text(json.dumps(model_for(name),indent=2)+"\n",encoding="utf-8")
+        name = path.stem
+        if name in BLOCK_ITEM_NAMES:
+            path.write_text(json.dumps({"parent": "nexorwatcher:block/" + name}, indent=2) + "\n", encoding="utf-8")
+            continue
+        (TEX_DIR / (name + ".png")).write_bytes(make_texture(name))
+        path.write_text(json.dumps(model_for(name), indent=2) + "\n", encoding="utf-8")
     generate_block_textures()
-    print(f"Generated {len(models)} dedicated 3D item models, unique 512x512 item textures, and distinct lab materials.")
+    generate_entity_textures()
+    print(f"Generated {len(models) - len(BLOCK_ITEM_NAMES)} dedicated 3D equipment models, block-matched BlockItem models, planet textures and detailed corpse skins.")
 if __name__=="__main__": main()

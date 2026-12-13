@@ -491,7 +491,10 @@ public final class FirstLabGeneration {
     }
 
     private static void buildEarthModel(ServerLevel level, int x, int y, int z) {
-        int cx = x - 64, cy = y + 25, cz = z + 6;
+        // Keep the decorative Earth globe in orbit, far from the surface laboratory and launch pad.
+        BlockPos orbitalCenter = new BlockPos(level.getSharedSpawnPos().getX() + 120, 220,
+            level.getSharedSpawnPos().getZ() + 120);
+        int cx = orbitalCenter.getX() - 64, cy = orbitalCenter.getY() + 25, cz = orbitalCenter.getZ() + 6;
         // Spawn the existing custom 3D globe as a persistent, non-pickable item entity.
         // ItemEntity uses the normal item-model renderer, so the custom 3D geometry and
         // 512x512 planet texture are rendered without calling inaccessible Display setters.

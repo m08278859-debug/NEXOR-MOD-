@@ -3,6 +3,7 @@ package com.nexor.watcher.events;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.SpaceNavigatorItem;
 import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.SpaceShuttleEntity;
 import com.nexor.watcher.entity.SpaceCreatureEntity;
 import com.nexor.watcher.sound.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,9 +32,23 @@ public final class SpaceDimensionEvents {
     private static final Map<UUID, PendingLanding> PENDING_LANDINGS = new HashMap<>();
     private static final class PendingLanding {
         final ServerLevel level;
+        final SpaceShuttleEntity sourceRocket;
+        final net.minecraft.nbt.CompoundTag rocketData;
+        final float rocketYaw;
         int planet;
         int x = -20;
-        PendingLanding(ServerLevel level) { this.level = level; }
+        PendingLanding(ServerLevel level) {
+            this.level = level;
+            this.sourceRocket = null;
+            this.rocketData = null;
+            this.rocketYaw = 0.0F;
+        }
+        PendingLanding(ServerLevel level, SpaceShuttleEntity sourceRocket) {
+            this.level = level;
+            this.sourceRocket = sourceRocket;
+            this.rocketData = sourceRocket.getPersistentData().copy();
+            this.rocketYaw = sourceRocket.getYRot();
+        }
     }
     private SpaceDimensionEvents() {}
 
@@ -42,6 +57,14 @@ public final class SpaceDimensionEvents {
         if (PENDING_LANDINGS.containsKey(player.getUUID())) return;
         PENDING_LANDINGS.put(player.getUUID(), new PendingLanding(level));
         player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fПодготовка планет выполняется постепенно. Это может занять несколько секунд."), true);
+    }
+
+    public static void requestRocketSpaceArrival(ServerPlayer player, ServerLevel level, SpaceShuttleEntity rocket) {
+        if (PENDING_LANDINGS.containsKey(player.getUUID())) return;
+        rocket.getPersistentData().putBoolean("nexor_rocket_arrival_pending", true);
+        rocket.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        PENDING_LANDINGS.put(player.getUUID(), new PendingLanding(level, rocket));
+        player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fОрбитальные планеты загружаются. Ракета удерживает высоту; оставайся в кабине."), true);
     }
 
     @SubscribeEvent
@@ -76,8 +99,30 @@ public final class SpaceDimensionEvents {
                 }
             }
             if (task.planet >= PLANET_X.length) {
-                player.teleportTo(task.level, 1.5D, 102.2D, 1.5D, player.getYRot(), player.getXRot());
-                player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fПЛАНЕТЫ ГОТОВЫ. ПРИБЫТИЕ НА АСТРУ."), false);
+                if (task.sourceRocket != null) {
+                    SpaceShuttleEntity orbitalRocket = ModEntities.SPACE_SHUTTLE.get().create(task.level);
+                    if (orbitalRocket != null) {
+                        orbitalRocket.getPersistentData().merge(task.rocketData);
+                        orbitalRocket.getPersistentData().putBoolean("nexor_shuttle_engine", false);
+                        orbitalRocket.getPersistentData().putBoolean("nexor_rocket_arrival_pending", false);
+                        orbitalRocket.moveTo(4.5D, 106.0D, 4.5D, task.rocketYaw, 0.0F);
+                        task.level.addFreshEntity(orbitalRocket);
+                        player.stopRiding();
+                        player.teleportTo(task.level, 4.5D, 107.0D, 4.5D, player.getYRot(), player.getXRot());
+                        player.startRiding(orbitalRocket, true);
+                        if (task.sourceRocket.isAlive()) task.sourceRocket.discard();
+                        player.getPersistentData().putInt("nexor_space_program_stage", 3);
+                        orbitalRocket.getPersistentData().putInt("nexor_space_program_stage", 3);
+                        player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fПЛАНЕТЫ ГОТОВЫ. РАКЕТА ПРИБЫЛА НА ОРБИТУ АСТРЫ."), false);
+                    } else {
+                        player.stopRiding();
+                        player.teleportTo(task.level, 1.5D, 102.2D, 1.5D, player.getYRot(), player.getXRot());
+                        player.displayClientMessage(Component.literal("§eОрбитальная ракета не создана; выполнена безопасная высадка."), false);
+                    }
+                } else {
+                    player.teleportTo(task.level, 1.5D, 102.2D, 1.5D, player.getYRot(), player.getXRot());
+                    player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fПЛАНЕТЫ ГОТОВЫ. ПРИБЫТИЕ НА АСТРУ."), false);
+                }
                 iterator.remove();
             }
         }

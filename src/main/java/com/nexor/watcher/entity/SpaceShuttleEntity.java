@@ -80,7 +80,8 @@ public class SpaceShuttleEntity extends Entity {
 
   if (!held.isEmpty()) return InteractionResult.PASS;
 
-  if (!data.getBoolean(KEY_AUTH) || fuelCells() <= 0 || batteryCharge() <= 0) {
+  if (!serverPlayer.isCreative()
+      && (!data.getBoolean(KEY_AUTH) || fuelCells() <= 0 || batteryCharge() <= 0)) {
    serverPlayer.displayClientMessage(Component.literal("§cЗАПУСК ЗАБЛОКИРОВАН: нужны ключ, топливные элементы и батарея. §7Топливо: "
        + fuelCells() + "/" + MAX_FUEL_CELLS + " | заряд: " + batteryCharge()), true);
    return InteractionResult.CONSUME;
@@ -92,8 +93,11 @@ public class SpaceShuttleEntity extends Entity {
    serverPlayer.getPersistentData().putInt("nexor_shuttle_throttle", 2);
    serverPlayer.getPersistentData().putBoolean("nexor_shuttle_ascend", true);
    serverPlayer.getPersistentData().putBoolean("nexor_shuttle_descend", false);
+   this.noPhysics = true;
    data.putInt(FUEL_TICKS, 0);
-   serverPlayer.displayClientMessage(Component.literal("§b[NEXOR LAUNCH] §fДвигатели запущены. Смотри вверх для набора высоты."), false);
+   serverPlayer.displayClientMessage(Component.literal(serverPlayer.isCreative()
+       ? "§b[NEXOR LAUNCH] §fКреативный режим: свободный взлёт без топлива. Полёт до орбиты — около четырёх минут."
+       : "§b[NEXOR LAUNCH] §fДвигатели запущены. Смотри вверх для набора высоты."), false);
    return InteractionResult.CONSUME;
   }
 
@@ -115,7 +119,12 @@ public class SpaceShuttleEntity extends Entity {
   super.tick();
   this.setNoGravity(true);
   if (this.level().isClientSide) return;
+  if (this.getPersistentData().getBoolean("nexor_rocket_arrival_pending")) {
+   this.setDeltaMovement(Vec3.ZERO);
+   return;
+  }
   if (this.getPassengers().isEmpty()) {
+   this.noPhysics = false;
    this.setDeltaMovement(Vec3.ZERO);
    return;
   }
@@ -125,20 +134,22 @@ public class SpaceShuttleEntity extends Entity {
   var pilotData = player.getPersistentData();
   var rocketData = this.getPersistentData();
   if (!pilotData.getBoolean("nexor_shuttle_engine")) {
+   this.noPhysics = false;
    this.setDeltaMovement(Vec3.ZERO);
    return;
   }
 
   int charge = rocketData.getInt(BATTERY_CHARGE);
   int cells = rocketData.getInt(FUEL_CELLS);
-  if (charge <= 0 || cells <= 0) {
+  if (!player.isCreative() && (charge <= 0 || cells <= 0)) {
    pilotData.putBoolean("nexor_shuttle_engine", false);
+   this.noPhysics = false;
    this.setDeltaMovement(Vec3.ZERO);
    player.displayClientMessage(Component.literal("§cДВИГАТЕЛЬ ОСТАНОВЛЕН: закончилось топливо или питание."), true);
    return;
   }
 
-  if (this.tickCount % 20 == 0) {
+  if (!player.isCreative() && this.tickCount % 20 == 0) {
    rocketData.putInt(BATTERY_CHARGE, Math.max(0, charge - 1));
    int usedTicks = rocketData.getInt(FUEL_TICKS) + 20;
    if (usedTicks >= TICKS_PER_FUEL_CELL) {
@@ -155,7 +166,11 @@ public class SpaceShuttleEntity extends Entity {
   double thrust = 0.035D + throttle * 0.025D;
   double verticalAssist = pilotData.getBoolean("nexor_shuttle_ascend") ? 0.055D
       : pilotData.getBoolean("nexor_shuttle_descend") ? -0.035D : 0.0D;
-  Vec3 desired = direction.scale(thrust).add(0.0D, verticalAssist, 0.0D);
+  // Creative ascent is capped at 0.04 blocks/tick for a roughly four-minute climb to orbit.
+  Vec3 desired = player.isCreative()
+      ? new Vec3(direction.x * 0.012D, 0.04D, direction.z * 0.012D)
+      : direction.scale(thrust).add(0.0D, verticalAssist, 0.0D);
+  this.noPhysics = true;
   this.setYRot(player.getYRot());
   this.setXRot(player.getXRot());
   this.setDeltaMovement(this.getDeltaMovement().scale(0.35D).add(desired.scale(0.65D)));
@@ -170,27 +185,22 @@ public class SpaceShuttleEntity extends Entity {
     player.displayClientMessage(Component.literal("§cКосмическое измерение не загружено. Используй навигатор после перезапуска мира."), true);
     return;
    }
-   SpaceDimensionEvents.ensureSpaceWorld(space);
-   SpaceShuttleEntity orbitalRocket = ModEntities.SPACE_SHUTTLE.get().create(space);
-   if (orbitalRocket == null) return;
-   orbitalRocket.getPersistentData().merge(this.getPersistentData().copy());
-   orbitalRocket.moveTo(4.5D, 106.0D, 4.5D, player.getYRot(), 0.0F);
-   space.addFreshEntity(orbitalRocket);
-   player.teleportTo(space, 4.5D, 107.0D, 4.5D, player.getYRot(), player.getXRot());
-   player.startRiding(orbitalRocket, true);
-   // The real rideable shuttle now completes the orbital progression; the old
-   // block-assembly checklist is not required for this entity-based launch path.
-   player.getPersistentData().putInt("nexor_space_program_stage", 3);
-   orbitalRocket.getPersistentData().putInt("nexor_space_program_stage", 3);
-   player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fВыход на орбиту завершён. Добро пожаловать в космос."), false);
-   this.discard();
+   // Generate the orbital worlds in small server-tick slices while the pilot remains seated.
+   this.setDeltaMovement(Vec3.ZERO);
+   this.getPersistentData().putBoolean("nexor_shuttle_engine", false);
+   this.getPersistentData().putBoolean("nexor_rocket_arrival_pending", true);
+   pilotData.putBoolean("nexor_shuttle_engine", false);
+   pilotData.putBoolean("nexor_shuttle_ascend", false);
+   pilotData.putBoolean("nexor_shuttle_descend", false);
+   SpaceDimensionEvents.requestRocketSpaceArrival(player, space, this);
+   return;
   }
  }
 
  @Override protected boolean canAddPassenger(Entity passenger) {
   return this.getPassengers().isEmpty() && passenger instanceof Player;
  }
- @Override public double getPassengersRidingOffset() { return 0.52D; }
+ @Override public double getPassengersRidingOffset() { return 6.15D; }
  @Override public Packet<ClientGamePacketListener> getAddEntityPacket() {
   return NetworkHooks.getEntitySpawningPacket(this);
  }

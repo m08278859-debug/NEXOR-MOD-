@@ -24,6 +24,6 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<CorpseEntity>> CORPSE = ENTITY_TYPES.register("corpse", () ->
         EntityType.Builder.<CorpseEntity>of(CorpseEntity::new, MobCategory.MISC).sized(0.9F, 0.42F).clientTrackingRange(10).build("corpse"));
     public static final RegistryObject<EntityType<SpaceShuttleEntity>> SPACE_SHUTTLE = ENTITY_TYPES.register("space_shuttle", () ->
-        EntityType.Builder.of(SpaceShuttleEntity::new, MobCategory.MISC).sized(2.8F, 1.35F).clientTrackingRange(12).updateInterval(1).build("space_shuttle"));
+        EntityType.Builder.of(SpaceShuttleEntity::new, MobCategory.MISC).sized(4.8F, 9.5F).clientTrackingRange(16).updateInterval(1).build("space_shuttle"));
     private ModEntities() {}
 }

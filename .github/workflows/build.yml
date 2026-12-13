@@ -32,17 +32,45 @@ jobs:
           gradle-version: '8.8'
       - name: Generate dedicated 3D model and 512px texture for every item
         run: python tools/generate_item_assets.py
-      - name: Verify every item has its own 3D model and texture
+      - name: Verify block-matched models, 3D equipment and entity textures
         run: |
           python - <<'PY'
           import hashlib, json, sys
           from pathlib import Path
           root = Path("src/main/resources/assets/nexorwatcher")
+          block_items = {
+              "ancient_resonator", "ancient_gate", "containment_wall", "lab_panel",
+              "lab_floor", "lab_ceiling", "rocket_hull", "rocket_engine_block",
+              "rocket_fin_block", "solar_panel_surface", "location_computer",
+              "space_station_computer", "lab_generator", "lab_access_door_1",
+              "lab_access_door_2", "lab_access_door_3", "signal_cable", "signal_relay",
+              "security_camera", "gas_pipe", "reinforced_window", "earth_ocean",
+              "earth_land", "astra_surface", "cryon_surface", "ferrum_surface",
+              "containment_chamber", "sample_container", "research_unit", "medical_pod",
+              "monitor", "server_rack", "computer_terminal", "microscope", "test_tubes",
+              "flask", "chemical_station", "lab_table", "dimension_stabilizer",
+              "dimension_controller", "ancient_computer", "defense_mechanism",
+              "mechanical_door",
+          }
           models = sorted((root / "models/item").glob("*.json"))
-          errors = []
-          texture_hashes = set()
+          errors, texture_hashes = [], set()
+          standalone = 0
+          found = {m.stem for m in models}
+          if not block_items.issubset(found):
+              errors.append("Missing BlockItem models: " + ", ".join(sorted(block_items - found)))
           for model in models:
               data = json.loads(model.read_text(encoding="utf-8"))
+              if model.stem in block_items:
+                  expected = f"nexorwatcher:block/{model.stem}"
+                  if data.get("parent") != expected:
+                      errors.append(f"{model.name}: BlockItem must inherit its actual block model")
+                  block_model = root / "models/block" / (model.stem + ".json")
+                  if not block_model.is_file():
+                      errors.append(f"{model.name}: missing matching block model")
+                  elif not json.loads(block_model.read_text(encoding="utf-8")).get("elements") and not json.loads(block_model.read_text(encoding="utf-8")).get("parent"):
+                      errors.append(f"{model.name}: matching block model has no geometry")
+                  continue
+              standalone += 1
               tex = root / "textures/item" / (model.stem + ".png")
               if not data.get("elements"):
                   errors.append(f"{model.name}: no 3D geometry")
@@ -62,9 +90,16 @@ jobs:
                   errors.append(f"{model.name}: model is not linked to its own texture")
           if len(models) != 101:
               errors.append(f"Expected 101 item models, found {len(models)}")
+          for tex in sorted((root / "textures/entity").glob("*.png")):
+              raw = tex.read_bytes()
+              expected = (64, 64) if tex.stem.startswith("corpse_") else (512, 512)
+              if raw[:8] != bytes([137,80,78,71,13,10,26,10]):
+                  errors.append(f"{tex.name}: invalid entity PNG")
+              elif (int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")) != expected:
+                  errors.append(f"{tex.name}: expected entity texture {expected[0]}x{expected[1]}")
           if errors:
               print(chr(10).join(errors)); sys.exit(1)
-          print(f"PASS: all {len(models)} items have 3D geometry and distinct valid 512x512 textures.")
+          print(f"PASS: {len(block_items)} BlockItems use their actual 3D block models; {standalone} equipment items have unique 512x512 3D models; entity textures are valid.")
           PY
       - name: Validate model JSON, texture paths, and block bottoms
         run: |
@@ -85,6 +120,11 @@ jobs:
                   errors.append(f"{model}: invalid JSON ({exc})")
                   continue
               namespace = model.parts[4]
+              parent = data.get("parent")
+              if isinstance(parent, str) and parent.startswith(namespace + ":"):
+                  parent_path = assets / namespace / "models" / (parent.split(":", 1)[1] + ".json")
+                  if not parent_path.is_file():
+                      errors.append(f"{model}: missing parent model {parent_path}")
               for texture in data.get("textures", {}).values():
                   if not isinstance(texture, str) or texture.startswith("#"):
                       continue
