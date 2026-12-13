@@ -269,20 +269,21 @@ public final class FirstLabGeneration {
     }
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
-        // A compact 19x15 laboratory, positioned beside the world's original spawn.
-        for (int dx = -9; dx <= 9; dx++) {
-            for (int dz = -7; dz <= 7; dz++) {
+        // Expanded 29x21 research facility with a solid subfloor to eliminate void gaps.
+        for (int dx = -14; dx <= 14; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                place(level, new BlockPos(x + dx, y - 1, z + dz), Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
                 for (int dy = 0; dy <= 7; dy++) {
-                    boolean edge = Math.abs(dx) == 9 || Math.abs(dz) == 7;
+                    boolean edge = Math.abs(dx) == 14 || Math.abs(dz) == 10;
                     BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
                     if (dy == 0) {
                         place(level, pos, ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
                     } else if (dy == 7) {
                         place(level, pos, ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
                     } else if (edge) {
-                        if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
+                        if (dy >= 2 && dy <= 5 && (dx == -14 || dx == 14) && Math.abs(dz) <= 3) {
                             place(level, pos, ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
-                        } else if (dx == -9 && dz == 0 && dy <= 3) {
+                        } else if (dx == -14 && dz == 0 && dy <= 3) {
                             if (dy == 1) {
                                 place(level, pos, Blocks.IRON_DOOR.defaultBlockState()
                                     .setValue(net.minecraft.world.level.block.DoorBlock.FACING, Direction.EAST)
@@ -308,16 +309,16 @@ public final class FirstLabGeneration {
 
         // Entrance frame, warning lights and ceiling lamps.
         for (int dy = 1; dy <= 4; dy++) {
-            place(level, new BlockPos(x - 9, y + dy, z - 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
-            place(level, new BlockPos(x - 9, y + dy, z + 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            place(level, new BlockPos(x - 14, y + dy, z - 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            place(level, new BlockPos(x - 14, y + dy, z + 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
         }
         for (int dx : new int[]{-6, 0, 6}) {
             place(level, new BlockPos(x + dx, y + 6, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
 
         // Manual floor button releases the reinforced entrance door.
-        place(level, new BlockPos(x - 10, y, z), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
-        place(level, new BlockPos(x - 10, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
+        place(level, new BlockPos(x - 15, y, z), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
+        place(level, new BlockPos(x - 15, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
             .setValue(net.minecraft.world.level.block.ButtonBlock.FACE,
                 net.minecraft.world.level.block.state.properties.AttachFace.FLOOR), 3);
 
@@ -385,6 +386,7 @@ public final class FirstLabGeneration {
                     "КОМПЛЕКС NEXOR ПРИОСТАНОВИЛ ЭКСПЕРИМЕНТЫ\n\nРуководство объявило временное закрытие исследовательского крыла после серии технических сбоев. Официальная причина — неисправность системы питания.\n\nВнизу страницы от руки приписано: «Это не из-за электричества. Они что-то скрывают»."))));
                 newsTag.put("pages", newsPages);
                 archive.setItem(4, newspaper);
+                archive.setChanged();
             }
         });
         BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);

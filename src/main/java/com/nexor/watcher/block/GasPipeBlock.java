@@ -21,11 +21,31 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.BlockGetter;
 
 public class GasPipeBlock extends Block {
     public static final BooleanProperty LEAKING = BooleanProperty.create("leaking");
     public static final BooleanProperty VALVE_CLOSED = BooleanProperty.create("valve_closed");
     public static final IntegerProperty FAILURE = IntegerProperty.create("failure", 0, 2);
+
+    private static final VoxelShape PIPE_SHAPE = Shapes.or(
+        Block.box(6, 0, 6, 10, 16, 10),
+        Block.box(4, 2, 4, 12, 5, 12),
+        Block.box(4, 11, 4, 12, 14, 12)
+    );
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return PIPE_SHAPE;
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return PIPE_SHAPE;
+    }
 
     public GasPipeBlock(Properties properties) {
         super(properties);

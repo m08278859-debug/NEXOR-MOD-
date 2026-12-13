@@ -45,7 +45,7 @@ jobs:
               "rocket_fin_block", "solar_panel_surface", "location_computer",
               "space_station_computer", "lab_generator", "lab_access_door_1",
               "lab_access_door_2", "lab_access_door_3", "signal_cable", "signal_relay",
-              "security_camera", "gas_pipe", "reinforced_window", "earth_ocean",
+              "gas_pipe", "reinforced_window", "earth_ocean",
               "earth_land", "astra_surface", "cryon_surface", "ferrum_surface",
               "containment_chamber", "sample_container", "research_unit", "medical_pod",
               "monitor", "server_rack", "computer_terminal", "microscope", "test_tubes",
@@ -87,7 +87,12 @@ jobs:
               if digest in texture_hashes:
                   errors.append(f"{model.name}: texture is duplicated")
               texture_hashes.add(digest)
-              if data.get("textures", {}).get("mat") != f"nexorwatcher:item/{model.stem}":
+              expected_texture = f"nexorwatcher:item/{model.stem}"
+              if model.stem == "security_camera":
+                  linked = data.get("textures", {}).get("0")
+              else:
+                  linked = data.get("textures", {}).get("mat")
+              if linked != expected_texture:
                   errors.append(f"{model.name}: model is not linked to its own texture")
           if len(models) != 101:
               errors.append(f"Expected 101 item models, found {len(models)}")

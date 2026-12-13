@@ -12,9 +12,15 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 public class WatcherEntity extends Monster {
  private static final EntityDataAccessor<Boolean> SUPER_FORM = SynchedEntityData.defineId(WatcherEntity.class, EntityDataSerializers.BOOLEAN);
  public WatcherEntity(EntityType<? extends Monster> type, Level level) { super(type, level); this.xpReward = 80; }
+ @Override protected PathNavigation createNavigation(Level level) {
+  // Amphibious pathing lets the Watcher pursue players through water.
+  return new AmphibiousPathNavigation(this, level);
+ }
  @Override protected void defineSynchedData() { super.defineSynchedData(); this.entityData.define(SUPER_FORM, false); }
  public void setSuperForm(boolean value) {
   if (this.entityData.get(SUPER_FORM) == value) return;
@@ -39,7 +45,7 @@ public class WatcherEntity extends Monster {
  @Override protected void registerGoals() {
   goalSelector.addGoal(0, new FloatGoal(this));
   goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.12D, true));
-  goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.62D));
+  goalSelector.addGoal(5, new RandomStrollGoal(this, 0.72D));
   goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 40.0F));
   goalSelector.addGoal(7, new RandomLookAroundGoal(this));
   targetSelector.addGoal(1, new NearestAttackableTargetGoal<Player>(this, Player.class, true) {

@@ -16,7 +16,7 @@ BLOCK_ITEM_NAMES = {
     "rocket_fin_block", "solar_panel_surface", "location_computer",
     "space_station_computer", "lab_generator", "lab_access_door_1",
     "lab_access_door_2", "lab_access_door_3", "signal_cable", "signal_relay",
-    "security_camera", "gas_pipe", "reinforced_window", "earth_ocean",
+    "gas_pipe", "reinforced_window", "earth_ocean",
     "earth_land", "astra_surface", "cryon_surface", "ferrum_surface",
     "containment_chamber", "sample_container", "research_unit", "medical_pod",
     "monitor", "server_rack", "computer_terminal", "microscope", "test_tubes",
@@ -537,6 +537,32 @@ def main():
         raise SystemExit("No item models found")
     for path in models:
         name = path.stem
+        if name == "security_camera":
+            # Use the supplied camera pack's four-part body/lens/shutter silhouette.
+            uv = lambda a, b, c, d: {"uv": [a, b, c, d], "texture": "#0"}
+            def faces(north, east, up, down):
+                return {"north": north, "south": north, "east": east, "west": east, "up": up, "down": down}
+            camera = {
+                "textures": {"0": "nexorwatcher:item/security_camera", "particle": "nexorwatcher:item/security_camera"},
+                "elements": [
+                    {"name":"camera_body","from":[3,4,5],"to":[13,11,11],"faces":faces(uv(0,0,10,7),uv(0,0,6,7),uv(0,0,10,6),uv(0,2,10,7))},
+                    {"name":"lens_barrel","from":[5.5,5.5,2],"to":[10.5,9.5,5],"faces":faces(uv(0,8,5,12),uv(0,8,3,12),uv(0,8,5,11),uv(0,8,5,11))},
+                    {"name":"lens_glass","from":[6.5,6.5,1.5],"to":[9.5,8.5,2],"faces":faces(uv(6,8,9,10),uv(6,8,7,10),uv(6,8,9,9),uv(6,8,9,9))},
+                    {"name":"shutter_button","from":[10,11,7],"to":[12,12,9],"faces":faces(uv(10,8,12,9),uv(10,8,12,9),uv(10,8,12,10),uv(10,8,12,10))}
+                ],
+                "display": {
+                    "thirdperson_righthand":{"rotation":[0,0,0],"translation":[0,1,-2],"scale":[0.75,0.75,0.75]},
+                    "thirdperson_lefthand":{"rotation":[0,0,0],"translation":[0,1,-2],"scale":[0.75,0.75,0.75]},
+                    "firstperson_righthand":{"rotation":[0,15,0],"translation":[1,1,-3],"scale":[0.7,0.7,0.7]},
+                    "firstperson_lefthand":{"rotation":[0,15,0],"translation":[1,1,-3],"scale":[0.7,0.7,0.7]},
+                    "gui":{"rotation":[25,-135,0],"translation":[0,0,0],"scale":[0.95,0.95,0.95]},
+                    "ground":{"translation":[0,3,0],"scale":[0.65,0.65,0.65]},
+                    "head":{"rotation":[0,0,0],"translation":[0,11,-3],"scale":[1,1,1]}
+                }
+            }
+            path.write_text(json.dumps(camera, indent=2) + "\n", encoding="utf-8")
+            (TEX_DIR / (name + ".png")).write_bytes(make_texture(name))
+            continue
         if name in BLOCK_ITEM_NAMES:
             path.write_text(json.dumps({"parent": "nexorwatcher:block/" + name}, indent=2) + "\n", encoding="utf-8")
             continue

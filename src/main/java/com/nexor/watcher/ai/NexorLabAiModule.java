@@ -32,6 +32,20 @@ public final class NexorLabAiModule {
                 + "Модуль работает автономно и использует встроенный архив и данные загруженного мира.";
         }
 
+        if (containsAny(q, "подземн", "под земл", "секретн", "тайный бункер", "убежищ")) {
+            BlockPos worldSpawn = level.getSharedSpawnPos();
+            int labX = worldSpawn.getX() + 14;
+            int labZ = worldSpawn.getZ();
+            int surfaceY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, labX, labZ);
+            BlockPos vault = new BlockPos(worldSpawn.getX() + 35, surfaceY - 17, worldSpawn.getZ() + 5);
+            return "NEXOR LAB AI // ПОДЗЕМНЫЙ АРХИВ 872\\n"
+                + "Координаты входа в шахту: X=" + (worldSpawn.getX() + 21)
+                + " Y=" + surfaceY + " Z=" + (worldSpawn.getZ() + 5) + "\\n"
+                + "Координаты подземного хранилища: X=" + vault.getX()
+                + " Y=" + vault.getY() + " Z=" + vault.getZ() + "\\n"
+                + "Вход расположен за служебной зоной лаборатории. Спуск по лестничной шахте.";
+        }
+
         if (containsAny(q, "координат", "где я", "моя позиция", "позиция игрока", "where am i")) {
             return "NEXOR LAB AI // КООРДИНАТЫ\nИгрок: X=" + playerPos.getX()
                 + " Y=" + playerPos.getY() + " Z=" + playerPos.getZ()
