@@ -3,6 +3,7 @@ package com.nexor.watcher.events;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.SpaceNavigatorItem;
 import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.SpaceShuttleEntity;
 import com.nexor.watcher.entity.SpaceCreatureEntity;
 import com.nexor.watcher.sound.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -13,16 +14,119 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraft.server.MinecraftServer;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = NexorWatcher.MODID)
 public final class SpaceDimensionEvents {
     private static final int[] PLANET_X = {0, 500, 1000, -500};
     private static final String[] PLANET_NAMES = {"АСТРА", "КРИОН", "ФЕРРУМ", "ЗЕМЛЯ"};
+    private static final Map<UUID, PendingLanding> PENDING_LANDINGS = new HashMap<>();
+    private static final class PendingLanding {
+        final ServerLevel level;
+        final SpaceShuttleEntity sourceRocket;
+        final net.minecraft.nbt.CompoundTag rocketData;
+        final float rocketYaw;
+        int planet;
+        int x = -20;
+        PendingLanding(ServerLevel level) {
+            this.level = level;
+            this.sourceRocket = null;
+            this.rocketData = null;
+            this.rocketYaw = 0.0F;
+        }
+        PendingLanding(ServerLevel level, SpaceShuttleEntity sourceRocket) {
+            this.level = level;
+            this.sourceRocket = sourceRocket;
+            this.rocketData = sourceRocket.getPersistentData().copy();
+            this.rocketYaw = sourceRocket.getYRot();
+        }
+    }
     private SpaceDimensionEvents() {}
+
+    /** Queue expensive planet construction in small server-tick slices instead of freezing item use. */
+    public static void requestSpaceWorldLanding(ServerPlayer player, ServerLevel level) {
+        if (PENDING_LANDINGS.containsKey(player.getUUID())) return;
+        PENDING_LANDINGS.put(player.getUUID(), new PendingLanding(level));
+        player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fПодготовка планет выполняется постепенно. Это может занять несколько секунд."), true);
+    }
+
+    public static void requestRocketSpaceArrival(ServerPlayer player, ServerLevel level, SpaceShuttleEntity rocket) {
+        if (PENDING_LANDINGS.containsKey(player.getUUID())) return;
+        rocket.getPersistentData().putBoolean("nexor_rocket_arrival_pending", true);
+        rocket.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        PENDING_LANDINGS.put(player.getUUID(), new PendingLanding(level, rocket));
+        player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fОрбитальные планеты загружаются. Ракета удерживает высоту; оставайся в кабине."), true);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || PENDING_LANDINGS.isEmpty()) return;
+        MinecraftServer server = event.getServer();
+        Iterator<Map.Entry<UUID, PendingLanding>> iterator = PENDING_LANDINGS.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<UUID, PendingLanding> entry = iterator.next();
+            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+            PendingLanding task = entry.getValue();
+            if (player == null || !player.serverLevel().dimension().equals(Level.OVERWORLD)) {
+                iterator.remove();
+                continue;
+            }
+            // Two narrow X slices per tick keep block placement bounded and spread over time.
+            for (int slice = 0; slice < 2 && task.planet < PLANET_X.length; slice++) {
+                BlockPos marker = new BlockPos(PLANET_X[task.planet], 80, 0);
+                if (task.x == -20 && task.level.getBlockState(marker).is(Blocks.BEDROCK)) {
+                    upgradeFixedRelay(task.level, task.planet);
+                    task.planet++;
+                    task.x = -20;
+                    continue;
+                }
+                buildPlanetSlice(task.level, task.planet, task.x);
+                task.x++;
+                if (task.x > 20) {
+                    finishPlanet(task.level, task.planet);
+                    upgradeFixedRelay(task.level, task.planet);
+                    task.planet++;
+                    task.x = -20;
+                }
+            }
+            if (task.planet >= PLANET_X.length) {
+                if (task.sourceRocket != null) {
+                    SpaceShuttleEntity orbitalRocket = ModEntities.SPACE_SHUTTLE.get().create(task.level);
+                    if (orbitalRocket != null) {
+                        orbitalRocket.getPersistentData().merge(task.rocketData);
+                        orbitalRocket.getPersistentData().putBoolean("nexor_shuttle_engine", false);
+                        orbitalRocket.getPersistentData().putBoolean("nexor_rocket_arrival_pending", false);
+                        orbitalRocket.moveTo(4.5D, 106.0D, 4.5D, task.rocketYaw, 0.0F);
+                        task.level.addFreshEntity(orbitalRocket);
+                        player.stopRiding();
+                        player.teleportTo(task.level, 4.5D, 107.0D, 4.5D, player.getYRot(), player.getXRot());
+                        player.startRiding(orbitalRocket, true);
+                        if (task.sourceRocket.isAlive()) task.sourceRocket.discard();
+                        player.getPersistentData().putInt("nexor_space_program_stage", 3);
+                        orbitalRocket.getPersistentData().putInt("nexor_space_program_stage", 3);
+                        player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fПЛАНЕТЫ ГОТОВЫ. РАКЕТА ПРИБЫЛА НА ОРБИТУ АСТРЫ."), false);
+                    } else {
+                        player.stopRiding();
+                        player.teleportTo(task.level, 1.5D, 102.2D, 1.5D, player.getYRot(), player.getXRot());
+                        player.displayClientMessage(Component.literal("§eОрбитальная ракета не создана; выполнена безопасная высадка."), false);
+                    }
+                } else {
+                    player.teleportTo(task.level, 1.5D, 102.2D, 1.5D, player.getYRot(), player.getXRot());
+                    player.displayClientMessage(Component.literal("§b[NEXOR SPACE] §fПЛАНЕТЫ ГОТОВЫ. ПРИБЫТИЕ НА АСТРУ."), false);
+                }
+                iterator.remove();
+            }
+        }
+    }
 
     public static void ensureSpaceWorld(ServerLevel level) {
         for (int i = 0; i < PLANET_X.length; i++) {
@@ -35,45 +139,42 @@ public final class SpaceDimensionEvents {
     }
 
     private static void buildPlanet(ServerLevel level, int index) {
+        for (int dx = -20; dx <= 20; dx++) buildPlanetSlice(level, index, dx);
+        finishPlanet(level, index);
+    }
+
+    private static void buildPlanetSlice(ServerLevel level, int index, int dx) {
         int cx = PLANET_X[index], cy = 80, cz = 0;
         int radius = 20;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    if (distance > radius || distance < radius - 3) continue;
-                    BlockPos pos = new BlockPos(cx + dx, cy + dy, cz + dz);
-                    // Deterministic surface grain gives each spherical world a layered,
-                    // planet-specific material map without random changes between visits.
-                    int grain = Math.floorMod(dx * 73428767 + dy * 912931 + dz * 19349663
-                        + index * 83492791, 100);
-                    var block = index == 1 ? Blocks.PACKED_ICE
-                        : index == 2 ? Blocks.RED_SANDSTONE
-                        : index == 3 ? Blocks.STONE
-                        : (dy > 5 ? Blocks.MOSS_BLOCK : Blocks.END_STONE);
-                    if (distance >= radius - 1) {
-                        if (index == 0) {
-                            block = com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get();
-                        } else if (index == 1) {
-                            block = com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get();
-                        } else if (index == 2) {
-                            block = com.nexor.watcher.block.ModBlocks.FERRUM_SURFACE.get();
-                        } else if (Math.abs(dy) > 14) {
-                            block = Blocks.SNOW_BLOCK;
-                        } else if (isEarthLand(dx, dz)) {
-                            block = grain < 22 ? Blocks.STONE : com.nexor.watcher.block.ModBlocks.EARTH_LAND.get();
-                        } else {
-                            block = com.nexor.watcher.block.ModBlocks.EARTH_OCEAN.get();
-                        }
-                    }
-                    level.setBlock(pos, block.defaultBlockState(), 3);
+        for (int dy = -radius; dy <= radius; dy++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                if (distance > radius || distance < radius - 3) continue;
+                BlockPos pos = new BlockPos(cx + dx, cy + dy, cz + dz);
+                int grain = Math.floorMod(dx * 73428767 + dy * 912931 + dz * 19349663
+                    + index * 83492791, 100);
+                var block = index == 1 ? Blocks.PACKED_ICE
+                    : index == 2 ? Blocks.RED_SANDSTONE
+                    : index == 3 ? Blocks.STONE
+                    : (dy > 5 ? Blocks.MOSS_BLOCK : Blocks.END_STONE);
+                if (distance >= radius - 1) {
+                    if (index == 0) block = com.nexor.watcher.block.ModBlocks.ASTRA_SURFACE.get();
+                    else if (index == 1) block = com.nexor.watcher.block.ModBlocks.CRYON_SURFACE.get();
+                    else if (index == 2) block = com.nexor.watcher.block.ModBlocks.FERRUM_SURFACE.get();
+                    else if (Math.abs(dy) > 14) block = Blocks.SNOW_BLOCK;
+                    else if (isEarthLand(dx, dz)) block = grain < 22 ? Blocks.STONE : com.nexor.watcher.block.ModBlocks.EARTH_LAND.get();
+                    else block = com.nexor.watcher.block.ModBlocks.EARTH_OCEAN.get();
                 }
+                level.setBlock(pos, block.defaultBlockState(), 3);
             }
         }
+    }
+
+    private static void finishPlanet(ServerLevel level, int index) {
+        int cx = PLANET_X[index], cy = 80, cz = 0, radius = 20;
         level.setBlock(new BlockPos(cx, cy, cz), Blocks.BEDROCK.defaultBlockState(), 3);
         addPlanetSurfaceDetails(level, index, cx, cy, cz, radius);
         addMountainRanges(level, index, cx, cy, cz, radius);
-        // Landing pad and a small habitat marker on each world.
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
             boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
             level.setBlock(new BlockPos(cx + dx, 101, cz + dz),
@@ -83,34 +184,26 @@ public final class SpaceDimensionEvents {
         level.setBlock(new BlockPos(cx - 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(cx + 2, 102, cz - 2), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(cx + 2, 102, cz + 2), com.nexor.watcher.block.ModBlocks.SPACE_STATION_COMPUTER.get().defaultBlockState(), 3);
-        // Fixed-orbit relay satellite: reinforced service bus with two broad solar wings.
-        // Its position is intentionally stable; the player can approach and repair it.
         int sx = cx + 34, sy = 126, sz = 0;
         var solar = com.nexor.watcher.block.ModBlocks.SOLAR_PANEL_SURFACE.get().defaultBlockState();
         for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++) {
             boolean frame = Math.abs(dx) == 3 || Math.abs(dz) == 2;
-            level.setBlock(new BlockPos(sx + dx, sy, sz + dz),
-                frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+            level.setBlock(new BlockPos(sx + dx, sy, sz + dz), frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
         }
-        // Twin photovoltaic arrays, each with a metal perimeter and separated cell rows.
         for (int side : new int[]{-1, 1}) {
             for (int dx = 5; dx <= 11; dx++) for (int dz = -3; dz <= 3; dz++) {
                 boolean frame = dx == 5 || dx == 11 || dz == -3 || dz == 3;
-                level.setBlock(new BlockPos(sx + side * dx, sy, sz + dz),
-                    frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
+                level.setBlock(new BlockPos(sx + side * dx, sy, sz + dz), frame ? Blocks.IRON_BLOCK.defaultBlockState() : solar, 3);
             }
             level.setBlock(new BlockPos(sx + side * 4, sy, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
-            level.setBlock(new BlockPos(sx + side * 2, sy + 2, sz),
-                Blocks.SEA_LANTERN.defaultBlockState(), 3);
+            level.setBlock(new BlockPos(sx + side * 2, sy + 2, sz), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
-        // Armoured equipment bus, blue-glass service windows and a raised communications mast.
         level.setBlock(new BlockPos(sx, sy + 1, sz), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 2, sz), Blocks.COPPER_BLOCK.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 2, sz + 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 2, sz - 1), Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 3, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx, sy + 4, sz), Blocks.END_ROD.defaultBlockState(), 3);
-        // Small service antennae on the bus sides make the satellite silhouette readable at distance.
         level.setBlock(new BlockPos(sx - 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
         level.setBlock(new BlockPos(sx + 2, sy + 2, sz), Blocks.LIGHTNING_ROD.defaultBlockState(), 3);
     }

@@ -1,17 +1,22 @@
 name: Build NEXOR THE WATCHER
 on:
   push:
-    branches: [ main, cosmic-horror-expansion, feature/earth-mechanics ]
+    branches:
+      - main
+      - cosmic-horror-expansion
+      - feature/earth-mechanics
+      - fix/user-reported-rendering-gameplay
+      - fix/rideable-rocket-controls
+      - fix/orbital-rocket-models
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
+      - fix/user-reported-rendering-gameplay
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   build:
-    # Use the pinned Ubuntu image instead of the moving ubuntu-latest alias.
-    # This is a runner-allocation workaround; the previous failures happened
-    # before checkout or any build step could execute.
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
@@ -26,6 +31,126 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
+      - name: Generate dedicated 3D model and 512px texture for every item
+        run: python tools/generate_item_assets.py
+      - name: Verify block-matched models, 3D equipment and entity textures
+        run: |
+          python - <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          root = Path("src/main/resources/assets/nexorwatcher")
+          block_items = {
+              "ancient_resonator", "ancient_gate", "containment_wall", "lab_panel",
+              "lab_floor", "lab_ceiling", "rocket_hull", "rocket_engine_block",
+              "rocket_fin_block", "solar_panel_surface", "location_computer",
+              "space_station_computer", "lab_generator", "lab_access_door_1",
+              "lab_access_door_2", "lab_access_door_3", "signal_cable", "signal_relay",
+              "gas_pipe", "reinforced_window", "earth_ocean",
+              "earth_land", "astra_surface", "cryon_surface", "ferrum_surface",
+              "containment_chamber", "sample_container", "research_unit", "medical_pod",
+              "monitor", "server_rack", "computer_terminal", "microscope", "test_tubes",
+              "flask", "chemical_station", "lab_table", "dimension_stabilizer",
+              "dimension_controller", "ancient_computer", "defense_mechanism",
+              "mechanical_door",
+          }
+          models = sorted((root / "models/item").glob("*.json"))
+          errors, texture_hashes = [], set()
+          standalone = 0
+          found = {m.stem for m in models}
+          if not block_items.issubset(found):
+              errors.append("Missing BlockItem models: " + ", ".join(sorted(block_items - found)))
+          for model in models:
+              data = json.loads(model.read_text(encoding="utf-8"))
+              if model.stem in block_items:
+                  expected = f"nexorwatcher:block/{model.stem}"
+                  if data.get("parent") != expected:
+                      errors.append(f"{model.name}: BlockItem must inherit its actual block model")
+                  block_model = root / "models/block" / (model.stem + ".json")
+                  if not block_model.is_file():
+                      errors.append(f"{model.name}: missing matching block model")
+                  elif not json.loads(block_model.read_text(encoding="utf-8")).get("elements") and not json.loads(block_model.read_text(encoding="utf-8")).get("parent"):
+                      errors.append(f"{model.name}: matching block model has no geometry")
+                  continue
+              standalone += 1
+              tex = root / "textures/item" / (model.stem + ".png")
+              if not data.get("elements"):
+                  errors.append(f"{model.name}: no 3D geometry")
+              if not tex.is_file():
+                  errors.append(f"{model.name}: missing dedicated texture")
+                  continue
+              raw = tex.read_bytes()
+              if len(raw) < 1000 or raw[:8] != bytes([137,80,78,71,13,10,26,10]):
+                  errors.append(f"{model.name}: invalid or unexpectedly small PNG")
+              elif int.from_bytes(raw[16:20], "big") != 512 or int.from_bytes(raw[20:24], "big") != 512:
+                  errors.append(f"{model.name}: texture is not 512x512")
+              digest = hashlib.sha256(raw).hexdigest()
+              if digest in texture_hashes:
+                  errors.append(f"{model.name}: texture is duplicated")
+              texture_hashes.add(digest)
+              expected_texture = f"nexorwatcher:item/{model.stem}"
+              if model.stem == "security_camera":
+                  linked = data.get("textures", {}).get("0")
+              else:
+                  linked = data.get("textures", {}).get("mat")
+              if linked != expected_texture:
+                  errors.append(f"{model.name}: model is not linked to its own texture")
+          if len(models) != 101:
+              errors.append(f"Expected 101 item models, found {len(models)}")
+          for tex in sorted((root / "textures/entity").glob("*.png")):
+              raw = tex.read_bytes()
+              expected = (64, 64) if tex.stem.startswith("corpse_") else (512, 512)
+              if raw[:8] != bytes([137,80,78,71,13,10,26,10]):
+                  errors.append(f"{tex.name}: invalid entity PNG")
+              elif (int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")) != expected:
+                  errors.append(f"{tex.name}: expected entity texture {expected[0]}x{expected[1]}")
+          if errors:
+              print(chr(10).join(errors)); sys.exit(1)
+          print(f"PASS: {len(block_items)} BlockItems use their actual 3D block models; {standalone} equipment items have unique 512x512 3D models; entity textures are valid.")
+          PY
+      - name: Validate model JSON, texture paths, and block bottoms
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          assets = Path("src/main/resources/assets")
+          errors = []
+          model_count = 0
+          texture_count = 0
+          for model in assets.glob("*/models/**/*.json"):
+              model_count += 1
+              try:
+                  data = json.loads(model.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"{model}: invalid JSON ({exc})")
+                  continue
+              namespace = model.parts[4]
+              parent = data.get("parent")
+              if isinstance(parent, str) and parent.startswith(namespace + ":"):
+                  parent_path = assets / namespace / "models" / (parent.split(":", 1)[1] + ".json")
+                  if not parent_path.is_file():
+                      errors.append(f"{model}: missing parent model {parent_path}")
+              for texture in data.get("textures", {}).values():
+                  if not isinstance(texture, str) or texture.startswith("#"):
+                      continue
+                  ns, _, texture_path = texture.partition(":")
+                  if not texture_path:
+                      texture_path, ns = ns, namespace
+                  if ns != "minecraft":
+                      target = assets / ns / "textures" / (texture_path + ".png")
+                      texture_count += 1
+                      if not target.is_file():
+                          errors.append(f"{model}: missing texture {target}")
+              if "/models/block/" in model.as_posix():
+                  for element in data.get("elements", []):
+                      if element.get("from", [0, 1])[1] == 0 and "down" not in element.get("faces", {}):
+                          errors.append(f"{model}: bottom element has no down face")
+          if errors:
+              print("\\n".join(errors))
+              sys.exit(1)
+          print(f"Validated {model_count} model JSON files and {texture_count} texture references.")
+          PY
       - name: Build Forge mod
         run: gradle build --no-daemon
       - name: Smoke-test Forge server world creation
@@ -37,8 +162,6 @@ jobs:
           status=$?
           set -e
           echo "Forge server process exit code: $status"
-          # Gradle may return non-zero after the dedicated server has completed startup.
-          # The authoritative smoke-test signal is the server's Done (...) line below.
           if ! grep -q "Done (" run/logs/latest.log; then
             echo "Forge server did not finish loading the world"
             tail -n 200 run/logs/latest.log || true

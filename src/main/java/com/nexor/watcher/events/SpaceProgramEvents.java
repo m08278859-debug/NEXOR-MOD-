@@ -19,6 +19,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -259,8 +261,9 @@ public final class SpaceProgramEvents {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX() + 52, spawn.getZ());
         int launchBaseY = findLaunchPadY(level, spawn.getX() + 52, spawn.getZ());
         if (launchBaseY < 0) launchBaseY = y - 10;
-        double sx = spawn.getX() + 120.5D, sy = 226.0D, sz = spawn.getZ() + 120.5D;
-        double tx = spawn.getX() - 12.0D, ty = launchBaseY + 25.0D, tz = spawn.getZ() + 6.0D;
+        BlockPos orbitalCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
+        double sx = orbitalCenter.getX() + 0.5D, sy = orbitalCenter.getY() + 6.0D, sz = orbitalCenter.getZ() + 0.5D;
+        double tx = orbitalCenter.getX() - 64.0D, ty = orbitalCenter.getY() + 25.0D, tz = orbitalCenter.getZ() + 6.0D;
         if (scene == 20 || scene == 40 || scene == 60)
             message(player, scene == 20 ? "СИСТЕМА: НАВЕДЕНИЕ..." : scene == 40 ? "ЦЕЛЬ ЗАХВАЧЕНА." : "ОРБИТАЛЬНЫЙ ЛАЗЕР: ОГОНЬ.");
         if (scene >= 60 && scene <= 145 && scene % 2 == 0) {
@@ -281,7 +284,8 @@ public final class SpaceProgramEvents {
         }
         // The impact blooms into a visible expanding cloud before the display planet is removed.
         if (scene >= 146 && scene <= 166 && scene % 2 == 0) {
-            int cx = spawn.getX() - 12, cy = launchBaseY + 25, cz = spawn.getZ() + 6;
+            BlockPos impactCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
+            int cx = impactCenter.getX() - 64, cy = impactCenter.getY() + 25, cz = impactCenter.getZ() + 6;
             double radius = 1.0D + (scene - 146) * 0.34D;
             level.sendParticles(player, ParticleTypes.CLOUD, true, cx, cy, cz, 24,
                 radius, radius * 0.7D, radius, 0.035D);
@@ -293,7 +297,8 @@ public final class SpaceProgramEvents {
         // Remove the display Earth in small horizontal slices instead of thousands of
         // block updates in one server tick. This keeps the cinematic from freezing the world.
         if (scene >= 150 && scene <= 166) {
-            int cx = spawn.getX() - 12, cy = launchBaseY + 25, cz = spawn.getZ() + 6;
+            BlockPos removalCenter = new BlockPos(spawn.getX() + 120, 220, spawn.getZ() + 120);
+            int cx = removalCenter.getX() - 64, cy = removalCenter.getY() + 25, cz = removalCenter.getZ() + 6;
             int dy = scene - 158;
             for (int dx = -8; dx <= 8; dx++) {
                 for (int dz = -8; dz <= 8; dz++) {
@@ -304,6 +309,10 @@ public final class SpaceProgramEvents {
                 }
             }
             if (scene == 150) {
+                // Remove the globe entity too; it is not a block and survives block clearing.
+                level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(cx - 3, cy - 3, cz - 3, cx + 3, cy + 3, cz + 3),
+                    item -> item.getItem().is(ModItems.PLANET_EARTH_GLOBE.get())).forEach(ItemEntity::discard);
                 level.sendParticles(player, ParticleTypes.EXPLOSION_EMITTER, true, cx, cy, cz, 1, 0, 0, 0, 0);
                 level.sendParticles(player, ParticleTypes.FLASH, true, cx, cy, cz, 30, 7, 7, 7, 0.2D);
                 level.sendParticles(player, ParticleTypes.CLOUD, true, cx, cy, cz, 180, 9, 9, 9, 0.15D);

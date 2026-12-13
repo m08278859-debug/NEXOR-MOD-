@@ -3,6 +3,7 @@ package com.nexor.watcher.world;
 import com.nexor.watcher.NexorWatcher;
 import com.nexor.watcher.item.ModItems;
 import com.nexor.watcher.entity.ModEntities;
+import com.nexor.watcher.entity.CorpseEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 import com.nexor.watcher.block.ModBlocks;
@@ -16,10 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.core.Rotations;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -49,6 +46,8 @@ public final class FirstLabGeneration {
     private static LabData PENDING_DATA;
     private static boolean PENDING_LAB;
     private static boolean PENDING_LAUNCH;
+    private static boolean PENDING_ARCHIVE;
+    private static boolean PENDING_ARCHIVE_READY;
     private static boolean PENDING_PLAN_BUILT;
     private static ServerLevel PENDING_LEVEL;
     private static UUID PENDING_PLAYER;
@@ -94,12 +93,15 @@ public final class FirstLabGeneration {
             }
             if (PENDING_LAB) PENDING_DATA.generated = true;
             if (PENDING_LAUNCH) PENDING_DATA.launchSiteGenerated = true;
+            if (PENDING_LAB || (PENDING_ARCHIVE && PENDING_ARCHIVE_READY)) PENDING_DATA.archivePopulated = true;
             PENDING_DATA.setDirty();
             PENDING_DATA.generationInProgress = false;
             PENDING_DATA = null;
             pendingDelayTicks = 0;
             PENDING_LAB = false;
             PENDING_LAUNCH = false;
+            PENDING_ARCHIVE = false;
+            PENDING_ARCHIVE_READY = false;
             PENDING_PLAN_BUILT = false;
             PENDING_LEVEL = null;
             PENDING_PLAYER = null;
@@ -107,51 +109,60 @@ public final class FirstLabGeneration {
     }
 
 
+
+    /**
+     * Adds an archive update to already-generated worlds without rebuilding the
+     * laboratory or overwriting anything the player has stored in the chest.
+     */
+    private static void populateArchiveAddendum(ServerLevel level, BlockPos pos) {
+        if (!level.getBlockState(pos).is(Blocks.CHEST)) {
+            level.setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
+        }
+        if (!(level.getBlockEntity(pos) instanceof Container archive)) return;
+        if (archive.getItem(5).isEmpty()) archive.setItem(5, archiveNote("ЖУРНАЛ ДЕЖУРНОГО ТЕХНИКА", "И. Волков",
+            "Смена 04:00–12:00.\n\nКамеры в восточном коридоре теряют сигнал возле сектора 872. Неисправность не связана с кабелями.\n\nЕсли услышишь три коротких сигнала, проверь питание аварийного шлюза."));
+        if (archive.getItem(6).isEmpty()) archive.setItem(6, archiveNote("ЗАМЕТКИ О ВЕНТИЛЯЦИИ", "Инженерная служба",
+            "Вентиляционный проход за технической стеной ведёт к старому сервисному узлу.\n\nПосле отключения питания заслонки можно открыть только вручную. Не оставляй их открытыми: давление в системе нестабильно."));
+        if (archive.getItem(7).isEmpty()) archive.setItem(7, archiveNote("ПОСЛЕДНЯЯ СМЕНА", "М. Орлова",
+            "Нас попросили покинуть лабораторию, но список эвакуации неполный. Доктор Гарретт забрал документы, а доктор Бирин запер архив.\n\nЯ оставила копии записей здесь. Если кто-нибудь найдёт их, проверь старый терминал и подземное хранилище."));
+        archive.setChanged();
+    }
+
+    private static ItemStack archiveNote(String title, String author, String page) {
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        CompoundTag tag = book.getOrCreateTag();
+        tag.putString("title", title);
+        tag.putString("author", author);
+        ListTag pages = new ListTag();
+        pages.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(page))));
+        tag.put("pages", pages);
+        return book;
+    }
+
     private static void spawnDisplayCorpse(ServerLevel level, BlockPos pos, float yaw, String role, int color, boolean soldier) {
-        ArmorStand body = new ArmorStand(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        CorpseEntity body = ModEntities.CORPSE.get().create(level);
+        if (body == null) return;
         body.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, yaw, 0.0F);
-        body.setShowArms(true);
-        body.setNoBasePlate(true);
-        body.setNoGravity(true);
-        body.setInvulnerable(true);
+        body.setSoldier(soldier);
         body.setCustomName(Component.literal(role));
         body.setCustomNameVisible(false);
-        body.setHeadPose(new Rotations(0.0F, 0.0F, 72.0F));
-        body.setBodyPose(new Rotations(0.0F, 0.0F, 88.0F));
-        body.setLeftArmPose(new Rotations(0.0F, 0.0F, 115.0F));
-        body.setRightArmPose(new Rotations(0.0F, 0.0F, -105.0F));
-        body.setLeftLegPose(new Rotations(0.0F, 0.0F, 76.0F));
-        body.setRightLegPose(new Rotations(0.0F, 0.0F, -78.0F));
-        if (soldier) {
-            body.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-            body.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
-            body.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.CHAINMAIL_LEGGINGS));
-            body.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
-        } else {
-            ItemStack coat = new ItemStack(Items.LEATHER_CHESTPLATE);
-            ((DyeableLeatherItem) coat.getItem()).setColor(coat, color);
-            ItemStack pants = new ItemStack(Items.LEATHER_LEGGINGS);
-            ((DyeableLeatherItem) pants.getItem()).setColor(pants, color);
-            ItemStack cap = new ItemStack(Items.LEATHER_HELMET);
-            ((DyeableLeatherItem) cap.getItem()).setColor(cap, color);
-            body.setItemSlot(EquipmentSlot.HEAD, cap);
-            body.setItemSlot(EquipmentSlot.CHEST, coat);
-            body.setItemSlot(EquipmentSlot.LEGS, pants);
-            body.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-        }
+        body.setNoGravity(true);
+        body.setInvulnerable(true);
         level.addFreshEntity(body);
     }
 
     private static final class LabData extends SavedData {
         private boolean generated;
         private boolean launchSiteGenerated;
+        private boolean archivePopulated;
         private boolean generationInProgress;
         private LabData() {}
-        private LabData(CompoundTag tag) { generated = tag.getBoolean("generated"); launchSiteGenerated = tag.getBoolean("launchSiteGenerated"); }
+        private LabData(CompoundTag tag) { generated = tag.getBoolean("generated"); launchSiteGenerated = tag.getBoolean("launchSiteGenerated"); archivePopulated = tag.getBoolean("archivePopulated"); }
         public static LabData load(CompoundTag tag) { return new LabData(tag); }
         @Override public CompoundTag save(CompoundTag tag) {
             tag.putBoolean("generated", generated);
             tag.putBoolean("launchSiteGenerated", launchSiteGenerated);
+            tag.putBoolean("archivePopulated", archivePopulated);
             return tag;
         }
     }
@@ -166,7 +177,8 @@ public final class FirstLabGeneration {
         if (data.generationInProgress || PENDING_DATA == data) return;
         boolean firstWorldStart = !data.generated;
         boolean launchSiteNeeded = !data.launchSiteGenerated;
-        if (!firstWorldStart && !launchSiteNeeded) return;
+        boolean archiveNeeded = data.generated && !data.archivePopulated;
+        if (!firstWorldStart && !launchSiteNeeded && !archiveNeeded) return;
 
         PENDING_DATA = data;
         PENDING_LEVEL = overworld;
@@ -174,6 +186,8 @@ public final class FirstLabGeneration {
         pendingDelayTicks = JOIN_SETTLE_TICKS;
         PENDING_LAB = firstWorldStart;
         PENDING_LAUNCH = launchSiteNeeded;
+        PENDING_ARCHIVE = archiveNeeded;
+        PENDING_ARCHIVE_READY = false;
         PENDING_PLAN_BUILT = false;
         data.generationInProgress = true;
     }
@@ -210,6 +224,21 @@ public final class FirstLabGeneration {
                 buildEarthModel(level, launchX, launchY, launchZ);
                 buildFuelDepot(level, launchX - 34, launchZ + 18);
                 buildFuelDepot(level, launchX + 34, launchZ + 18);
+            }
+            if (PENDING_ARCHIVE) {
+                BlockPos spawn = level.getSharedSpawnPos();
+                int labX = spawn.getX() + 14;
+                int labZ = spawn.getZ();
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, labX, labZ);
+                int floorY = Integer.MIN_VALUE;
+                for (int scan = top; scan >= level.getMinBuildHeight(); scan--) {
+                    if (level.getBlockState(new BlockPos(labX, scan, labZ)).is(ModBlocks.LAB_FLOOR.get())) { floorY = scan; break; }
+                }
+                if (floorY != Integer.MIN_VALUE) {
+                    BlockPos archive = new BlockPos(labX - 7, floorY + 1, labZ + 5);
+                    afterPlacement(() -> populateArchiveAddendum(level, archive));
+                    PENDING_ARCHIVE_READY = true;
+                }
             }
         } finally {
             BUILD_PLAN = null;
@@ -256,6 +285,7 @@ public final class FirstLabGeneration {
             if (level.getBlockEntity(fuelBarrel) instanceof Container barrel) {
                 barrel.setItem(0, new ItemStack(ModItems.FUEL_CELL.get(), 3));
                 barrel.setItem(1, new ItemStack(ModItems.OXYGEN_CANISTER.get(), 2));
+                barrel.setItem(2, new ItemStack(ModItems.BATTERY.get(), 2));
             }
         });
     }
@@ -294,20 +324,21 @@ public final class FirstLabGeneration {
     }
 
     private static void buildLaboratory(ServerLevel level, int x, int y, int z) {
-        // A compact 19x15 laboratory, positioned beside the world's original spawn.
-        for (int dx = -9; dx <= 9; dx++) {
-            for (int dz = -7; dz <= 7; dz++) {
+        // Expanded 29x21 research facility with a solid subfloor to eliminate void gaps.
+        for (int dx = -14; dx <= 14; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                place(level, new BlockPos(x + dx, y - 1, z + dz), Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
                 for (int dy = 0; dy <= 7; dy++) {
-                    boolean edge = Math.abs(dx) == 9 || Math.abs(dz) == 7;
+                    boolean edge = Math.abs(dx) == 14 || Math.abs(dz) == 10;
                     BlockPos pos = new BlockPos(x + dx, y + dy, z + dz);
                     if (dy == 0) {
                         place(level, pos, ModBlocks.LAB_FLOOR.get().defaultBlockState(), 3);
                     } else if (dy == 7) {
                         place(level, pos, ModBlocks.LAB_CEILING.get().defaultBlockState(), 3);
                     } else if (edge) {
-                        if (dy >= 2 && dy <= 5 && (dx == -9 || dx == 9) && Math.abs(dz) <= 2) {
+                        if (dy >= 2 && dy <= 5 && (dx == -14 || dx == 14) && Math.abs(dz) <= 3) {
                             place(level, pos, ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
-                        } else if (dx == -9 && dz == 0 && dy <= 3) {
+                        } else if (dx == -14 && dz == 0 && dy <= 3) {
                             if (dy == 1) {
                                 place(level, pos, Blocks.IRON_DOOR.defaultBlockState()
                                     .setValue(net.minecraft.world.level.block.DoorBlock.FACING, Direction.EAST)
@@ -333,16 +364,16 @@ public final class FirstLabGeneration {
 
         // Entrance frame, warning lights and ceiling lamps.
         for (int dy = 1; dy <= 4; dy++) {
-            place(level, new BlockPos(x - 9, y + dy, z - 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
-            place(level, new BlockPos(x - 9, y + dy, z + 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            place(level, new BlockPos(x - 14, y + dy, z - 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            place(level, new BlockPos(x - 14, y + dy, z + 3), Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
         }
         for (int dx : new int[]{-6, 0, 6}) {
             place(level, new BlockPos(x + dx, y + 6, z), Blocks.SEA_LANTERN.defaultBlockState(), 3);
         }
 
         // Manual floor button releases the reinforced entrance door.
-        place(level, new BlockPos(x - 10, y, z), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
-        place(level, new BlockPos(x - 10, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
+        place(level, new BlockPos(x - 15, y, z), ModBlocks.LAB_PANEL.get().defaultBlockState(), 3);
+        place(level, new BlockPos(x - 15, y + 1, z), Blocks.STONE_BUTTON.defaultBlockState()
             .setValue(net.minecraft.world.level.block.ButtonBlock.FACE,
                 net.minecraft.world.level.block.state.properties.AttachFace.FLOOR), 3);
 
@@ -363,7 +394,7 @@ public final class FirstLabGeneration {
         for (int dy = 2; dy <= 5; dy++) {
             for (int dx = -2; dx <= 2; dx++) {
                 place(level, new BlockPos(x + dx, y + dy, z + 2),
-                    Blocks.TINTED_GLASS.defaultBlockState(), 3);
+                    ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
             }
         }
         place(level, new BlockPos(x, y + 1, z + 3), Blocks.IRON_BLOCK.defaultBlockState(), 3);
@@ -410,6 +441,7 @@ public final class FirstLabGeneration {
                     "КОМПЛЕКС NEXOR ПРИОСТАНОВИЛ ЭКСПЕРИМЕНТЫ\n\nРуководство объявило временное закрытие исследовательского крыла после серии технических сбоев. Официальная причина — неисправность системы питания.\n\nВнизу страницы от руки приписано: «Это не из-за электричества. Они что-то скрывают»."))));
                 newsTag.put("pages", newsPages);
                 archive.setItem(4, newspaper);
+                archive.setChanged();
             }
         });
         BlockPos serviceBarrel = new BlockPos(x + 7, y + 1, z + 5);
@@ -516,7 +548,10 @@ public final class FirstLabGeneration {
     }
 
     private static void buildEarthModel(ServerLevel level, int x, int y, int z) {
-        int cx = x - 64, cy = y + 25, cz = z + 6;
+        // Keep the decorative Earth globe in orbit, far from the surface laboratory and launch pad.
+        BlockPos orbitalCenter = new BlockPos(level.getSharedSpawnPos().getX() + 120, 220,
+            level.getSharedSpawnPos().getZ() + 120);
+        int cx = orbitalCenter.getX() - 64, cy = orbitalCenter.getY() + 25, cz = orbitalCenter.getZ() + 6;
         // Spawn the existing custom 3D globe as a persistent, non-pickable item entity.
         // ItemEntity uses the normal item-model renderer, so the custom 3D geometry and
         // 512x512 planet texture are rendered without calling inaccessible Display setters.
@@ -588,8 +623,8 @@ public final class FirstLabGeneration {
 
         // Reinforced observation windows, security monitors and wall-mounted camera props.
         for (int dy = 2; dy <= 3; dy++) {
-            place(level, new BlockPos(securityX + 5, y + dy, securityZ - 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
-            place(level, new BlockPos(securityX + 5, y + dy, securityZ + 2), Blocks.TINTED_GLASS.defaultBlockState(), 3);
+            place(level, new BlockPos(securityX + 5, y + dy, securityZ - 2), ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
+            place(level, new BlockPos(securityX + 5, y + dy, securityZ + 2), ModBlocks.REINFORCED_WINDOW.get().defaultBlockState(), 3);
         }
         place(level, new BlockPos(securityX - 2, y + 1, securityZ - 3), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
         place(level, new BlockPos(securityX + 2, y + 1, securityZ - 3), ModBlocks.LOCATION_COMPUTER.get().defaultBlockState(), 3);
@@ -652,6 +687,8 @@ public final class FirstLabGeneration {
                 tools.setItem(0, new ItemStack(ModItems.SCREWDRIVER.get()));
                 tools.setItem(1, new ItemStack(ModItems.CAMERA_BATTERY.get(), 3));
                 tools.setItem(2, new ItemStack(Items.IRON_INGOT, 6));
+                tools.setItem(3, new ItemStack(ModItems.PIPE_WRENCH.get()));
+                tools.setItem(4, new ItemStack(ModItems.GAS_VALVE_KEY.get()));
             }
         });
         BlockPos supplyCrate = new BlockPos(securityX + 2, y + 1, workshopZ + 1);

@@ -36,6 +36,13 @@ public class ShuttleControlPacket {
                 case "ascend": data.putBoolean("nexor_shuttle_ascend",!data.getBoolean("nexor_shuttle_ascend")); data.putBoolean("nexor_shuttle_descend",false); break;
                 case "descend": data.putBoolean("nexor_shuttle_descend",!data.getBoolean("nexor_shuttle_descend")); data.putBoolean("nexor_shuttle_ascend",false); break;
                 case "deploy_base": deployBase(player, shuttle); break;
+                case "dismount":
+                    data.putBoolean("nexor_shuttle_engine", false);
+                    data.putBoolean("nexor_shuttle_ascend", false);
+                    data.putBoolean("nexor_shuttle_descend", false);
+                    player.stopRiding();
+                    player.displayClientMessage(Component.literal("§eВы покинули кабину ракеты."), true);
+                    break;
                 default: break;
             }
         });

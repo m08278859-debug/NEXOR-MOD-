@@ -36,7 +36,8 @@ public class ShuttleCockpitScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("НАБОР ВЫСОТЫ"),b->send("ascend")).bounds(cx-105,top+50,100,20).build());
         addRenderableWidget(Button.builder(Component.literal("СНИЖЕНИЕ"),b->send("descend")).bounds(cx+5,top+50,100,20).build());
         addRenderableWidget(Button.builder(Component.literal("РАЗВЕРНУТЬ КОСМИЧЕСКУЮ БАЗУ"),b->send("deploy_base")).bounds(cx-105,top+78,210,22).build());
-        addRenderableWidget(Button.builder(Component.literal("ЗАКРЫТЬ КАБИНУ"),b->onClose()).bounds(cx-70,top+108,140,20).build());
+        addRenderableWidget(Button.builder(Component.literal("ПОКИНУТЬ РАКЕТУ"),b->send("dismount")).bounds(cx-105,top+108,210,20).build());
+        addRenderableWidget(Button.builder(Component.literal("ЗАКРЫТЬ ПАНЕЛЬ"),b->onClose()).bounds(cx-70,top+132,140,20).build());
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partialTick){
         renderBackground(g);

@@ -31,7 +31,8 @@ public final class WatcherCycleEvents {
     private static final String NIGHT_FORM = "nexor_super_night_form";
     private static final String NEXT_PHANTOM = "nexor_next_phantom_scare";
     private static final String NEXT_REAL_SCARE = "nexor_next_real_scare";
-    private static final long THREE_MINUTES = 20L * 60L * 3L;
+    private static final long SIGHTING_INTERVAL = 20L * 45L;
+    private static final long FIRST_SIGHTING_DELAY = 20L * 15L;
     private static final long SIX_MINUTES = 20L * 60L * 6L;
     private static final long SIGHTING_DURATION = 20L * 12L;
     private static final Map<ServerLevel, Boolean> NIGHT_STATES = new WeakHashMap<>();
@@ -65,10 +66,10 @@ public final class WatcherCycleEvents {
             data.putLong(NEXT_PHANTOM, now + SIX_MINUTES);
         }
         if (!nightNow) {
-            if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
+            if (!data.contains(NEXT_SIGHTING)) data.putLong(NEXT_SIGHTING, now + FIRST_SIGHTING_DELAY);
             if (now >= data.getLong(NEXT_SIGHTING)) {
                 spawnSighting(level, player, now);
-                data.putLong(NEXT_SIGHTING, now + THREE_MINUTES);
+                data.putLong(NEXT_SIGHTING, now + SIGHTING_INTERVAL);
             }
         }
     }
@@ -163,6 +164,21 @@ public final class WatcherCycleEvents {
         for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
             if (entity instanceof WatcherEntity watcher
                     && watcher.getPersistentData().getBoolean(NIGHT_FORM)) {
+                // The night hunter remains present for the entire night. At dawn,
+                // show a clear evaporation effect before removing the entity.
+                double x = watcher.getX();
+                double y = watcher.getY() + 1.0D;
+                double z = watcher.getZ();
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z,
+                    18, 0.42D, 0.72D, 0.42D, 0.018D);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z,
+                    30, 0.48D, 0.85D, 0.48D, 0.035D);
+                level.sendParticles(ParticleTypes.POOF, x, y, z,
+                    22, 0.38D, 0.68D, 0.38D, 0.045D);
+                level.sendParticles(ParticleTypes.PORTAL, x, y, z,
+                    16, 0.35D, 0.62D, 0.35D, 0.08D);
+                level.playSound(null, watcher.blockPosition(), SoundEvents.ENDERMAN_TELEPORT,
+                    SoundSource.HOSTILE, 1.0F, 0.68F);
                 watcher.discard();
             }
         }
@@ -177,15 +193,25 @@ public final class WatcherCycleEvents {
         double yaw = Math.toRadians(player.getYRot());
         double forwardX = -Math.sin(yaw);
         double forwardZ = Math.cos(yaw);
-        double side = level.random.nextBoolean() ? 1.4D : -1.4D;
-        double x = player.getX() + forwardX * 5.0D + Math.cos(yaw) * side;
-        double z = player.getZ() + forwardZ * 5.0D + Math.sin(yaw) * side;
-        watcher.moveTo(x, player.getY(), z, player.getYRot() + 180.0F, 0.0F);
-        watcher.setNoAi(true);
-        watcher.setInvulnerable(true);
-        watcher.getPersistentData().putBoolean("nexor_sighting", true);
-        watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + SIGHTING_DURATION);
-        level.addFreshEntity(watcher);
+        // Try several nearby points in the player's forward view. Keep the
+        // sighting on the same floor and reject positions inside solid blocks.
+        for (int attempt = 0; attempt < 6; attempt++) {
+            double distance = 8.5D + (attempt % 3) * 0.8D;
+            double side = (attempt % 2 == 0 ? 1.0D : -1.0D) * (1.0D + attempt / 3);
+            double x = player.getX() + forwardX * distance + Math.cos(yaw) * side;
+            double z = player.getZ() + forwardZ * distance + Math.sin(yaw) * side;
+            double y = player.getY();
+            watcher.moveTo(x, y, z, player.getYRot() + 180.0F, 0.0F);
+            if (!level.hasChunkAt(watcher.blockPosition()) || !level.noCollision(watcher, watcher.getBoundingBox())) continue;
+            watcher.setNoAi(true);
+            watcher.setNoGravity(true);
+            watcher.setInvulnerable(true);
+            watcher.getPersistentData().putBoolean("nexor_sighting", true);
+            watcher.getPersistentData().putLong(ENTITY_REMOVE_AT, now + SIGHTING_DURATION);
+            if (level.addFreshEntity(watcher)) return;
+            break;
+        }
+        watcher.discard();
     }
 
     private static boolean teleportBehindPlayer(ServerLevel level, WatcherEntity watcher, Player target) {

@@ -21,11 +21,33 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.BlockGetter;
 
 public class GasPipeBlock extends Block {
     public static final BooleanProperty LEAKING = BooleanProperty.create("leaking");
     public static final BooleanProperty VALVE_CLOSED = BooleanProperty.create("valve_closed");
     public static final IntegerProperty FAILURE = IntegerProperty.create("failure", 0, 2);
+
+    private static final VoxelShape PIPE_SHAPE = Shapes.or(
+        Block.box(6, 0, 6, 10, 16, 10),
+        Block.box(0, 6, 6, 16, 10, 10),
+        Block.box(6, 6, 0, 10, 10, 16),
+        Block.box(4, 2, 4, 12, 5, 12),
+        Block.box(4, 11, 4, 12, 14, 12)
+    );
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return PIPE_SHAPE;
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return PIPE_SHAPE;
+    }
 
     public GasPipeBlock(Properties properties) {
         super(properties);
@@ -42,9 +64,9 @@ public class GasPipeBlock extends Block {
         return random.nextInt(3);
     }
 
-    // Different pipe sections fail after different in-game intervals: 10–40 minutes.
+    // Each intact pipe is checked every five in-game minutes.
     private static int nextFailureDelay(RandomSource random) {
-        return 12000 + random.nextInt(36001);
+        return 20 * 60 * 5;
     }
 
     @Override
@@ -77,29 +99,20 @@ public class GasPipeBlock extends Block {
             return InteractionResult.CONSUME;
         }
 
-        if (held.is(ModItems.PIPE_WRENCH.get()) || held.is(ModItems.SEALANT_KIT.get())) {
+        if (held.is(ModItems.PIPE_WRENCH.get())) {
             if (!leaking) {
                 player.displayClientMessage(Component.literal("§aТруба исправна. Повреждений не обнаружено."), true);
                 return InteractionResult.CONSUME;
             }
+
             if (!valveClosed) {
-                player.displayClientMessage(Component.literal("§cСначала перекройте подачу газа специальным ключом клапана!"), true);
+                player.displayClientMessage(Component.literal("§cСНАЧАЛА ПЕРЕКРОЙТЕ КЛАПАН КЛЮЧОМ. Ремонт под давлением заблокирован."), true);
                 return InteractionResult.CONSUME;
             }
-
-            int failure = state.getValue(FAILURE);
-            boolean correctTool = failure == 0
-                ? held.is(ModItems.PIPE_WRENCH.get())
-                : held.is(ModItems.SEALANT_KIT.get());
-            if (!correctTool) {
-                String required = failure == 0 ? "трубный ключ" : "комплект герметика";
-                player.displayClientMessage(Component.literal("§eДля этого повреждения нужен: " + required + "."), true);
-                return InteractionResult.CONSUME;
-            }
-
+            // Repair is only possible after the gas supply has been shut off.
             level.setBlock(pos, defaultBlockState(), 3);
             level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.85F, 1.2F);
-            player.displayClientMessage(Component.literal("§aРЕМОНТ ЗАВЕРШЁН. Газовая линия восстановлена."), true);
+            player.displayClientMessage(Component.literal("§aРЕМОНТ ЗАВЕРШЁН. Клапан открыт, газовая линия восстановлена."), true);
             if (level instanceof ServerLevel serverLevel) {
                 serverLevel.scheduleTick(pos, this, nextFailureDelay(serverLevel.getRandom()));
             }

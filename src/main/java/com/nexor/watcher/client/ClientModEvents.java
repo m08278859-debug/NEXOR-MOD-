@@ -41,14 +41,24 @@ public final class ClientModEvents {
    long tick=Minecraft.getInstance().level==null?0L:Minecraft.getInstance().level.getGameTime();
    int flash=(tick%2L==0L)?0xD0100000:0xB0000000;
    graphics.fill(0,0,width,height,flash);
-   int faceSize=Math.min(Math.min(width,height)*3/4,300);
-   int x=(width-faceSize)/2;
-   int y=(height-faceSize)/2;
+   int phase=80-jumpscareTicks;
+   int faceSize=Math.min(Math.min(width,height)*9/10,460);
+   int shake=(phase<24 && phase%2==0)?(int)((tick%5L)-2L):0;
+   int x=(width-faceSize)/2+shake;
+   int y=(height-faceSize)/2+(phase<18?(int)((tick%3L)-1L):0);
    ResourceLocation face=new ResourceLocation(NexorWatcher.MODID,"textures/entity/watcher_super.png");
-   graphics.blit(face,x,y,0,0.0F,0.0F,64,64,64,64);
-   graphics.fill(0,0,width,Math.max(5,height/36),0xA0A00000);
-   graphics.fill(0,height-Math.max(5,height/36),width,height,0xA0A00000);
-   if(jumpscareTicks<8)graphics.fill(0,0,width,height,0x60FFFFFF);
+   // A fast close-up, irregular shake and harsh red/blue signal flashes make the scare read clearly.
+   graphics.blit(face,x,y,0,0.0F,0.0F,512,512,512,512);
+   int scan=(int)((tick*13L)%Math.max(1,height));
+   graphics.fill(0,scan,width,Math.min(height,scan+3),0x88D8F7FF);
+   for(int band=0;band<5;band++){
+    int gy=(int)((tick*7L+band*height/5L)%Math.max(1,height));
+    graphics.fill(0,gy,width,Math.min(height,gy+1),0x66FF3344);
+   }
+   graphics.fill(0,0,width,Math.max(8,height/22),0xD0000000);
+   graphics.fill(0,height-Math.max(8,height/22),width,height,0xD0000000);
+   graphics.drawString(Minecraft.getInstance().font, "SIGNAL OVERRIDE // 872", 12, 12, 0xFFFF4444, true);
+   if(jumpscareTicks<12)graphics.fill(0,0,width,height,0x88FFFFFF);
   });
   event.registerAboveAll("nexor_survival_needs",(gui,graphics,partialTick,width,height)->{
    var mc=Minecraft.getInstance();if(mc.player==null||mc.level==null||mc.player.isCreative()||mc.player.isSpectator())return;
@@ -82,6 +92,7 @@ public final class ClientModEvents {
   });
  }
  @SubscribeEvent public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event){
+  event.registerLayerDefinition(CorpseModel.LAYER,CorpseModel::createBodyLayer);
   event.registerLayerDefinition(WatcherModel.LAYER,WatcherModel::createBodyLayer);
   event.registerLayerDefinition(WatcherPackModel.LAYER,WatcherPackModel::createBodyLayer);
   event.registerLayerDefinition(SpaceCreatureModel.LAYER,SpaceCreatureModel::createBodyLayer);
@@ -90,6 +101,7 @@ public final class ClientModEvents {
   event.registerLayerDefinition(HeavyRocketModel.LAYER,HeavyRocketModel::createBodyLayer);
  }
  @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event){
+  event.registerEntityRenderer(ModEntities.CORPSE.get(), CorpseRenderer::new);
   event.registerEntityRenderer(ModEntities.WATCHER.get(),context->new MobRenderer<WatcherEntity,WatcherPackModel>(context,new WatcherPackModel(context.bakeLayer(WatcherPackModel.LAYER)),0.72F){
    @Override public ResourceLocation getTextureLocation(WatcherEntity entity){return new ResourceLocation(NexorWatcher.MODID,entity.isSuperForm()?"textures/entity/watcher_super.png":"textures/entity/watcher.png");}
    @Override protected void scale(WatcherEntity entity,PoseStack poseStack,float partialTick){super.scale(entity,poseStack,partialTick);}
